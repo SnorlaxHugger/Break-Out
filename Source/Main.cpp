@@ -1,0 +1,78 @@
+#include "pch.h"
+
+#if (_DEBUG)
+// MEM LEAKS LIBRARIES (See _CrtMemCheckpoint for examples to check for mem leaks)
+#include "windows.h"
+#define _CRTDBG_MAP_ALLOC //to get more details
+//#include <stdlib.h>  
+#include <crtdbg.h>   //for malloc and free
+#endif
+
+//#include "AEEngine.h"
+//#include "Utils/gsm.h"
+
+// Main entry point
+int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
+    _In_opt_ HINSTANCE hPrevInstance,
+    _In_ LPWSTR lpCmdLine,
+    _In_ int nCmdShow) {
+
+#ifdef _DEBUG
+    //_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+    _CrtMemState sOld;
+    _CrtMemState sNew;
+    _CrtMemState sDiff;
+    _CrtMemCheckpoint(&sOld); //take a snapshot
+#endif
+
+    int gGameRunning = 1;
+
+    UNREFERENCED_PARAMETER(hPrevInstance);
+    UNREFERENCED_PARAMETER(lpCmdLine);
+
+    // Initialize the engine
+    AESysInit(hInstance, nCmdShow, 1600, 900, 1, 60, false, NULL);
+    AESysSetWindowTitle("CSD1451-SEP");
+
+    GameStateManagerInit();
+
+    // Main game loop
+    while (gGameRunning) {
+        AESysFrameStart();
+
+        GameStateManagerUpdate();
+
+        // temporary exit condition
+        if (AEInputCheckTriggered(AEVK_Q) || !AESysDoesWindowExist()) {
+            gGameRunning = 0;
+        }
+
+        AESysFrameEnd();
+    }
+
+    GameStateManagerShutdown();
+    AESysExit();
+
+#ifdef _DEBUG
+    _CrtMemCheckpoint(&sNew); //take a snapshot 
+    if (_CrtMemDifference(&sDiff, &sOld, &sNew)) // if there is a difference
+    {
+        OutputDebugString("-----------_CrtMemDumpStatistics ---------\n");
+        _CrtMemDumpStatistics(&sDiff);
+        OutputDebugString("-----------_CrtMemDumpAllObjectsSince ---------\n");
+        _CrtMemDumpAllObjectsSince(&sOld);
+        OutputDebugString("-----------_CrtDumpMemoryLeaks ---------\n");
+        _CrtDumpMemoryLeaks();
+    }
+    else
+    {
+        OutputDebugString(" ////////////////////////////////////////////////////// \n");
+        OutputDebugString(" //                                                  // \n");
+        OutputDebugString(" //                NO MEMORY LEAKS !!!               // \n");
+        OutputDebugString(" //                                                  // \n");
+        OutputDebugString(" ////////////////////////////////////////////////////// \n");
+    }
+#endif
+
+    return 0;
+}
