@@ -23,8 +23,103 @@ f32 sprite_center_x = 800.f;
 f32 sprite_center_y = 450.f;
 f32 spotlight_radius = 200.f;
 
+AEGfxVertexList* circleMesh = 0;
+AEMtx33 circleTransforms[3] = { 0 };
+
+AEGfxVertexList* visionConeMesh = 0;
+AEMtx33 visionConeTransforms[3] = { 0 };
+
+bool testingswitch = false;
+
+////////////////////////////////////// for testing ////////////////////////////////////////////////
+void spriteRun()
+{
+	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
+	if (animation_timer >= animation_duration_per_frame) {
+		// When the time is up go to the next sprite.
+
+		// Reset the timer.
+		animation_timer = 0;
+
+		// Calculate the next sprite UV
+		current_sprite_index = ++current_sprite_index % spritesheet_max_sprites;
+
+		u32 current_sprite_row = current_sprite_index / spritesheet_cols;
+		u32 current_sprite_col = current_sprite_index % spritesheet_cols;
+
+		current_sprite_uv_offset_x = sprite_uv_width * current_sprite_col;
+		current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
+	}
+
+	AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
+	AEMtx33 scale = { 0 };
+	AEMtx33Scale(&scale, 200.f, 200.f);
+	AEGfxSetTransform(scale.m);
+	AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
+}
+/////////////////////////////////////////////////////////////////////////
+
+
+
+void RenderCircle() {
+	AEGfxMeshStart();
+	const int numSegments = 200; // Number of triangles to approximate the circle
+	const float radius = 0.5f; // Radius of the circle
+	const uint32_t color = 0xFFFFFFFF; // Color of the vertices
+
+	for (int i = 0; i < numSegments; ++i) {
+		// Calculate angle for vertices
+		float theta1 = 2.0f * 3.1415926f * float(i) / float(numSegments);
+		float theta2 = 2.0f * 3.1415926f * float(i + 1) / float(numSegments);
+
+		// X and Y coordinate of the vertices
+		float x1 = radius * cosf(theta1);
+		float y1 = radius * sinf(theta1);
+		float x2 = radius * cosf(theta2);
+		float y2 = radius * sinf(theta2);
+
+		AEGfxTriAdd(
+			0.0f, 0.0f, color, 0.5f, 0.5f, // Center of the circle
+			x1, y1, color, (x1 + 0.5f) / 1.0f, (y1 + 0.5f) / 1.0f,
+			x2, y2, color, (x2 + 0.5f) / 1.0f, (y2 + 0.5f) / 1.0f);
+	}
+	circleMesh = AEGfxMeshEnd();
+}
+
+void RenderVisionCone() {
+	AEGfxMeshStart();
+	const int numSegments = 50; // Number of triangles to approximate the circle
+	const float radius = 0.5f; // Radius of the circle
+	const uint32_t color = 0xFFFFFFFF; // Color of the vertices
+
+	for (int i = 0; i < numSegments; ++i) {
+		// Calculate angle for vertices
+		const float coneAngle = 0.3f * 3.1415926f; // Vision cone angle/size
+		float theta1 = -(coneAngle / 2) + coneAngle * float(i) / float(numSegments); // Set direction as UP
+		float theta2 = -(coneAngle / 2) + coneAngle * float(i + 1) / float(numSegments);
+
+		// X and Y coordinate of the vertices
+		float x1 = radius * cosf(theta1);
+		float y1 = radius * sinf(theta1);
+		float x2 = radius * cosf(theta2);
+		float y2 = radius * sinf(theta2);
+
+		AEGfxTriAdd(
+			0.0f, 0.0f, color, 0.5f, 0.5f, // Center of the circle
+			x1, y1, color, (x1 + 0.5f) / 1.0f, (y1 + 0.5f) / 1.0f,
+			x2, y2, color, (x2 + 0.5f) / 1.0f, (y2 + 0.5f) / 1.0f);
+	}
+
+	visionConeMesh = AEGfxMeshEnd();
+}
+
 void GameInit() 
 {
+	InitPlayer();
+	InitEnemy();
+	RenderCircle();
+	RenderVisionCone();
+
     // gif mesh
 	AEGfxMeshStart();
 	AEGfxTriAdd(
@@ -60,62 +155,65 @@ void GameInit()
 void GameUpdate() 
 {
 	AEGfxSetBackgroundColor(0.f, 0.f, 0.f);
-	
+
 	// testing spotlight effect
 	AEInputGetCursorPosition(&mouseX, &mouseY);
 
 	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
-	AEMtx33 spot_scale = { 0 };
-	AEMtx33Scale(&spot_scale, 200.f, 200.f);
-	AEMtx33 spot_translate = { 0 };
-	AEMtx33Trans(&spot_translate, mouseX - 800.f, -(mouseY - 450.f));
-	AEMtx33 spot_transform = { 0 };
-	AEMtx33Concat(&spot_transform, &spot_translate, &spot_scale);
-	AEGfxSetTransform(spot_transform.m);
+	// for testing on off switch
+	if (AEInputCheckTriggered(AEVK_P) && testingswitch == false)
+	{
+		testingswitch = true;
+	}
+	else if (AEInputCheckTriggered(AEVK_P) && testingswitch == true)
+	{
+		testingswitch = false;
+	}
 
-	AEGfxTextureSet(spotlightTex, 0.0f, 0.0f);
-	AEGfxSetTransparency(0.5f);
-	AEGfxMeshDraw(fullScreenMesh, AE_GFX_MDM_TRIANGLES);
+	if (testingswitch)
+	{
+		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f);
+		//AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+		//spriteRun();
 
-	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
+		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+		EnemyAutoMovement();
+		PlayerControl();
+		DrawPlayerPosition(circleMesh, circleTransforms);
+		DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms);
+		DrawEnemyPosition(circleMesh, circleTransforms);
+	}
+	else
+	{
+		AEMtx33 spot_scale = { 0 };
+		AEMtx33Scale(&spot_scale, 200.f, 200.f);
+		AEMtx33 spot_translate = { 0 };
+		AEMtx33Trans(&spot_translate, mouseX - 800.f, -(mouseY - 450.f));
+		AEMtx33 spot_transform = { 0 };
+		AEMtx33Concat(&spot_transform, &spot_translate, &spot_scale);
+		AEGfxSetTransform(spot_transform.m);
 
-	AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f);
-	AEGfxSetColorToAdd(0.0f, 0.0f, 0.0f, 0.0f);
-	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
-	AEGfxSetTransparency(1.0f);
+		AEGfxTextureSet(spotlightTex, 0.0f, 0.0f);
+		AEGfxSetTransparency(0.5f);
+		AEGfxMeshDraw(fullScreenMesh, AE_GFX_MDM_TRIANGLES);
 
-	// Calculate the distance between the sprite and the spotlight center aka mouse for now
-	f32 dx = mouseX - sprite_center_x;
-	f32 dy = mouseY - sprite_center_y;
-	f32 distance = sqrt(dx * dx + dy * dy);
+		AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f);
+		AEGfxSetColorToAdd(0.0f, 0.0f, 0.0f, 0.0f);
+		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
+		AEGfxSetTransparency(1.0f);
 
-	// only when in "spotlight" it renders
-	if (distance <= spotlight_radius) {
-		// everything inside
-		if (animation_timer >= animation_duration_per_frame) {
-			// When the time is up go to the next sprite.
+		// Calculate the distance between the sprite and the spotlight center aka mouse for now
+		f32 dx = mouseX - sprite_center_x;
+		f32 dy = mouseY - sprite_center_y;
+		f32 distance = sqrt(dx * dx + dy * dy);
 
-			// Reset the timer.
-			animation_timer = 0;
-
-			// Calculate the next sprite UV
-			current_sprite_index = ++current_sprite_index % spritesheet_max_sprites;
-
-			u32 current_sprite_row = current_sprite_index / spritesheet_cols;
-			u32 current_sprite_col = current_sprite_index % spritesheet_cols;
-
-			current_sprite_uv_offset_x = sprite_uv_width * current_sprite_col;
-			current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
+		// only when in "spotlight" it renders
+		if (distance <= spotlight_radius) {
+			// everything inside
+			spriteRun();
 		}
-
-		AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
-		AEMtx33 scale = { 0 };
-		AEMtx33Scale(&scale, 200.f, 200.f);
-		AEGfxSetTransform(scale.m);
-		AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
 	}
 
 	if (AEInputCheckTriggered(AEVK_ESCAPE)) {
@@ -123,10 +221,13 @@ void GameUpdate()
 	}
 }
 
+
 void GameExit() 
 {
 	AEGfxMeshFree(pMesh);
 	AEGfxMeshFree(fullScreenMesh);
+	AEGfxMeshFree(circleMesh);
+	AEGfxMeshFree(visionConeMesh);
 	AEGfxTextureUnload(pTex);
 	AEGfxTextureUnload(spotlightTex);
 }
