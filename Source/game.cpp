@@ -21,12 +21,15 @@ s32 mouseX, mouseY;
 
 f32 sprite_center_x = 800.f;
 f32 sprite_center_y = 450.f;
-f32 spotlight_radius = 200.f;
 
-bool testingswitch = false;
+f32 spotlight_radius = 200.f;
+f32 spotlight_x, spotlight_y;
 
 ////////////////////////////////////// for testing ////////////////////////////////////////////////
-void spriteRun()
+bool testingswitch = false;
+bool testingswap = false;
+
+void spriteRun(f32 x, f32 y)
 {
 	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
 	if (animation_timer >= animation_duration_per_frame) {
@@ -45,10 +48,16 @@ void spriteRun()
 		current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
 	}
 
+	// TRS
 	AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
 	AEMtx33 scale = { 0 };
 	AEMtx33Scale(&scale, 200.f, 200.f);
-	AEGfxSetTransform(scale.m);
+	AEMtx33 translate = { 0 };
+	AEMtx33Trans(&translate, x - 800.f, -(y - 450.f));
+	AEMtx33 transform = { 0 };
+	AEMtx33Concat(&transform, &translate, &scale);
+
+	AEGfxSetTransform(transform.m);
 	AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
 }
 /////////////////////////////////////////////////////////////////////////
@@ -91,33 +100,65 @@ void GameUpdate()
 {
 	AEGfxSetBackgroundColor(0.f, 0.f, 0.f);
 	
-	// testing spotlight effect
 	AEInputGetCursorPosition(&mouseX, &mouseY);
 
 	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
-	// for testing on off switch
-	if (AEInputCheckTriggered(AEVK_P) && testingswitch == false)
+	// testing button to swap spotlight anchor to player OR mouse
+	if (AEInputCheckTriggered(AEVK_O))
 	{
-		testingswitch = true;
+		testingswap = !testingswap;
 	}
-	else if (AEInputCheckTriggered(AEVK_P) && testingswitch == true)
+
+	if (testingswap)
 	{
-		testingswitch = false;
+		spotlight_x = sprite_center_x - 800.f;
+		spotlight_y = -(sprite_center_y - 450.f);
+	}
+	else
+	{
+		spotlight_x = mouseX - 800.f;
+		spotlight_y = -(mouseY - 450.f);
+	}
+
+	// Clem - moving sprite for fun
+	f32 dt = AEFrameRateControllerGetFrameTime();
+	if (AEInputCheckCurr(AEVK_W))
+	{
+		sprite_center_y -= 200.f * dt;
+	}
+	if (AEInputCheckCurr(AEVK_A))
+	{
+		sprite_center_x  -= 200.f * dt;
+	}
+	if (AEInputCheckCurr(AEVK_S))
+	{
+		sprite_center_y += 200.f * dt;
+	}
+	if (AEInputCheckCurr(AEVK_D))
+	{
+		sprite_center_x += 200.f * dt;
+	}
+
+	// for testing on/off switch
+	if (AEInputCheckTriggered(AEVK_P))
+	{
+		testingswitch = !testingswitch;
 	}
 
 	if (testingswitch)
 	{
+		// on light for testing
 		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f);
-		spriteRun();
+		spriteRun(sprite_center_x, sprite_center_y);
 	}
 	else
 	{
 		AEMtx33 spot_scale = { 0 };
 		AEMtx33Scale(&spot_scale, 200.f, 200.f);
 		AEMtx33 spot_translate = { 0 };
-		AEMtx33Trans(&spot_translate, mouseX - 800.f, -(mouseY - 450.f));
+		AEMtx33Trans(&spot_translate, spotlight_x, spotlight_y);
 		AEMtx33 spot_transform = { 0 };
 		AEMtx33Concat(&spot_transform, &spot_translate, &spot_scale);
 		AEGfxSetTransform(spot_transform.m);
@@ -131,15 +172,15 @@ void GameUpdate()
 		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 		AEGfxSetTransparency(1.0f);
 
-		// Calculate the distance between the sprite and the spotlight center aka mouse for now
-		f32 dx = mouseX - sprite_center_x;
-		f32 dy = mouseY - sprite_center_y;
-		f32 distance = sqrt(dx * dx + dy * dy);
+		// Calculate the distance between the sprite and the spotlight center
+		f32 dx = (spotlight_x + 800.f) - sprite_center_x;
+		f32 dy = -(spotlight_y - 450.f) - sprite_center_y;
+		f32 distance = dx * dx + dy * dy;
 
 		// only when in "spotlight" it renders
-		if (distance <= spotlight_radius) {
+		if (distance <= spotlight_radius * spotlight_radius) {
 			// everything inside
-			spriteRun();
+			spriteRun(sprite_center_x, sprite_center_y);
 		}
 	}
 
