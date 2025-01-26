@@ -19,12 +19,14 @@
     <ClCompile Include="..\Source\Main.cpp" />
     <ClCompile Include="..\Source\Menu\mainmenu.cpp" />
     <ClCompile Include="..\Source\Utils\gsm.cpp" />
+    <ClCompile Include="items.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Header\game.h" />
     <ClInclude Include="..\Header\gsm.h" />
     <ClInclude Include="..\Header\mainmenu.h" />
     <ClInclude Include="..\Header\pch.h" />
+    <ClInclude Include="items.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
