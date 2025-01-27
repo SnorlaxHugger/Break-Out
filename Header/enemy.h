@@ -22,4 +22,4 @@ void InitEnemy();
 void DrawEnemyPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms);
 void EnemyAutoMovement();
 void SetVisionConeColor(bool isInside);
-void DrawVisionCone(Direction dir, AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms);
+void DrawVisionCone(Direction dir, AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Player* player);

@@ -1,6 +1,5 @@
 #include "pch.h"
 
-extern Player player;
 Enemy enemy;
 
 float SetRotation(Direction dir) {
@@ -53,13 +52,13 @@ void SetVisionConeColor(bool isInside) {
 	}
 }
 
-void DrawVisionCone(Direction dir, AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms) {
+void DrawVisionCone(Direction dir, AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Player* player) {
 	Enemy visionCone;
 	visionCone.position.x = enemy.position.x;
 	visionCone.position.y = enemy.position.y;
 	visionCone.radius = 100.0f;
 
-	bool isInside = IsPlayerInVisionCone(player, visionCone, dir, 0.3f);
+	bool isInside = IsPlayerInVisionCone(*player, visionCone, dir, 0.3f);
 	SetVisionConeColor(isInside);
 
 	AEMtx33 scale, tran, rotate;

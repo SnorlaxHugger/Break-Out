@@ -25,6 +25,8 @@ f32 sprite_center_y = 450.f;
 f32 spotlight_radius = 200.f;
 f32 spotlight_x, spotlight_y;
 
+Player player;
+
 ////////////////////////////////////// for testing ////////////////////////////////////////////////
 bool testingswitch = false;
 bool testingswap = false;
@@ -67,38 +69,6 @@ AEMtx33 circleTransforms[3] = { 0 };
 
 AEGfxVertexList* visionConeMesh = 0;
 AEMtx33 visionConeTransforms[3] = { 0 };
-
-bool testingswitch = false;
-
-////////////////////////////////////// for testing ////////////////////////////////////////////////
-void spriteRun()
-{
-	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
-	if (animation_timer >= animation_duration_per_frame) {
-		// When the time is up go to the next sprite.
-
-		// Reset the timer.
-		animation_timer = 0;
-
-		// Calculate the next sprite UV
-		current_sprite_index = ++current_sprite_index % spritesheet_max_sprites;
-
-		u32 current_sprite_row = current_sprite_index / spritesheet_cols;
-		u32 current_sprite_col = current_sprite_index % spritesheet_cols;
-
-		current_sprite_uv_offset_x = sprite_uv_width * current_sprite_col;
-		current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
-	}
-
-	AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
-	AEMtx33 scale = { 0 };
-	AEMtx33Scale(&scale, 200.f, 200.f);
-	AEGfxSetTransform(scale.m);
-	AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
-}
-/////////////////////////////////////////////////////////////////////////
-
-
 
 void RenderCircle() {
 	AEGfxMeshStart();
@@ -154,7 +124,7 @@ void RenderVisionCone() {
 
 void GameInit() 
 {
-	InitPlayer();
+	InitPlayer(&player);
 	InitEnemy();
 	RenderCircle();
 	RenderVisionCone();
@@ -201,27 +171,40 @@ void GameUpdate()
 	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
-	// for testing on off switch
-	if (AEInputCheckTriggered(AEVK_P) && testingswitch == false)
+	// testing button for swapping spotlight anchor
+	if (AEInputCheckTriggered(AEVK_O))
 	{
-		testingswitch = true;
+		testingswap = !testingswap;
 	}
-	else if (AEInputCheckTriggered(AEVK_P) && testingswitch == true)
+
+	// for testing on off switch
+	if (AEInputCheckTriggered(AEVK_P))
 	{
-		testingswitch = false;
+		testingswitch = !testingswitch;
+	}
+
+	if (testingswap)
+	{
+		spotlight_x = player.position.x;
+		spotlight_y = player.position.y;
+	}
+	else
+	{
+		spotlight_x = mouseX - 800.f;
+		spotlight_y = -(mouseY - 450.f);
 	}
 
 	if (testingswitch)
 	{
 		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f);
 		//AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-		//spriteRun();
+		//spriteRun(sprite_center_x, sprite_center_y);
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		EnemyAutoMovement();
-		PlayerControl();
-		DrawPlayerPosition(circleMesh, circleTransforms);
-		DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms);
+		PlayerControl(&player);
+		DrawPlayerPosition(circleMesh, circleTransforms, &player);
+		DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
 		DrawEnemyPosition(circleMesh, circleTransforms);
 	}
 	else
@@ -229,7 +212,7 @@ void GameUpdate()
 		AEMtx33 spot_scale = { 0 };
 		AEMtx33Scale(&spot_scale, 200.f, 200.f);
 		AEMtx33 spot_translate = { 0 };
-		AEMtx33Trans(&spot_translate, mouseX - 800.f, -(mouseY - 450.f));
+		AEMtx33Trans(&spot_translate, spotlight_x, spotlight_y); 
 		AEMtx33 spot_transform = { 0 };
 		AEMtx33Concat(&spot_transform, &spot_translate, &spot_scale);
 		AEGfxSetTransform(spot_transform.m);
@@ -243,15 +226,19 @@ void GameUpdate()
 		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 		AEGfxSetTransparency(1.0f);
 
-		// Calculate the distance between the sprite and the spotlight center aka mouse for now
-		f32 dx = mouseX - sprite_center_x;
-		f32 dy = mouseY - sprite_center_y;
-		f32 distance = sqrt(dx * dx + dy * dy);
+		// Calculate the distance between the player and the spotlight center aka mouse for now
+		f32 dx = spotlight_x - player.position.x;
+		f32 dy = spotlight_y - player.position.y;
+		f32 distance = abs(dx) + abs(dy);
 
 		// only when in "spotlight" it renders
-		if (distance <= spotlight_radius) {
+		if (distance <= spotlight_radius)
+		{
 			// everything inside
-			spriteRun();
+			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+			PlayerControl(&player);
+			DrawPlayerPosition(circleMesh, circleTransforms, &player);
+			//spriteRun(sprite_center_x, sprite_center_y);
 		}
 	}
 

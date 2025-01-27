@@ -11,6 +11,6 @@ struct Player {
 	}
 };
 
-void InitPlayer();
-void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms);
-void PlayerControl();
+void InitPlayer(Player* player);
+void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms, Player* player);
+void PlayerControl(Player* player);
