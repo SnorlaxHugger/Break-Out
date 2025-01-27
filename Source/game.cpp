@@ -142,9 +142,6 @@ f32 screwdriver_trany = 50.f;
 int box = 0, screwdriver = 0, tower = 0;
 int red_key = 0, green_key = 0, blue_Key = 0;
 
-f32 playerX = 0.0f;
-f32 playerY = 0.0f;
-f32 movementspeed = 300.0f;
 f32 scale_x = 50.0f;
 f32 scale_y = 50.0f;
 f32 trans_x = -400.0f;
@@ -358,59 +355,6 @@ void GameUpdate()
 		AEMtx33Concat(&transformBigGreenSquare, &translateBigGreenSquare, &scaleBigGreenSquare);
 		AEGfxSetTransform(transformBigGreenSquare.m);
 		AEGfxMeshDraw(ItemMesh, AE_GFX_MDM_TRIANGLES);
-
-		//player movement keys
-		f32 deltaTime = (f32)AEFrameRateControllerGetFrameTime();
-		if (AEInputCheckCurr(AEVK_W)) {
-			playerY += movementspeed * deltaTime;
-		}
-		if (AEInputCheckCurr(AEVK_S)) {
-			playerY -= movementspeed * deltaTime;
-		}
-		if (AEInputCheckCurr(AEVK_A)) {
-			playerX -= movementspeed * deltaTime;
-		}
-		if (AEInputCheckCurr(AEVK_D)) {
-			playerX += movementspeed * deltaTime;
-		}
-
-		//playertransform
-		AEGfxSetColorToAdd(0.0f, 0.0f, 1.0f, 1.0f);
-		AEMtx33 scalePlayer, translatePlayer, transformPlayer;
-		AEMtx33Scale(&scalePlayer, 100.0f, 100.0f);
-
-		AEMtx33Trans(&translatePlayer, playerX, playerY);
-
-		AEMtx33Concat(&transformPlayer, &translatePlayer, &scalePlayer);
-		AEGfxSetTransform(transformPlayer.m);
-		AEGfxMeshDraw(ItemMesh, AE_GFX_MDM_TRIANGLES);
-
-		//test within player
-		AEVec2 playerCenterXY = { playerX, playerY }; //store X and Y center of player
-		float playerWidthX = 50.0f;
-		float playerHeightY = 50.0f;
-
-		AEVec2 greenSquareCenterXY = { trans_x, trans_y };
-		float greenSquareWidthX = 50.0f;
-		float greenSquareHeightY = 50.0f;
-		
-		//collision check with green square
-		if (AEInputCheckTriggered(AEVK_G) && GreenKey == 0 && AETestRectToRect(&playerCenterXY, playerWidthX, playerHeightY, &greenSquareCenterXY, greenSquareWidthX, greenSquareHeightY)) {
-			printf("player overlap GREEN square \n");
-				GreenKey = 1;
-				scale_x = 0.0f;
-				scale_y = 0.0f;
-			
-			
-		
-		}
-		else if (GreenKey == 1 && AEInputCheckTriggered(AEVK_H)) {
-			GreenKey = 0;
-			scale_x = 50.0f;
-			scale_y = 50.0f;
-			trans_x = playerX;
-			trans_y = playerY;
-		}
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		EnemyAutoMovement();
