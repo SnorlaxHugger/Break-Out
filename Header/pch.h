@@ -15,6 +15,5 @@
 #include "../Header/gsm.h"
 #include "../Header/game.h"
 #include "../Header/mainmenu.h"
-#include "../Header/items.h"
 
 #endif //PCH_H
