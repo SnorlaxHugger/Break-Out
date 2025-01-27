@@ -34,6 +34,9 @@ f32 vent1_trany = -75.f;
 f32 vent2_scale = 300.f;
 f32 vent2_tranx = -400.f;
 f32 vent2_trany = -75.f;
+f32 box_scale	= 100.f;
+f32 box_tranx	= 0.f;
+f32 box_trany	= 250.f;
 f32 screwdriver_scale = 50.f;
 f32 screwdriver_tranx = 0.f;
 f32 screwdriver_trany = 50.f;
@@ -216,6 +219,7 @@ void GameUpdate()
 	AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
 	AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
 	AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
+	AEVec2 BoxXY = { box_tranx, box_trany };
 
 
 	//vent 1 mesh
@@ -236,6 +240,16 @@ void GameUpdate()
 	AEMtx33Concat(&transform, &translate, &scale);
 	AEGfxSetTransform(transform.m);
 	AEGfxSetColorToMultiply(0.0f, 0.0f, 1.0f, 1.0f);
+	AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+	//box mesh
+	scale, translate, transform; //to store the resultant matrices
+	AEMtx33Identity(&transform);
+	AEMtx33Scale(&scale, box_scale, box_scale);
+	AEMtx33Trans(&translate, box_tranx, box_trany);
+	AEMtx33Concat(&transform, &translate, &scale);
+	AEGfxSetTransform(transform.m);
+	AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
 	AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 	//player mesh
@@ -261,14 +275,14 @@ void GameUpdate()
 
 	// Abilities: Venting
 	// if u press E and its touching the screwdriver, u got the key
-	if(AEInputCheckTriggered(AEVK_K) && AETestRectToRect(&PlayerXY, player_scale, player_scale, &ScrewdriverXY,screwdriver_scale, screwdriver_scale))
+	if(AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player_scale, player_scale, &ScrewdriverXY,screwdriver_scale, screwdriver_scale))
 	{
 		screwdriver = 1;
 		screwdriver_scale = 0.f;
 	}
 
 	// if you have the key and press G, you drop the key at ur feet
-	if (screwdriver == 1 && AEInputCheckTriggered(AEVK_L))
+	else if (screwdriver == 1 && AEInputCheckTriggered(AEVK_G))
 	{
 		screwdriver = 0;
 		screwdriver_scale = 50.f;
@@ -277,17 +291,31 @@ void GameUpdate()
 	}
 
 	// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
-	if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player_scale, player_scale, &Vent2XY, vent2_scale, vent2_scale))
+	else if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player_scale, player_scale, &Vent2XY, vent2_scale, vent2_scale))
 	{
 		player_tranx = 400.f; // name it vent 2 next time
 		player_trany = -75.f;
 	}
 
 	//for vent 2 
-	if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player_scale, player_scale, &Vent1XY, vent1_scale, vent1_scale))
+	else if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player_scale, player_scale, &Vent1XY, vent1_scale, vent1_scale))
 	{
 		player_tranx = -400.f; // name it vent 1 next time
 		player_trany = -75.f;
+	}
+
+	if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player_scale, player_scale, &BoxXY, box_scale, box_scale))
+	{
+		box = 1;
+		player_scale = 0.0f;
+	}
+
+	else if (AEInputCheckTriggered(AEVK_E) && box == 1 )
+	{
+		box = 0;
+		player_scale = 100.f;
+		player_tranx = box_tranx;
+		player_trany = box_trany - 100.f;
 	}
 
 
