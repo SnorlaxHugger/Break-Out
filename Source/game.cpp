@@ -64,19 +64,19 @@ void spriteRun()
 void RenderCircle() {
 	AEGfxMeshStart();
 	const int numSegments = 200; // Number of triangles to approximate the circle
-	const float radius = 0.5f; // Radius of the circle
+	const f32 radius = 0.5f; // Radius of the circle
 	const uint32_t color = 0xFFFFFFFF; // Color of the vertices
 
 	for (int i = 0; i < numSegments; ++i) {
 		// Calculate angle for vertices
-		float theta1 = 2.0f * 3.1415926f * float(i) / float(numSegments);
-		float theta2 = 2.0f * 3.1415926f * float(i + 1) / float(numSegments);
+		f32 theta1 = 2.0f * 3.1415926f * f32(i) / f32(numSegments);
+		f32 theta2 = 2.0f * 3.1415926f * f32(i + 1) / f32(numSegments);
 
 		// X and Y coordinate of the vertices
-		float x1 = radius * cosf(theta1);
-		float y1 = radius * sinf(theta1);
-		float x2 = radius * cosf(theta2);
-		float y2 = radius * sinf(theta2);
+		f32 x1 = radius * cosf(theta1);
+		f32 y1 = radius * sinf(theta1);
+		f32 x2 = radius * cosf(theta2);
+		f32 y2 = radius * sinf(theta2);
 
 		AEGfxTriAdd(
 			0.0f, 0.0f, color, 0.5f, 0.5f, // Center of the circle
@@ -89,20 +89,20 @@ void RenderCircle() {
 void RenderVisionCone() {
 	AEGfxMeshStart();
 	const int numSegments = 50; // Number of triangles to approximate the circle
-	const float radius = 0.5f; // Radius of the circle
+	const f32 radius = 0.5f; // Radius of the circle
 	const uint32_t color = 0xFFFFFFFF; // Color of the vertices
 
 	for (int i = 0; i < numSegments; ++i) {
 		// Calculate angle for vertices
-		const float coneAngle = 0.3f * 3.1415926f; // Vision cone angle/size
-		float theta1 = -(coneAngle / 2) + coneAngle * float(i) / float(numSegments); // Set direction as UP
-		float theta2 = -(coneAngle / 2) + coneAngle * float(i + 1) / float(numSegments);
+		const f32 coneAngle = 0.3f * 3.1415926f; // Vision cone angle/size
+		f32 theta1 = -(coneAngle / 2) + coneAngle * f32(i) / f32(numSegments); // Set direction as UP
+		f32 theta2 = -(coneAngle / 2) + coneAngle * f32(i + 1) / f32(numSegments);
 
 		// X and Y coordinate of the vertices
-		float x1 = radius * cosf(theta1);
-		float y1 = radius * sinf(theta1);
-		float x2 = radius * cosf(theta2);
-		float y2 = radius * sinf(theta2);
+		f32 x1 = radius * cosf(theta1);
+		f32 y1 = radius * sinf(theta1);
+		f32 x2 = radius * cosf(theta2);
+		f32 y2 = radius * sinf(theta2);
 
 		AEGfxTriAdd(
 			0.0f, 0.0f, color, 0.5f, 0.5f, // Center of the circle

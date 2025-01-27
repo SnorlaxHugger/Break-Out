@@ -21,9 +21,10 @@ void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms) 
 }
 
 void PlayerControl() {
-	float speedDelta = 5.f;
-	if (AEInputCheckCurr(AEVK_W)) { player.position.y += speedDelta; }
-	if (AEInputCheckCurr(AEVK_A)) { player.position.x -= speedDelta; }
-	if (AEInputCheckCurr(AEVK_S)) { player.position.y -= speedDelta; }
-	if (AEInputCheckCurr(AEVK_D)) { player.position.x += speedDelta; }
+	f32 speedDelta = 200.f;
+	f32 dt = (f32)AEFrameRateControllerGetFrameTime();
+	if (AEInputCheckCurr(AEVK_W)) { player.position.y += speedDelta * dt; }
+	if (AEInputCheckCurr(AEVK_A)) { player.position.x -= speedDelta * dt; }
+	if (AEInputCheckCurr(AEVK_S)) { player.position.y -= speedDelta * dt; }
+	if (AEInputCheckCurr(AEVK_D)) { player.position.x += speedDelta * dt; }
 }
