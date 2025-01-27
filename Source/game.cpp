@@ -26,9 +26,38 @@ f32 sprite_center_x = 800.f;
 f32 sprite_center_y = 450.f;
 
 f32 spotlight_radius = 200.f;
-f32 spotlight_x, spotlight_y;
+AEVec2 spotlightXY = { 0, 0 };
 
 Player player;
+
+
+f32 vent1_scale = 300.f;
+f32 vent1_tranx = 400.f;
+f32 vent1_trany = -75.f;
+f32 vent2_scale = 300.f;
+f32 vent2_tranx = -400.f;
+f32 vent2_trany = -75.f;
+f32 box_scale = 100.f;
+f32 box_tranx = 0.f;
+f32 box_trany = 250.f;
+f32 screwdriver_scale = 50.f;
+f32 screwdriver_tranx = 0.f;
+f32 screwdriver_trany = 50.f;
+
+//Items 
+int box = 0, screwdriver = 0, tower = 0;
+int red_key = 0, green_key = 0, blue_Key = 0;
+
+f32 scale_x = 50.0f;
+f32 scale_y = 50.0f;
+f32 trans_x = -400.0f;
+f32 trans_y = -100.0f;
+
+AEVec2 PlayerXY = { player.position.x, player.position.y };
+AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
+AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
+AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
+AEVec2 BoxXY = { box_tranx, box_trany };
 
 ////////////////////////////////////// for testing ////////////////////////////////////////////////
 bool testingswitch = false;
@@ -125,28 +154,6 @@ void RenderVisionCone() {
 	visionConeMesh = AEGfxMeshEnd();
 }
 
-f32 vent1_scale = 300.f;
-f32 vent1_tranx = 400.f;
-f32 vent1_trany = -75.f;
-f32 vent2_scale = 300.f;
-f32 vent2_tranx = -400.f;
-f32 vent2_trany = -75.f;
-f32 box_scale	= 100.f;
-f32 box_tranx	= 0.f;
-f32 box_trany	= 250.f;
-f32 screwdriver_scale = 50.f;
-f32 screwdriver_tranx = 0.f;
-f32 screwdriver_trany = 50.f;
-
-//Items 
-int box = 0, screwdriver = 0, tower = 0;
-int red_key = 0, green_key = 0, blue_Key = 0;
-
-f32 scale_x = 50.0f;
-f32 scale_y = 50.0f;
-f32 trans_x = -400.0f;
-f32 trans_y = -100.0f;
-
 void GameInit()
 {
 	InitPlayer(&player);
@@ -227,6 +234,7 @@ void GameUpdate()
 
 	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+	PlayerXY = { player.position.x, player.position.y };
 
 	// testing button for swapping spotlight anchor
 	if (AEInputCheckTriggered(AEVK_O))
@@ -242,13 +250,13 @@ void GameUpdate()
 
 	if (testingswap)
 	{
-		spotlight_x = player.position.x;
-		spotlight_y = player.position.y;
+		spotlightXY.x = player.position.x;
+		spotlightXY.y = player.position.y;
 	}
 	else
 	{
-		spotlight_x = mouseX - 800.f;
-		spotlight_y = -(mouseY - 450.f);
+		spotlightXY.x = mouseX - 800.f;
+		spotlightXY.y = -(mouseY - 450.f);
 	}
 
 	if (testingswitch)
@@ -258,12 +266,6 @@ void GameUpdate()
 		//spriteRun(sprite_center_x, sprite_center_y);
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		////where the player mesh will be?
-		AEVec2 PlayerXY = { player.position.x, player.position.y };
-		AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
-		AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
-		AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
-		AEVec2 BoxXY = { box_tranx, box_trany };
 
 		//vent 1 mesh
 		AEMtx33 scale, translate, transform;
@@ -369,9 +371,9 @@ void GameUpdate()
 	else
 	{
 		AEMtx33 spot_scale = { 0 };
-		AEMtx33Scale(&spot_scale, 200.f, 200.f);
+		AEMtx33Scale(&spot_scale, spotlight_radius, spotlight_radius);
 		AEMtx33 spot_translate = { 0 };
-		AEMtx33Trans(&spot_translate, spotlight_x, spotlight_y); 
+		AEMtx33Trans(&spot_translate, spotlightXY.x, spotlightXY.y);
 		AEMtx33 spot_transform = { 0 };
 		AEMtx33Concat(&spot_transform, &spot_translate, &spot_scale);
 		AEGfxSetTransform(spot_transform.m);
@@ -385,17 +387,14 @@ void GameUpdate()
 		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 		AEGfxSetTransparency(1.0f);
 
+		PlayerControl(&player);
 		// Calculate the distance between the player and the spotlight center aka mouse for now
-		f32 dx = spotlight_x - player.position.x;
-		f32 dy = spotlight_y - player.position.y;
-		f32 distance = abs(dx) + abs(dy);
-
+		f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player.radius);
 		// only when in "spotlight" it renders
-		if (distance <= spotlight_radius)
+		if (distance < 0)
 		{
 			// everything inside
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			PlayerControl(&player);
 			DrawPlayerPosition(circleMesh, circleTransforms, &player);
 			//spriteRun(sprite_center_x, sprite_center_y);
 		}
