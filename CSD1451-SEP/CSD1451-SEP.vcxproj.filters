@@ -38,6 +38,14 @@
     <ClCompile Include="..\Source\Utils\gsm.cpp">
       <Filter>Source Files\Utils</Filter>
     </ClCompile>
+    <ClCompile Include="..\Source\Entity\enemy.cpp">
+      <Filter>Source Files\Entity</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\Entity\player.cpp">
+      <Filter>Source Files\Entity</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\Utils\utils.cpp">
+      <Filter>Source Files\Utils</Filter>
     <ClCompile Include="abilities.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -50,6 +58,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\mainmenu.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\enemy.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\player.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\utils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\pch.h">
