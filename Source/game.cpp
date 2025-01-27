@@ -147,10 +147,13 @@ f32 scale_y = 50.0f;
 f32 trans_x = -400.0f;
 f32 trans_y = -100.0f;
 
-bool testingswitch = false;
-
 void GameInit()
 {
+	InitPlayer(&player);
+	InitEnemy();
+	RenderCircle();
+	RenderVisionCone();
+
 	// gif mesh
 	AEGfxMeshStart();
 	AEGfxTriAdd(
@@ -346,15 +349,15 @@ void GameUpdate()
 			player.position.y = box_trany - 100.f;
 		}
 
-		//Small green square (act as drop)
-		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		AEGfxSetColorToAdd(0.0f, 1.0f, 0.0f, 1.0f);
-		AEMtx33 scaleBigGreenSquare, translateBigGreenSquare, transformBigGreenSquare;
-		AEMtx33Scale(&scaleBigGreenSquare, scale_x, scale_y);
-		AEMtx33Trans(&translateBigGreenSquare, trans_x, trans_y);
-		AEMtx33Concat(&transformBigGreenSquare, &translateBigGreenSquare, &scaleBigGreenSquare);
-		AEGfxSetTransform(transformBigGreenSquare.m);
-		AEGfxMeshDraw(ItemMesh, AE_GFX_MDM_TRIANGLES);
+		////Small green square (act as drop)
+		//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+		//AEGfxSetColorToAdd(0.0f, 1.0f, 0.0f, 1.0f);
+		//AEMtx33 scaleBigGreenSquare, translateBigGreenSquare, transformBigGreenSquare;
+		//AEMtx33Scale(&scaleBigGreenSquare, scale_x, scale_y);
+		//AEMtx33Trans(&translateBigGreenSquare, trans_x, trans_y);
+		//AEMtx33Concat(&transformBigGreenSquare, &translateBigGreenSquare, &scaleBigGreenSquare);
+		//AEGfxSetTransform(transformBigGreenSquare.m);
+		//AEGfxMeshDraw(ItemMesh, AE_GFX_MDM_TRIANGLES);
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		EnemyAutoMovement();
