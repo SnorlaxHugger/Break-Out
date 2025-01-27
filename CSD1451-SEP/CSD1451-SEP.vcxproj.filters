@@ -46,6 +46,8 @@
     </ClCompile>
     <ClCompile Include="..\Source\Utils\utils.cpp">
       <Filter>Source Files\Utils</Filter>
+    <ClCompile Include="abilities.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -68,6 +70,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\pch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\abilities.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

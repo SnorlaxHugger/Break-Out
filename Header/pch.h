@@ -18,5 +18,6 @@
 #include "../Header/player.h"
 #include "../Header/enemy.h"
 #include "../Header/utils.h"
+#include "../Header/abilities.h"
 
 #endif //PCH_H

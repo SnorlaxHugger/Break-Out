@@ -25,6 +25,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Header\enemy.h" />
+    <ClCompile Include="abilities.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Header\abilities.h" />
     <ClInclude Include="..\Header\game.h" />
     <ClInclude Include="..\Header\gsm.h" />
     <ClInclude Include="..\Header\mainmenu.h" />
