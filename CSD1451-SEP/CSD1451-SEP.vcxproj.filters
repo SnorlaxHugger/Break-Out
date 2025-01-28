@@ -1,79 +1,66 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
-    </Filter>
-    <Filter Include="Source Files\Audio">
-      <UniqueIdentifier>{4bc0ffed-24b7-467e-9c3d-84c260f9f749}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\Entity">
-      <UniqueIdentifier>{fe22e1c1-ae18-4b2e-9874-6bd4c4fa27bd}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\Menu">
-      <UniqueIdentifier>{572a0946-2ea1-40cc-bf8c-374fa63d0cb9}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\Utils">
-      <UniqueIdentifier>{7f60753c-6f3d-4a5c-94cb-68b249e4a1bd}</UniqueIdentifier>
-    </Filter>
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="..\Source\Main.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Source\game.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Header\pch.cpp">
-      <Filter>Header Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Source\Menu\mainmenu.cpp">
-      <Filter>Source Files\Menu</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Source\Utils\gsm.cpp">
-      <Filter>Source Files\Utils</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Source\Entity\enemy.cpp">
-      <Filter>Source Files\Entity</Filter>
+    <ClCompile Include="..\Source\Utils\utils.cpp">
+      <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="..\Source\Entity\player.cpp">
-      <Filter>Source Files\Entity</Filter>
+      <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Source\Utils\utils.cpp">
-      <Filter>Source Files\Utils</Filter>
+    <ClCompile Include="..\Source\Menu\mainmenu.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\Main.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\Utils\gsm.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\game.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\Entity\enemy.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="abilities.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Header\pch.cpp">
+      <Filter>Headers</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\Header\game.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Header\gsm.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Header\mainmenu.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="..\Header\abilities.h">
+      <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\enemy.h">
-      <Filter>Header Files</Filter>
+      <Filter>Headers</Filter>
     </ClInclude>
-    <ClInclude Include="..\Header\player.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="..\Header\game.h">
+      <Filter>Headers</Filter>
     </ClInclude>
-    <ClInclude Include="..\Header\utils.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="..\Header\gsm.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\mainmenu.h">
+      <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\pch.h">
-      <Filter>Header Files</Filter>
+      <Filter>Headers</Filter>
     </ClInclude>
-    <ClInclude Include="..\Header\abilities.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="..\Header\player.h">
+      <Filter>Headers</Filter>
     </ClInclude>
+    <ClInclude Include="..\Header\utils.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Headers">
+      <UniqueIdentifier>{4bb4bbbb-ff66-4f71-bf79-71ec28f74869}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source">
+      <UniqueIdentifier>{febc681e-0e06-4cac-9359-816cf502fdc1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
 </Project>

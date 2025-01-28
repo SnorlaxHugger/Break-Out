@@ -1,36 +1,45 @@
 #include "pch.h"
 
-const u32 spritesheet_rows = 1;
-const u32 spritesheet_cols = 4;
-const u32 spritesheet_max_sprites = 4;
-const f32 sprite_uv_width = 1.f / spritesheet_cols;
-const f32 sprite_uv_height = 1.f / spritesheet_rows;
-f32 GreenKey = 0;
+///////////////////////////////// Struct/Class Init /////////////////////////////////////////
+Player player;
 
-f32 animation_timer = 0.f;
-f32 animation_duration_per_frame = 0.1f; // speed
-u32 current_sprite_index = 0; // start from which sprite
-f32 current_sprite_uv_offset_x = 0.f;
-f32 current_sprite_uv_offset_y = 0.f;
+///////////////////////////////// for sprite code in future /////////////////////////////////
+//AEGfxVertexList* pMesh = nullptr;
+//AEGfxTexture* pTex = nullptr;
+//const u32 spritesheet_rows = 1;
+//const u32 spritesheet_cols = 4;
+//const u32 spritesheet_max_sprites = 4;
+//const f32 sprite_uv_width = 1.f / spritesheet_cols;
+//const f32 sprite_uv_height = 1.f / spritesheet_rows;
+//f32 GreenKey = 0;
+//
+//f32 animation_timer = 0.f;
+//f32 animation_duration_per_frame = 0.1f; // speed
+//u32 current_sprite_index = 0; // start from which sprite
+//f32 current_sprite_uv_offset_x = 0.f;
+//f32 current_sprite_uv_offset_y = 0.f;
+//f32 sprite_center_x = 800.f;
+//f32 sprite_center_y = 450.f;
 
-AEGfxVertexList* pMesh = nullptr;
+///////////////////////////////// Mesh + Texture + Matrix Init //////////////////////////////
 AEGfxVertexList* fullScreenMesh = nullptr;
 AEGfxVertexList* oMesh = nullptr;
 AEGfxVertexList* ItemMesh = nullptr;
-AEGfxTexture* pTex = nullptr;
+AEGfxVertexList* circleMesh = 0;
+AEGfxVertexList* visionConeMesh = 0;
+
 AEGfxTexture* spotlightTex = nullptr;
 
-s32 mouseX, mouseY;
+AEMtx33 circleTransforms[3] = { 0 };
+AEMtx33 visionConeTransforms[3] = { 0 };
 
-f32 sprite_center_x = 800.f;
-f32 sprite_center_y = 450.f;
+///////////////////////////////// Spotlight var Init ////////////////////////////////////////
+s32 mouseX, mouseY;
 
 f32 spotlight_radius = 200.f;
 AEVec2 spotlightXY = { 0, 0 };
 
-Player player;
-
-
+///////////////////////////////// Abilities + items var init ////////////////////////////////
 f32 vent1_scale = 300.f;
 f32 vent1_tranx = 400.f;
 f32 vent1_trany = -75.f;
@@ -44,10 +53,6 @@ f32 screwdriver_scale = 50.f;
 f32 screwdriver_tranx = 0.f;
 f32 screwdriver_trany = 50.f;
 
-//Items 
-int box = 0, screwdriver = 0, tower = 0;
-int red_key = 0, green_key = 0, blue_Key = 0;
-
 f32 scale_x = 50.0f;
 f32 scale_y = 50.0f;
 f32 trans_x = -400.0f;
@@ -59,49 +64,49 @@ AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
 AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
 AEVec2 BoxXY = { box_tranx, box_trany };
 
-////////////////////////////////////// for testing ////////////////////////////////////////////////
+//Items 
+int box = 0, screwdriver = 0, tower = 0;
+int red_key = 0, green_key = 0, blue_Key = 0;
+
+////////////////////////////////////// for testing //////////////////////////////////////////
 bool testingswitch = false;
 bool testingswap = false;
 
-void spriteRun(f32 x, f32 y)
-{
-	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
-	if (animation_timer >= animation_duration_per_frame) {
-		// When the time is up go to the next sprite.
+//void spriteRun(f32 x, f32 y)
+//{
+//	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
+//	if (animation_timer >= animation_duration_per_frame) {
+//		// When the time is up go to the next sprite.
+//
+//		// Reset the timer.
+//		animation_timer = 0;
+//
+//		// Calculate the next sprite UV
+//		current_sprite_index = ++current_sprite_index % spritesheet_max_sprites;
+//
+//		u32 current_sprite_row = current_sprite_index / spritesheet_cols;
+//		u32 current_sprite_col = current_sprite_index % spritesheet_cols;
+//
+//		current_sprite_uv_offset_x = sprite_uv_width * current_sprite_col;
+//		current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
+//	}
+//
+//	// TRS
+//	AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
+//	AEMtx33 scale = { 0 };
+//	AEMtx33Scale(&scale, 200.f, 200.f);
+//	AEMtx33 translate = { 0 };
+//	AEMtx33Trans(&translate, x - 800.f, -(y - 450.f));
+//	AEMtx33 transform = { 0 };
+//	AEMtx33Concat(&transform, &translate, &scale);
+//
+//	AEGfxSetTransform(transform.m);
+//	AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
+//}
 
-		// Reset the timer.
-		animation_timer = 0;
+/////////////////////////////////////////////////////////////////////////////////////////////
 
-		// Calculate the next sprite UV
-		current_sprite_index = ++current_sprite_index % spritesheet_max_sprites;
-
-		u32 current_sprite_row = current_sprite_index / spritesheet_cols;
-		u32 current_sprite_col = current_sprite_index % spritesheet_cols;
-
-		current_sprite_uv_offset_x = sprite_uv_width * current_sprite_col;
-		current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
-	}
-
-	// TRS
-	AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
-	AEMtx33 scale = { 0 };
-	AEMtx33Scale(&scale, 200.f, 200.f);
-	AEMtx33 translate = { 0 };
-	AEMtx33Trans(&translate, x - 800.f, -(y - 450.f));
-	AEMtx33 transform = { 0 };
-	AEMtx33Concat(&transform, &translate, &scale);
-
-	AEGfxSetTransform(transform.m);
-	AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
-}
-/////////////////////////////////////////////////////////////////////////
-
-AEGfxVertexList* circleMesh = 0;
-AEMtx33 circleTransforms[3] = { 0 };
-
-AEGfxVertexList* visionConeMesh = 0;
-AEMtx33 visionConeTransforms[3] = { 0 };
-
+// pls put into utils in future
 void RenderCircle() {
 	AEGfxMeshStart();
 	const int numSegments = 200; // Number of triangles to approximate the circle
@@ -127,6 +132,7 @@ void RenderCircle() {
 	circleMesh = AEGfxMeshEnd();
 }
 
+// pls put into utils in future
 void RenderVisionCone() {
 	AEGfxMeshStart();
 	const int numSegments = 50; // Number of triangles to approximate the circle
@@ -162,24 +168,30 @@ void GameInit()
 	RenderVisionCone();
 
 	// gif mesh
-	AEGfxMeshStart();
-	AEGfxTriAdd(
-		-0.5f, -0.5f, 0xFFFFFFFF, 0.0f, sprite_uv_height, // bottom left
-		0.5f, -0.5f, 0xFFFFFFFF, sprite_uv_width, sprite_uv_height, // bottom right 
-		-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);  // top left
+	//AEGfxMeshStart();
+	//AEGfxTriAdd(
+	//	-0.5f, -0.5f, 0xFFFFFFFF, 0.0f, sprite_uv_height, // bottom left
+	//	0.5f, -0.5f, 0xFFFFFFFF, sprite_uv_width, sprite_uv_height, // bottom right 
+	//	-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);  // top left
 
-	AEGfxTriAdd(
-		0.5f, -0.5f, 0xFFFFFFFF, sprite_uv_width, sprite_uv_height, // bottom right 
-		0.5f, 0.5f, 0xFFFFFFFF, sprite_uv_width, 0.0f,   // top right
-		-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);  // bottom left
-	pMesh = AEGfxMeshEnd();
+	//AEGfxTriAdd(
+	//	0.5f, -0.5f, 0xFFFFFFFF, sprite_uv_width, sprite_uv_height, // bottom right 
+	//	0.5f, 0.5f, 0xFFFFFFFF, sprite_uv_width, 0.0f,   // top right
+	//	-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);  // bottom left
+	//pMesh = AEGfxMeshEnd();
 
-	pTex = AEGfxTextureLoad("Assets/Sprites/kuru-kuru.png");
+	//pTex = AEGfxTextureLoad("Assets/Sprites/kuru-kuru.png");
 
+
+	////////////////////////////////////// Textures ////////////////////////////////////////////////
+	
 	//spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight.png");
 	spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight_smaller.png");
 
-	// fullscreen mesh
+
+	////////////////////////////////////// Meshes ////////////////////////////////////////////////
+
+	// fullscreen mesh for spotlight use
 	AEGfxMeshStart();
 	AEGfxTriAdd(
 		-1.0f, -1.0f, 0xFFFFFFFF, 0.0f, 1.0f,  // Bottom left
@@ -192,10 +204,8 @@ void GameInit()
 		-1.0f, 1.0f, 0xFFFFFFFF, 0.0f, 0.0f);  // Top left
 	fullScreenMesh = AEGfxMeshEnd();
 
-
-	// We inform Alpha Engine that we are going to create a mesh
-		AEGfxMeshStart();
-
+	// abilities temp square mesh
+	AEGfxMeshStart();
 	AEGfxTriAdd(
 		-0.5f, -0.5f, 0xFFFFFFFF, 0.0f, 1.0f,
 		0.5f, -0.5f, 0xFFFFFFFF, 1.0f, 1.0f,
@@ -205,8 +215,6 @@ void GameInit()
 		0.5f, -0.5f, 0xFFFFFFFF, 1.0f, 1.0f,
 		0.5f, 0.5f, 0xFFFFFFFF, 1.0f, 0.0f,
 		-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);
-
-	// Saving the mesh (list of triangles) in oMesh
 	oMesh = AEGfxMeshEnd();
 
 	//Test small item (small green square)
@@ -220,8 +228,6 @@ void GameInit()
 		0.5f, -0.5f, 0xFF000000, 1.0f, 1.0f,
 		0.5f, 0.5f, 0xFF000000, 1.0f, 0.0f,
 		-0.5f, 0.5f, 0xFF000000, 0.0f, 0.0f);
-
-	// Saving the mesh (list of triangles) in ItemMesh
 	 ItemMesh = AEGfxMeshEnd();
 }
 
@@ -229,24 +235,21 @@ void GameUpdate()
 {
 	AEGfxSetBackgroundColor(0.f, 0.f, 0.f);
 
-	// testing spotlight effect
 	AEInputGetCursorPosition(&mouseX, &mouseY);
 
 	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+
+	// constantly reupdates vec playerXY with new player pos
 	PlayerXY = { player.position.x, player.position.y };
 
 	// testing button for swapping spotlight anchor
 	if (AEInputCheckTriggered(AEVK_O))
-	{
 		testingswap = !testingswap;
-	}
 
 	// for testing on off switch
 	if (AEInputCheckTriggered(AEVK_P))
-	{
 		testingswitch = !testingswitch;
-	}
 
 	if (testingswap)
 	{
@@ -261,7 +264,7 @@ void GameUpdate()
 
 	if (testingswitch)
 	{
-		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f);
+		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // greyish 
 		//AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 		//spriteRun(sprite_center_x, sprite_center_y);
 
@@ -370,22 +373,7 @@ void GameUpdate()
 	}
 	else
 	{
-		AEMtx33 spot_scale = { 0 };
-		AEMtx33Scale(&spot_scale, spotlight_radius, spotlight_radius);
-		AEMtx33 spot_translate = { 0 };
-		AEMtx33Trans(&spot_translate, spotlightXY.x, spotlightXY.y);
-		AEMtx33 spot_transform = { 0 };
-		AEMtx33Concat(&spot_transform, &spot_translate, &spot_scale);
-		AEGfxSetTransform(spot_transform.m);
-
-		AEGfxTextureSet(spotlightTex, 0.0f, 0.0f);
-		AEGfxSetTransparency(0.5f);
-		AEGfxMeshDraw(fullScreenMesh, AE_GFX_MDM_TRIANGLES);
-
-		AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f);
-		AEGfxSetColorToAdd(0.0f, 0.0f, 0.0f, 0.0f);
-		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
-		AEGfxSetTransparency(1.0f);
+		renderSpotlight(spotlightTex, fullScreenMesh, spotlight_radius, spotlightXY);
 
 		PlayerControl(&player);
 		// Calculate the distance between the player and the spotlight center aka mouse for now
@@ -409,11 +397,11 @@ void GameUpdate()
 void GameExit() 
 {
 	AEGfxMeshFree(oMesh);
-	AEGfxMeshFree(pMesh);
+	//AEGfxMeshFree(pMesh); // used for sprite testing
+	//AEGfxTextureUnload(pTex); // used for sprite testing
 	AEGfxMeshFree(fullScreenMesh);
 	AEGfxMeshFree(circleMesh);
 	AEGfxMeshFree(visionConeMesh);
 	AEGfxMeshFree(ItemMesh);
-	AEGfxTextureUnload(pTex);
 	AEGfxTextureUnload(spotlightTex);
 }

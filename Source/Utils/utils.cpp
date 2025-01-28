@@ -38,3 +38,23 @@ bool IsPlayerInVisionCone(Player player, Enemy visionCone, Direction dir, float 
 
 	return false;
 }
+
+void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY)
+{
+	AEMtx33 spot_scale = { 0 };
+	AEMtx33Scale(&spot_scale, spotlight_radius, spotlight_radius);
+	AEMtx33 spot_translate = { 0 };
+	AEMtx33Trans(&spot_translate, spotlightXY.x, spotlightXY.y);
+	AEMtx33 spot_transform = { 0 };
+	AEMtx33Concat(&spot_transform, &spot_translate, &spot_scale);
+	AEGfxSetTransform(spot_transform.m);
+
+	AEGfxTextureSet(spotlightTex, 0.0f, 0.0f);
+	AEGfxSetTransparency(0.5f);
+	AEGfxMeshDraw(fullScreenMesh, AE_GFX_MDM_TRIANGLES);
+
+	AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f);
+	AEGfxSetColorToAdd(0.0f, 0.0f, 0.0f, 0.0f);
+	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
+	AEGfxSetTransparency(1.0f);
+}
