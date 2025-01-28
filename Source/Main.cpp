@@ -36,19 +36,20 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
     GameStateManagerInit();
 
-    // Main game loop
+    ////////////////////////////////////// Main Game Loop ////////////////////////////////////////////////
     while (gGameRunning) {
         AESysFrameStart();
 
-        GameStateManagerUpdate();
+        GameStateManagerUpdate(); // gsm starter call
 
-        // temporary exit condition
+        // temporary exit condition on Q key
         if (AEInputCheckTriggered(AEVK_Q) || !AESysDoesWindowExist()) {
             gGameRunning = 0;
         }
 
         AESysFrameEnd();
     }
+    //////////////////////////////////////////////////////////////////////////////////////////////////////
 
     GameStateManagerShutdown();
     AESysExit();
