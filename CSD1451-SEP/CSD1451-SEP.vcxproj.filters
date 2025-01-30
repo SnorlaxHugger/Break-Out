@@ -22,11 +22,11 @@
     <ClCompile Include="..\Source\Entity\enemy.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="abilities.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="..\Header\pch.cpp">
       <Filter>Headers</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\abilities.cpp">
+      <Filter>Source</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

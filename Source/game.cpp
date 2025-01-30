@@ -74,6 +74,7 @@ int red_key = 0, green_key = 0, blue_Key = 0;
 ////////////////////////////////////// for testing //////////////////////////////////////////
 bool testingswitch = false;
 bool testingswap = false;
+s8 Font = 0;
 
 //void spriteRun(f32 x, f32 y)
 //{
@@ -177,6 +178,8 @@ void GameInit()
 	InitEnemy();
 	RenderCircle();
 	RenderVisionCone();
+
+	Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 
 	// gif mesh
 	//AEGfxMeshStart();
@@ -408,6 +411,13 @@ void GameUpdate()
 		}
 	}
 
+	AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+	AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+	AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+	AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+	AEGfxPrint(Font, "<Q> to quit", -0.95f, -0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+	AEGfxPrint(Font, "<Esc> to go back to Main Menu", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+
 	if (AEInputCheckTriggered(AEVK_ESCAPE)) {
 		ChangeState(MenuInit, MenuUpdate, MenuExit);
 	}
@@ -427,4 +437,5 @@ void GameExit()
 	AEGfxTextureUnload(boxTex);
 	AEGfxTextureUnload(keyTex);
 	AEGfxTextureUnload(ventTex);
+	AEGfxDestroyFont(Font);
 }
