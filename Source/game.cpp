@@ -29,6 +29,9 @@ AEGfxVertexList* circleMesh = 0;
 AEGfxVertexList* visionConeMesh = 0;
 
 AEGfxTexture* spotlightTex = nullptr;
+AEGfxTexture* boxTex = nullptr;
+AEGfxTexture* keyTex = nullptr;
+AEGfxTexture* ventTex = nullptr;
 
 AEMtx33 circleTransforms[3] = { 0 };
 AEMtx33 visionConeTransforms[3] = { 0 };
@@ -40,10 +43,10 @@ f32 spotlight_radius = 200.f;
 AEVec2 spotlightXY = { 0, 0 };
 
 ///////////////////////////////// Abilities + items var init ////////////////////////////////
-f32 vent1_scale = 300.f;
+f32 vent1_scale = 100.f;
 f32 vent1_tranx = 400.f;
 f32 vent1_trany = -75.f;
-f32 vent2_scale = 300.f;
+f32 vent2_scale = 100.f;
 f32 vent2_tranx = -400.f;
 f32 vent2_trany = -75.f;
 f32 box_scale = 100.f;
@@ -160,6 +163,14 @@ void RenderVisionCone() {
 	visionConeMesh = AEGfxMeshEnd();
 }
 
+AEVec2 normalizeXY(AEVec2 XY)
+{
+	AEVec2 normXY = { 0, 0 };
+	normXY.x = ((XY.x + 800.f) / (AEGfxGetWindowWidth() / 2.0f)) - 1.0f;
+	normXY.y = ((XY.y - 450.f) / (AEGfxGetWindowHeight() / 2.0f)) - 1.0f;
+	return normXY;
+}
+
 void GameInit()
 {
 	InitPlayer(&player);
@@ -187,6 +198,9 @@ void GameInit()
 	
 	//spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight.png");
 	spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight_smaller.png");
+	boxTex = AEGfxTextureLoad("Assets/Textures/box.png");
+	keyTex = AEGfxTextureLoad("Assets/Textures/key_grey.png");
+	ventTex = AEGfxTextureLoad("Assets/Textures/vent.png");
 
 
 	////////////////////////////////////// Meshes ////////////////////////////////////////////////
@@ -268,7 +282,8 @@ void GameUpdate()
 		//AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 		//spriteRun(sprite_center_x, sprite_center_y);
 
-		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+		//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
 		//vent 1 mesh
 		AEMtx33 scale, translate, transform;
@@ -277,7 +292,8 @@ void GameUpdate()
 		AEMtx33Trans(&translate, vent1_tranx, vent1_trany);
 		AEMtx33Concat(&transform, &translate, &scale);
 		AEGfxSetTransform(transform.m);
-		AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
+		//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
+		AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
 		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 		//vent 2 mesh
@@ -287,7 +303,8 @@ void GameUpdate()
 		AEMtx33Trans(&translate, vent2_tranx, vent2_trany);
 		AEMtx33Concat(&transform, &translate, &scale);
 		AEGfxSetTransform(transform.m);
-		AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
+		//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
+		AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
 		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 		//box mesh
@@ -297,17 +314,19 @@ void GameUpdate()
 		AEMtx33Trans(&translate, box_tranx, box_trany);
 		AEMtx33Concat(&transform, &translate, &scale);
 		AEGfxSetTransform(transform.m);
-		AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
+		//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
+		AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
 		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 		//screwdriver mesh
 		scale, translate, transform;
 		AEMtx33Identity(&transform);
 		AEMtx33Scale(&scale, screwdriver_scale, screwdriver_scale);
-		AEMtx33Trans(&translate, screwdriver_tranx, screwdriver_trany);
+		AEMtx33Trans(&translate, ScrewdriverXY.x, ScrewdriverXY.y);
 		AEMtx33Concat(&transform, &translate, &scale);
 		AEGfxSetTransform(transform.m);
-		AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+		//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+		AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
 		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 		// Abilities: Venting
@@ -319,22 +338,23 @@ void GameUpdate()
 		}
 
 		// if you have the key and press G, you drop the key at ur feet
-		else if (screwdriver == 1 && AEInputCheckTriggered(AEVK_G))
+		if (screwdriver == 1 && AEInputCheckTriggered(AEVK_G))
 		{
 			screwdriver = 0;
 			screwdriver_scale = 50.f;
-			screwdriver_tranx = player.position.x;
-			screwdriver_trany = player.position.y - 25.f;
+			ScrewdriverXY.x = player.position.x;
+			ScrewdriverXY.y = player.position.y - 25.f;
 		}
+
 		// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
-		else if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent2XY, vent2_scale, vent2_scale))
+		if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent2XY, vent2_scale, vent2_scale))
 		{
 			player.position.x = 400.f; // name it vent 2 next time
 			player.position.y = -75.f;
 		}
 		
 		//for vent 2 
-		else if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent1XY, vent1_scale, vent1_scale))
+		if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent1XY, vent1_scale, vent1_scale))
 		{
 			player.position.x = -400.f; // name it vent 1 next time
 			player.position.y = -75.f;
@@ -404,4 +424,7 @@ void GameExit()
 	AEGfxMeshFree(visionConeMesh);
 	AEGfxMeshFree(ItemMesh);
 	AEGfxTextureUnload(spotlightTex);
+	AEGfxTextureUnload(boxTex);
+	AEGfxTextureUnload(keyTex);
+	AEGfxTextureUnload(ventTex);
 }
