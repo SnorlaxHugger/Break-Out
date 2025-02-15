@@ -21,8 +21,8 @@ Player player;
 //f32 sprite_center_x = 800.f;
 //f32 sprite_center_y = 450.f;
 
-///////////////////////////////// Mesh + Texture + Matrix Init //////////////////////////////
-AEGfxVertexList* fullScreenMesh = nullptr;
+///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
+AEGfxVertexList* rect_mesh = nullptr;
 AEGfxVertexList* oMesh = nullptr;
 AEGfxVertexList* ItemMesh = nullptr;
 AEGfxVertexList* circleMesh = 0;
@@ -32,9 +32,12 @@ AEGfxTexture* spotlightTex = nullptr;
 AEGfxTexture* boxTex = nullptr;
 AEGfxTexture* keyTex = nullptr;
 AEGfxTexture* ventTex = nullptr;
+AEGfxTexture* cobbleWallTex = nullptr;
 
 AEMtx33 circleTransforms[3] = { 0 };
 AEMtx33 visionConeTransforms[3] = { 0 };
+
+s8 Font = 0;
 
 ///////////////////////////////// Spotlight var Init ////////////////////////////////////////
 s32 mouseX, mouseY;
@@ -43,6 +46,7 @@ f32 spotlight_radius = 200.f;
 AEVec2 spotlightXY = { 0, 0 };
 
 ///////////////////////////////// Abilities + items var init ////////////////////////////////
+// Rachel pls make a struct/class for ur ability var
 f32 vent1_scale = 100.f;
 f32 vent1_tranx = 400.f;
 f32 vent1_trany = -75.f;
@@ -71,10 +75,16 @@ AEVec2 BoxXY = { box_tranx, box_trany };
 int box = 0, screwdriver = 0, tower = 0;
 int red_key = 0, green_key = 0, blue_Key = 0;
 
+////////////////////////////////////// Other Vars //////////////////////////////////////////
+bool pause_menu = false;
+
+float game_width = 0.f;
+float game_height = 0.f;
+
 ////////////////////////////////////// for testing //////////////////////////////////////////
 bool testingswitch = false;
 bool testingswap = false;
-s8 Font = 0;
+
 
 //void spriteRun(f32 x, f32 y)
 //{
@@ -167,13 +177,16 @@ void RenderVisionCone() {
 AEVec2 normalizeXY(AEVec2 XY)
 {
 	AEVec2 normXY = { 0, 0 };
-	normXY.x = ((XY.x + 800.f) / (AEGfxGetWindowWidth() / 2.0f)) - 1.0f;
-	normXY.y = ((XY.y - 450.f) / (AEGfxGetWindowHeight() / 2.0f)) - 1.0f;
+	normXY.x = ((XY.x + 800.f) / (game_width / 2.0f)) - 1.0f;
+	normXY.y = ((XY.y - 450.f) / (game_height / 2.0f)) - 1.0f;
 	return normXY;
 }
 
 void GameInit()
 {
+	game_width = AEGfxGetWindowWidth();
+	game_height = AEGfxGetWindowHeight();
+
 	InitPlayer(&player);
 	InitEnemy();
 	RenderCircle();
@@ -204,7 +217,7 @@ void GameInit()
 	boxTex = AEGfxTextureLoad("Assets/Textures/box.png");
 	keyTex = AEGfxTextureLoad("Assets/Textures/key_grey.png");
 	ventTex = AEGfxTextureLoad("Assets/Textures/vent.png");
-
+	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 
 	////////////////////////////////////// Meshes ////////////////////////////////////////////////
 
@@ -219,7 +232,7 @@ void GameInit()
 		1.0f, -1.0f, 0xFFFFFFFF, 1.0f, 1.0f,   // Bottom right
 		1.0f, 1.0f, 0xFFFFFFFF, 1.0f, 0.0f,    // Top right
 		-1.0f, 1.0f, 0xFFFFFFFF, 0.0f, 0.0f);  // Top left
-	fullScreenMesh = AEGfxMeshEnd();
+	rect_mesh = AEGfxMeshEnd();
 
 	// abilities temp square mesh
 	AEGfxMeshStart();
@@ -250,176 +263,252 @@ void GameInit()
 
 void GameUpdate()
 {
-	AEGfxSetBackgroundColor(0.f, 0.f, 0.f);
-
 	AEInputGetCursorPosition(&mouseX, &mouseY);
+	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f);
 
-	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
-	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-
-	// constantly reupdates vec playerXY with new player pos
-	PlayerXY = { player.position.x, player.position.y };
-
-	// testing button for swapping spotlight anchor
-	if (AEInputCheckTriggered(AEVK_O))
-		testingswap = !testingswap;
-
-	// for testing on off switch
-	if (AEInputCheckTriggered(AEVK_P))
-		testingswitch = !testingswitch;
-
-	if (testingswap)
+	////////////// pause menu ////////////////
+	if (pause_menu) // games paused
 	{
-		spotlightXY.x = player.position.x;
-		spotlightXY.y = player.position.y;
-	}
+		// idk how make game paused with translucent overlay .-. so heres a normal pause menu
+		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+		AEMtx33 pause_scale = { 0 };
+		AEMtx33Scale(&pause_scale, (game_width * 0.5f), (game_height * 0.25f));
+		AEGfxSetTransform(pause_scale.m);
+
+		AEGfxTextureSet(cobbleWallTex, 0.0f, 0.0f);
+		AEGfxSetColorToMultiply(0.4f, 0.4f, 0.4f, 1.0f); // makes texture darker n nicer
+		AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
+		AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
+
+#ifdef _DEBUG
+		// back button
+		std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(-0.6f, 0.25f, 1.f);
+		if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
+			AEGfxPrint(Font, "BACK", -0.61f, 0.26f, 1.15f, 1.f, 1.f, 1.f, 1.f);
+		else
+			AEGfxPrint(Font, "BACK", -0.6f, 0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
+
+		if (IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+			pause_menu = !pause_menu;
+
+		// leave button 
+		std::pair<AEVec2, AEVec2> leave_button = Normalised_to_WorldCoordinate(-0.6f, 0.0f, 1.0f);
+		if (IsAreaHovered_TopLeft(leave_button, mouseX, mouseY))
+			AEGfxPrint(Font, "LEAVE", -0.61f, 0.01f, 1.15f, 1.f, 1.f, 1.f, 1.f);
+		else
+			AEGfxPrint(Font, "LEAVE", -0.6f, 0.0f, 1.f, 1.f, 1.f, 1.f, 1.f);
+
+		if (IsAreaClicked_TopLeft(leave_button, mouseX, mouseY))
+		{
+			pause_menu = !pause_menu; // this line causes pause menu text to have some weird white lines SOMETIMES
+			ChangeState(MenuInit, MenuUpdate, MenuExit);
+		}
+
+		// edit button
+		std::pair<AEVec2, AEVec2> edit_button = Normalised_to_WorldCoordinate(-0.6f, -0.25f, 1.f);
+		if (IsAreaHovered_TopLeft(edit_button, mouseX, mouseY))
+			AEGfxPrint(Font, "EDIT", -0.61f, -0.26f, 1.15f, 1.f, 1.f, 1.f, 1.f);
+		else
+			AEGfxPrint(Font, "EDIT", -0.6f, -0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
+
+		if (IsAreaClicked_TopLeft(edit_button, mouseX, mouseY))
+			pause_menu = !pause_menu; // placeholder suspose go to edit mode
+
+#else
+		// back button
+		std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(-0.6f, 0.2f, 1.f);
+		if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
+			AEGfxPrint(Font, "BACK", -0.61f, 0.21f, 1.15f, 1.f, 1.f, 1.f, 1.f);
+		else
+			AEGfxPrint(Font, "BACK", -0.6f, 0.2f, 1.f, 1.f, 1.f, 1.f, 1.f);
+
+		if (IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+			pause_menu = !pause_menu;
+
+		// leave button 
+		std::pair<AEVec2, AEVec2> leave_button = Normalised_to_WorldCoordinate(-0.6f, -0.2f, 1.f);
+		if (IsAreaHovered_TopLeft(leave_button, mouseX, mouseY))
+			AEGfxPrint(Font, "LEAVE", -0.61f, -0.21f, 1.15f, 1.f, 1.f, 1.f, 1.f);
+		else
+			AEGfxPrint(Font, "LEAVE", -0.6f, -0.2f, 1.f, 1.f, 1.f, 1.f, 1.f);
+
+		if (IsAreaClicked_TopLeft(leave_button, mouseX, mouseY))
+		{
+			pause_menu = !pause_menu;
+			ChangeState(MenuInit, MenuUpdate, MenuExit);
+		}
+#endif
+	/////////////////////////////////////////////////
+	} 
 	else
 	{
-		spotlightXY.x = mouseX - 800.f;
-		spotlightXY.y = -(mouseY - 450.f);
-	}
-
-	if (testingswitch)
-	{
-		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // greyish 
-		//AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-		//spriteRun(sprite_center_x, sprite_center_y);
-
-		//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
-		//vent 1 mesh
-		AEMtx33 scale, translate, transform;
-		AEMtx33Identity(&transform);
-		AEMtx33Scale(&scale, vent1_scale, vent1_scale);
-		AEMtx33Trans(&translate, vent1_tranx, vent1_trany);
-		AEMtx33Concat(&transform, &translate, &scale);
-		AEGfxSetTransform(transform.m);
-		//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
-		AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+		// constantly reupdates vec playerXY with new player pos
+		PlayerXY = { player.position.x, player.position.y };
 
-		//vent 2 mesh
-		scale, translate, transform; //to store the resultant matrices
-		AEMtx33Identity(&transform);
-		AEMtx33Scale(&scale, vent2_scale, vent2_scale);
-		AEMtx33Trans(&translate, vent2_tranx, vent2_trany);
-		AEMtx33Concat(&transform, &translate, &scale);
-		AEGfxSetTransform(transform.m);
-		//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
-		AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+		// testing button for swapping spotlight anchor
+		if (AEInputCheckTriggered(AEVK_O))
+			testingswap = !testingswap;
 
-		//box mesh
-		scale, translate, transform; //to store the resultant matrices
-		AEMtx33Identity(&transform);
-		AEMtx33Scale(&scale, box_scale, box_scale);
-		AEMtx33Trans(&translate, box_tranx, box_trany);
-		AEMtx33Concat(&transform, &translate, &scale);
-		AEGfxSetTransform(transform.m);
-		//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
-		AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
-		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+		// for testing on off switch
+		if (AEInputCheckTriggered(AEVK_P))
+			testingswitch = !testingswitch;
 
-		//screwdriver mesh
-		scale, translate, transform;
-		AEMtx33Identity(&transform);
-		AEMtx33Scale(&scale, screwdriver_scale, screwdriver_scale);
-		AEMtx33Trans(&translate, ScrewdriverXY.x, ScrewdriverXY.y);
-		AEMtx33Concat(&transform, &translate, &scale);
-		AEGfxSetTransform(transform.m);
-		//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
-		AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-		// Abilities: Venting
-		// if u press E and its touching the screwdriver, u got the key
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale))
+		if (testingswap)
 		{
-			screwdriver = 1;
-			screwdriver_scale = 0.f;
+			spotlightXY.x = player.position.x;
+			spotlightXY.y = player.position.y;
+		}
+		else
+		{
+			spotlightXY.x = mouseX - 800.f;
+			spotlightXY.y = -(mouseY - 450.f);
 		}
 
-		// if you have the key and press G, you drop the key at ur feet
-		if (screwdriver == 1 && AEInputCheckTriggered(AEVK_G))
+		if (testingswitch)
 		{
-			screwdriver = 0;
-			screwdriver_scale = 50.f;
-			ScrewdriverXY.x = player.position.x;
-			ScrewdriverXY.y = player.position.y - 25.f;
-		}
-
-		// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
-		if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent2XY, vent2_scale, vent2_scale))
-		{
-			player.position.x = 400.f; // name it vent 2 next time
-			player.position.y = -75.f;
-		}
-		
-		//for vent 2 
-		if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent1XY, vent1_scale, vent1_scale))
-		{
-			player.position.x = -400.f; // name it vent 1 next time
-			player.position.y = -75.f;
-		}
-
-		if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &BoxXY, box_scale, box_scale))
-		{
-			box = 1;
-			player.radius = 0.0f;
-		}
-
-		else if (AEInputCheckTriggered(AEVK_E) && box == 1)
-		{
-			box = 0;
-			player.radius = 25.f;
-			player.position.x = box_tranx;
-			player.position.y = box_trany - 100.f;
-		}
-
-		////Small green square (act as drop)
-		//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		//AEGfxSetColorToAdd(0.0f, 1.0f, 0.0f, 1.0f);
-		//AEMtx33 scaleBigGreenSquare, translateBigGreenSquare, transformBigGreenSquare;
-		//AEMtx33Scale(&scaleBigGreenSquare, scale_x, scale_y);
-		//AEMtx33Trans(&translateBigGreenSquare, trans_x, trans_y);
-		//AEMtx33Concat(&transformBigGreenSquare, &translateBigGreenSquare, &scaleBigGreenSquare);
-		//AEGfxSetTransform(transformBigGreenSquare.m);
-		//AEGfxMeshDraw(ItemMesh, AE_GFX_MDM_TRIANGLES);
-
-		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		EnemyAutoMovement();
-		PlayerControl(&player);
-		DrawPlayerPosition(circleMesh, circleTransforms, &player);
-		DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
-		DrawEnemyPosition(circleMesh, circleTransforms);
-	}
-	else
-	{
-		renderSpotlight(spotlightTex, fullScreenMesh, spotlight_radius, spotlightXY);
-
-		PlayerControl(&player);
-		// Calculate the distance between the player and the spotlight center aka mouse for now
-		f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player.radius);
-		// only when in "spotlight" it renders
-		if (distance < 0)
-		{
-			// everything inside
-			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			DrawPlayerPosition(circleMesh, circleTransforms, &player);
+			AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // greyish 
+			//AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 			//spriteRun(sprite_center_x, sprite_center_y);
-		}
-	}
 
-	AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-	AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-	AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-	AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-	AEGfxPrint(Font, "<Q> to quit", -0.95f, -0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-	AEGfxPrint(Font, "<Esc> to go back to Main Menu", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+			//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+			AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+
+			//vent 1 mesh
+			AEMtx33 scale, translate, transform;
+			AEMtx33Identity(&transform);
+			AEMtx33Scale(&scale, vent1_scale, vent1_scale);
+			AEMtx33Trans(&translate, vent1_tranx, vent1_trany);
+			AEMtx33Concat(&transform, &translate, &scale);
+			AEGfxSetTransform(transform.m);
+			//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
+			AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+			AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+			//vent 2 mesh
+			scale, translate, transform; //to store the resultant matrices
+			AEMtx33Identity(&transform);
+			AEMtx33Scale(&scale, vent2_scale, vent2_scale);
+			AEMtx33Trans(&translate, vent2_tranx, vent2_trany);
+			AEMtx33Concat(&transform, &translate, &scale);
+			AEGfxSetTransform(transform.m);
+			//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
+			AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+			AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+			//box mesh
+			scale, translate, transform; //to store the resultant matrices
+			AEMtx33Identity(&transform);
+			AEMtx33Scale(&scale, box_scale, box_scale);
+			AEMtx33Trans(&translate, box_tranx, box_trany);
+			AEMtx33Concat(&transform, &translate, &scale);
+			AEGfxSetTransform(transform.m);
+			//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
+			AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
+			AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+			//screwdriver mesh
+			scale, translate, transform;
+			AEMtx33Identity(&transform);
+			AEMtx33Scale(&scale, screwdriver_scale, screwdriver_scale);
+			AEMtx33Trans(&translate, ScrewdriverXY.x, ScrewdriverXY.y);
+			AEMtx33Concat(&transform, &translate, &scale);
+			AEGfxSetTransform(transform.m);
+			//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+			AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+			AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+			// Abilities: Venting
+			// if u press E and its touching the screwdriver, u got the key
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale))
+			{
+				screwdriver = 1;
+				screwdriver_scale = 0.f;
+			}
+
+			// if you have the key and press G, you drop the key at ur feet
+			if (screwdriver == 1 && AEInputCheckTriggered(AEVK_G))
+			{
+				screwdriver = 0;
+				screwdriver_scale = 50.f;
+				ScrewdriverXY.x = player.position.x;
+				ScrewdriverXY.y = player.position.y - 25.f;
+			}
+
+			// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
+			if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent2XY, vent2_scale, vent2_scale))
+			{
+				player.position.x = 400.f; // name it vent 2 next time
+				player.position.y = -75.f;
+			}
+
+			//for vent 2 
+			if (AEInputCheckTriggered(AEVK_E) && screwdriver == 1 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent1XY, vent1_scale, vent1_scale))
+			{
+				player.position.x = -400.f; // name it vent 1 next time
+				player.position.y = -75.f;
+			}
+
+			if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &BoxXY, box_scale, box_scale))
+			{
+				box = 1;
+				player.radius = 0.0f;
+			}
+
+			else if (AEInputCheckTriggered(AEVK_E) && box == 1)
+			{
+				box = 0;
+				player.radius = 25.f;
+				player.position.x = box_tranx;
+				player.position.y = box_trany - 100.f;
+			}
+
+			////Small green square (act as drop)
+			//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+			//AEGfxSetColorToAdd(0.0f, 1.0f, 0.0f, 1.0f);
+			//AEMtx33 scaleBigGreenSquare, translateBigGreenSquare, transformBigGreenSquare;
+			//AEMtx33Scale(&scaleBigGreenSquare, scale_x, scale_y);
+			//AEMtx33Trans(&translateBigGreenSquare, trans_x, trans_y);
+			//AEMtx33Concat(&transformBigGreenSquare, &translateBigGreenSquare, &scaleBigGreenSquare);
+			//AEGfxSetTransform(transformBigGreenSquare.m);
+			//AEGfxMeshDraw(ItemMesh, AE_GFX_MDM_TRIANGLES);
+
+			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+			EnemyAutoMovement();
+			PlayerControl(&player);
+			DrawPlayerPosition(circleMesh, circleTransforms, &player);
+			DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
+			DrawEnemyPosition(circleMesh, circleTransforms);
+		}
+		else
+		{
+			renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
+
+			PlayerControl(&player);
+			// Calculate the distance between the player and the spotlight center aka mouse for now
+			f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player.radius);
+			// only when in "spotlight" it renders
+			if (distance < 0)
+			{
+				// everything inside
+				AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+				DrawPlayerPosition(circleMesh, circleTransforms, &player);
+				//spriteRun(sprite_center_x, sprite_center_y);
+			}
+		}
+
+		AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<Esc> to pause", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+	}
 
 	if (AEInputCheckTriggered(AEVK_ESCAPE)) {
-		ChangeState(MenuInit, MenuUpdate, MenuExit);
+		pause_menu = !pause_menu;
+		//ChangeState(MenuInit, MenuUpdate, MenuExit);
 	}
 }
 
@@ -429,7 +518,7 @@ void GameExit()
 	AEGfxMeshFree(oMesh);
 	//AEGfxMeshFree(pMesh); // used for sprite testing
 	//AEGfxTextureUnload(pTex); // used for sprite testing
-	AEGfxMeshFree(fullScreenMesh);
+	AEGfxMeshFree(rect_mesh);
 	AEGfxMeshFree(circleMesh);
 	AEGfxMeshFree(visionConeMesh);
 	AEGfxMeshFree(ItemMesh);

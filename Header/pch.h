@@ -12,6 +12,8 @@
 #include "AEEngine.h"
 #include <iostream>
 #include <fstream>
+#include <vector>
+#include <unordered_map>
 #include "../Header/gsm.h"
 #include "../Header/game.h"
 #include "../Header/mainmenu.h"
@@ -19,5 +21,6 @@
 #include "../Header/enemy.h"
 #include "../Header/utils.h"
 #include "../Header/abilities.h"
+#include "../Header/pathfinding.h"
 
 #endif //PCH_H

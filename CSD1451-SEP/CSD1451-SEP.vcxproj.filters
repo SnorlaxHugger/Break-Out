@@ -28,6 +28,9 @@
     <ClCompile Include="..\Source\abilities.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="..\Source\Utils\pathfinding.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Header\abilities.h">
@@ -52,6 +55,9 @@
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\utils.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\pathfinding.h">
       <Filter>Headers</Filter>
     </ClInclude>
   </ItemGroup>

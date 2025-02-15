@@ -41,6 +41,7 @@ bool IsPlayerInVisionCone(Player player, Enemy visionCone, Direction dir, float 
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY)
 {
+	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 	AEMtx33 spot_scale = { 0 };
 	AEMtx33Scale(&spot_scale, spotlight_radius, spotlight_radius);
 	AEMtx33 spot_translate = { 0 };
@@ -57,4 +58,59 @@ void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh
 	AEGfxSetColorToAdd(0.0f, 0.0f, 0.0f, 0.0f);
 	AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 	AEGfxSetTransparency(1.0f);
+}
+
+
+bool IsAreaHovered(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
+{
+	AEVec2 top_left = { area_center_x - area_width * 0.5f, area_center_y - area_height * 0.5f };
+
+	return top_left.x <= click_x && click_x < top_left.x + area_width && top_left.y <= click_y 
+		&& click_y < top_left.y + area_height;
+}
+
+bool IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
+{
+	return IsAreaHovered(area_center_x, area_center_y, area_width, area_height, click_x, click_y) 
+		&& static_cast<bool>(AEInputCheckTriggered(AEVK_LBUTTON));
+}
+
+// given assumes top left + lazy ver aka takes std::pair< (x, y), (w, h)> :D
+bool IsAreaHovered_TopLeft(std::pair<AEVec2, AEVec2> a, float click_x, float click_y)
+{
+	return a.first.x <= click_x && click_x < a.first.x + a.second.x
+		&& a.first.y <= click_y && click_y < a.first.y + a.second.y;
+}
+
+bool IsAreaClicked_TopLeft(std::pair<AEVec2, AEVec2> a, float click_x, float click_y)
+{
+	return IsAreaHovered_TopLeft(a, click_x, click_y)
+		&& static_cast<bool>(AEInputCheckTriggered(AEVK_LBUTTON));
+}
+////
+
+// converts normalised coordinates ( top left is -1,1 ) to world coordinates ( top left is 0,0 ) returns pair of {x,y},{w,h}
+std::pair<AEVec2, AEVec2> Normalised_to_WorldCoordinate(float nx, float ny, float scale)
+{
+	float game_width = AEGfxGetWindowWidth(), game_height = AEGfxGetWindowHeight();
+
+	// non-zero XY cases
+	float W = abs((game_width * 0.5f) * nx * scale * 0.5f);
+	float H = abs((game_height * 0.5f) * ny * scale * 0.5f);
+	float X = (game_width * 0.5f) + (game_width * 0.5f * nx);
+	float Y = (game_height * 0.5f) - (game_height * 0.5f * ny) - H;
+
+	if (nx == 0.0f) // zero X case
+	{
+		W = abs((game_width * 0.5f) * scale * 0.25f);
+		X = (game_width * 0.5f);
+	}
+	if (ny == 0.f) // zero Y case 
+	{
+		H = abs((game_height * 0.5f) * scale * 0.25f * 0.5f);
+		Y = (game_height * 0.5f) - H;
+	}
+
+	//std::cout << X << ", " << Y << ", " << W << ", " << H << "\n";
+	return { { X, Y },{ W, H } };
 }

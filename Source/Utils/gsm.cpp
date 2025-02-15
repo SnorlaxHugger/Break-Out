@@ -8,17 +8,15 @@ static void (*CurrentStateExit)() = nullptr;
 
 void ChangeState(void (*init)(), void (*update)(), void (*exit)()) 
 {
-    if (CurrentStateExit) {
+    if (CurrentStateExit)
         CurrentStateExit();
-    }
 
     CurrentStateInit = init;
     CurrentStateUpdate = update;
     CurrentStateExit = exit;
 
-    if (CurrentStateInit) {
+    if (CurrentStateInit)
         CurrentStateInit();
-    }
 }
 
 void GameStateManagerInit() 
@@ -29,14 +27,12 @@ void GameStateManagerInit()
 
 void GameStateManagerUpdate() 
 {
-    if (CurrentStateUpdate) {
+    if (CurrentStateUpdate)
         CurrentStateUpdate();
-    }
 }
 
 void GameStateManagerShutdown() 
 {
-    if (CurrentStateExit) {
+    if (CurrentStateExit)
         CurrentStateExit();
-    }
 }
