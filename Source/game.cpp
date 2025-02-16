@@ -1,124 +1,126 @@
 #include "pch.h"
 
-///////////////////////////////// Struct/Class Init /////////////////////////////////////////
-Player player;
+namespace {
+	///////////////////////////////// Struct/Class Init /////////////////////////////////////////
+	Player player;
 
-///////////////////////////////// for sprite code in future /////////////////////////////////
-//AEGfxVertexList* pMesh = nullptr;
-//AEGfxTexture* pTex = nullptr;
-//const u32 spritesheet_rows = 1;
-//const u32 spritesheet_cols = 4;
-//const u32 spritesheet_max_sprites = 4;
-//const f32 sprite_uv_width = 1.f / spritesheet_cols;
-//const f32 sprite_uv_height = 1.f / spritesheet_rows;
-//f32 GreenKey = 0;
-//
-//f32 animation_timer = 0.f;
-//f32 animation_duration_per_frame = 0.1f; // speed
-//u32 current_sprite_index = 0; // start from which sprite
-//f32 current_sprite_uv_offset_x = 0.f;
-//f32 current_sprite_uv_offset_y = 0.f;
-//f32 sprite_center_x = 800.f;
-//f32 sprite_center_y = 450.f;
+	///////////////////////////////// for sprite code in future /////////////////////////////////
+	//AEGfxVertexList* pMesh = nullptr;
+	//AEGfxTexture* pTex = nullptr;
+	//const u32 spritesheet_rows = 1;
+	//const u32 spritesheet_cols = 4;
+	//const u32 spritesheet_max_sprites = 4;
+	//const f32 sprite_uv_width = 1.f / spritesheet_cols;
+	//const f32 sprite_uv_height = 1.f / spritesheet_rows;
+	//f32 GreenKey = 0;
+	//
+	//f32 animation_timer = 0.f;
+	//f32 animation_duration_per_frame = 0.1f; // speed
+	//u32 current_sprite_index = 0; // start from which sprite
+	//f32 current_sprite_uv_offset_x = 0.f;
+	//f32 current_sprite_uv_offset_y = 0.f;
+	//f32 sprite_center_x = 800.f;
+	//f32 sprite_center_y = 450.f;
 
-///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
-AEGfxVertexList* rect_mesh = nullptr;
-AEGfxVertexList* oMesh = nullptr;
-AEGfxVertexList* ItemMesh = nullptr;
-AEGfxVertexList* circleMesh = 0;
-AEGfxVertexList* visionConeMesh = 0;
+	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
+	AEGfxVertexList* rect_mesh = nullptr;
+	AEGfxVertexList* oMesh = nullptr;
+	AEGfxVertexList* ItemMesh = nullptr;
+	AEGfxVertexList* circleMesh = 0;
+	AEGfxVertexList* visionConeMesh = 0;
 
-AEGfxTexture* spotlightTex = nullptr;
-AEGfxTexture* boxTex = nullptr;
-AEGfxTexture* keyTex = nullptr;
-AEGfxTexture* ventTex = nullptr;
-AEGfxTexture* cobbleWallTex = nullptr;
+	AEGfxTexture* spotlightTex = nullptr;
+	AEGfxTexture* boxTex = nullptr;
+	AEGfxTexture* keyTex = nullptr;
+	AEGfxTexture* ventTex = nullptr;
+	AEGfxTexture* cobbleWallTex = nullptr;
 
-AEMtx33 circleTransforms[3] = { 0 };
-AEMtx33 visionConeTransforms[3] = { 0 };
+	AEMtx33 circleTransforms[3] = { 0 };
+	AEMtx33 visionConeTransforms[3] = { 0 };
 
-s8 Font = 0;
+	s8 Font = 0;
 
-///////////////////////////////// Spotlight var Init ////////////////////////////////////////
-s32 mouseX, mouseY;
+	///////////////////////////////// Spotlight var Init ////////////////////////////////////////
+	s32 mouseX, mouseY;
 
-f32 spotlight_radius = 200.f;
-AEVec2 spotlightXY = { 0, 0 };
+	f32 spotlight_radius = 200.f;
+	AEVec2 spotlightXY = { 0, 0 };
 
-///////////////////////////////// Abilities + items var init ////////////////////////////////
-// Rachel pls make a struct/class for ur ability var
-f32 vent1_scale = 100.f;
-f32 vent1_tranx = 400.f;
-f32 vent1_trany = -75.f;
-f32 vent2_scale = 100.f;
-f32 vent2_tranx = -400.f;
-f32 vent2_trany = -75.f;
-f32 box_scale = 100.f;
-f32 box_tranx = 0.f;
-f32 box_trany = 250.f;
-f32 screwdriver_scale = 50.f;
-f32 screwdriver_tranx = 0.f;
-f32 screwdriver_trany = 50.f;
+	///////////////////////////////// Abilities + items var init ////////////////////////////////
+	// Rachel pls make a struct/class for ur ability var
+	f32 vent1_scale = 100.f;
+	f32 vent1_tranx = 400.f;
+	f32 vent1_trany = -75.f;
+	f32 vent2_scale = 100.f;
+	f32 vent2_tranx = -400.f;
+	f32 vent2_trany = -75.f;
+	f32 box_scale = 100.f;
+	f32 box_tranx = 0.f;
+	f32 box_trany = 250.f;
+	f32 screwdriver_scale = 50.f;
+	f32 screwdriver_tranx = 0.f;
+	f32 screwdriver_trany = 50.f;
 
-f32 scale_x = 50.0f;
-f32 scale_y = 50.0f;
-f32 trans_x = -400.0f;
-f32 trans_y = -100.0f;
+	f32 scale_x = 50.0f;
+	f32 scale_y = 50.0f;
+	f32 trans_x = -400.0f;
+	f32 trans_y = -100.0f;
 
-AEVec2 PlayerXY = { player.position.x, player.position.y };
-AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
-AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
-AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
-AEVec2 BoxXY = { box_tranx, box_trany };
+	AEVec2 PlayerXY = { player.position.x, player.position.y };
+	AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
+	AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
+	AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
+	AEVec2 BoxXY = { box_tranx, box_trany };
 
-//Items 
-int box = 0, screwdriver = 0, tower = 0;
-int red_key = 0, green_key = 0, blue_Key = 0;
+	//Items 
+	int box = 0, screwdriver = 0, tower = 0;
+	int red_key = 0, green_key = 0, blue_Key = 0;
 
-////////////////////////////////////// Other Vars //////////////////////////////////////////
-bool pause_menu = false;
+	////////////////////////////////////// Other Vars //////////////////////////////////////////
+	bool pause_menu = false;
 
-float game_width = 0.f;
-float game_height = 0.f;
+	float game_width = 0.f;
+	float game_height = 0.f;
 
-////////////////////////////////////// for testing //////////////////////////////////////////
-bool testingswitch = false;
-bool testingswap = false;
+	////////////////////////////////////// for testing //////////////////////////////////////////
+	bool testingswitch = false;
+	bool testingswap = false;
 
 
-//void spriteRun(f32 x, f32 y)
-//{
-//	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
-//	if (animation_timer >= animation_duration_per_frame) {
-//		// When the time is up go to the next sprite.
-//
-//		// Reset the timer.
-//		animation_timer = 0;
-//
-//		// Calculate the next sprite UV
-//		current_sprite_index = ++current_sprite_index % spritesheet_max_sprites;
-//
-//		u32 current_sprite_row = current_sprite_index / spritesheet_cols;
-//		u32 current_sprite_col = current_sprite_index % spritesheet_cols;
-//
-//		current_sprite_uv_offset_x = sprite_uv_width * current_sprite_col;
-//		current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
-//	}
-//
-//	// TRS
-//	AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
-//	AEMtx33 scale = { 0 };
-//	AEMtx33Scale(&scale, 200.f, 200.f);
-//	AEMtx33 translate = { 0 };
-//	AEMtx33Trans(&translate, x - 800.f, -(y - 450.f));
-//	AEMtx33 transform = { 0 };
-//	AEMtx33Concat(&transform, &translate, &scale);
-//
-//	AEGfxSetTransform(transform.m);
-//	AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
-//}
+	//void spriteRun(f32 x, f32 y)
+	//{
+	//	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
+	//	if (animation_timer >= animation_duration_per_frame) {
+	//		// When the time is up go to the next sprite.
+	//
+	//		// Reset the timer.
+	//		animation_timer = 0;
+	//
+	//		// Calculate the next sprite UV
+	//		current_sprite_index = ++current_sprite_index % spritesheet_max_sprites;
+	//
+	//		u32 current_sprite_row = current_sprite_index / spritesheet_cols;
+	//		u32 current_sprite_col = current_sprite_index % spritesheet_cols;
+	//
+	//		current_sprite_uv_offset_x = sprite_uv_width * current_sprite_col;
+	//		current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
+	//	}
+	//
+	//	// TRS
+	//	AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
+	//	AEMtx33 scale = { 0 };
+	//	AEMtx33Scale(&scale, 200.f, 200.f);
+	//	AEMtx33 translate = { 0 };
+	//	AEMtx33Trans(&translate, x - 800.f, -(y - 450.f));
+	//	AEMtx33 transform = { 0 };
+	//	AEMtx33Concat(&transform, &translate, &scale);
+	//
+	//	AEGfxSetTransform(transform.m);
+	//	AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
+	//}
 
-/////////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////////////////////////////////////////
+}
 
 // pls put into utils in future
 void RenderCircle() {
@@ -184,8 +186,8 @@ AEVec2 normalizeXY(AEVec2 XY)
 
 void GameInit()
 {
-	game_width = AEGfxGetWindowWidth();
-	game_height = AEGfxGetWindowHeight();
+	game_width = static_cast<float>(AEGfxGetWindowWidth());
+	game_height = static_cast<float>(AEGfxGetWindowHeight());
 
 	InitPlayer(&player);
 	InitEnemy();
@@ -264,7 +266,7 @@ void GameInit()
 void GameUpdate()
 {
 	AEInputGetCursorPosition(&mouseX, &mouseY);
-	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f);
+	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 
 	////////////// pause menu ////////////////
 	if (pause_menu) // games paused
@@ -288,21 +290,12 @@ void GameUpdate()
 		else
 			AEGfxPrint(Font, "BACK", -0.6f, 0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
 
-		if (IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
-			pause_menu = !pause_menu;
-
 		// leave button 
 		std::pair<AEVec2, AEVec2> leave_button = Normalised_to_WorldCoordinate(-0.6f, 0.0f, 1.0f);
 		if (IsAreaHovered_TopLeft(leave_button, mouseX, mouseY))
 			AEGfxPrint(Font, "LEAVE", -0.61f, 0.01f, 1.15f, 1.f, 1.f, 1.f, 1.f);
 		else
 			AEGfxPrint(Font, "LEAVE", -0.6f, 0.0f, 1.f, 1.f, 1.f, 1.f, 1.f);
-
-		if (IsAreaClicked_TopLeft(leave_button, mouseX, mouseY))
-		{
-			pause_menu = !pause_menu; // this line causes pause menu text to have some weird white lines SOMETIMES
-			ChangeState(MenuInit, MenuUpdate, MenuExit);
-		}
 
 		// edit button
 		std::pair<AEVec2, AEVec2> edit_button = Normalised_to_WorldCoordinate(-0.6f, -0.25f, 1.f);
@@ -311,8 +304,18 @@ void GameUpdate()
 		else
 			AEGfxPrint(Font, "EDIT", -0.6f, -0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
 
+
+		if (IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+			pause_menu = !pause_menu;
+
 		if (IsAreaClicked_TopLeft(edit_button, mouseX, mouseY))
-			pause_menu = !pause_menu; // placeholder suspose go to edit mode
+			ChangeState(EditInit, EditUpdate, EditExit);
+
+		if (IsAreaClicked_TopLeft(leave_button, mouseX, mouseY))
+		{
+			//pause_menu = !pause_menu; // this line causes pause menu text to have some weird white lines SOMETIMES
+			ChangeState(MenuInit, MenuUpdate, MenuExit);
+		}
 
 #else
 		// back button
@@ -515,6 +518,7 @@ void GameUpdate()
 
 void GameExit() 
 {
+	pause_menu = false;
 	AEGfxMeshFree(oMesh);
 	//AEGfxMeshFree(pMesh); // used for sprite testing
 	//AEGfxTextureUnload(pTex); // used for sprite testing
@@ -523,6 +527,7 @@ void GameExit()
 	AEGfxMeshFree(visionConeMesh);
 	AEGfxMeshFree(ItemMesh);
 	AEGfxTextureUnload(spotlightTex);
+	AEGfxTextureUnload(cobbleWallTex);
 	AEGfxTextureUnload(boxTex);
 	AEGfxTextureUnload(keyTex);
 	AEGfxTextureUnload(ventTex);

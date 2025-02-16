@@ -61,7 +61,7 @@ void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh
 }
 
 
-bool IsAreaHovered(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
+bool IsAreaHovered(float area_center_x, float area_center_y, float area_width, float area_height, s32 click_x, s32 click_y)
 {
 	AEVec2 top_left = { area_center_x - area_width * 0.5f, area_center_y - area_height * 0.5f };
 
@@ -69,20 +69,32 @@ bool IsAreaHovered(float area_center_x, float area_center_y, float area_width, f
 		&& click_y < top_left.y + area_height;
 }
 
-bool IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
+bool IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, s32 click_x, s32 click_y)
 {
 	return IsAreaHovered(area_center_x, area_center_y, area_width, area_height, click_x, click_y) 
 		&& static_cast<bool>(AEInputCheckTriggered(AEVK_LBUTTON));
 }
 
+bool IsCircleHovered(float center_x, float center_y, f32 radius, s32 click_x, s32 click_y)
+{
+	float sq_dist = (click_x - center_x) * (click_x - center_x) + (click_y - center_y) * (click_y - center_y);
+	return sq_dist <= (radius * radius);
+}
+
+bool IsCircleClicked(float center_x, float center_y, f32 radius, s32 click_x, s32 click_y)
+{
+	return IsCircleHovered(center_x, center_y, radius, click_x, click_y)
+		&& static_cast<bool>(AEInputCheckTriggered(AEVK_LBUTTON));
+}
+
 // given assumes top left + lazy ver aka takes std::pair< (x, y), (w, h)> :D
-bool IsAreaHovered_TopLeft(std::pair<AEVec2, AEVec2> a, float click_x, float click_y)
+bool IsAreaHovered_TopLeft(std::pair<AEVec2, AEVec2> a, s32 click_x, s32 click_y)
 {
 	return a.first.x <= click_x && click_x < a.first.x + a.second.x
 		&& a.first.y <= click_y && click_y < a.first.y + a.second.y;
 }
 
-bool IsAreaClicked_TopLeft(std::pair<AEVec2, AEVec2> a, float click_x, float click_y)
+bool IsAreaClicked_TopLeft(std::pair<AEVec2, AEVec2> a, s32 click_x, s32 click_y)
 {
 	return IsAreaHovered_TopLeft(a, click_x, click_y)
 		&& static_cast<bool>(AEInputCheckTriggered(AEVK_LBUTTON));
@@ -92,7 +104,7 @@ bool IsAreaClicked_TopLeft(std::pair<AEVec2, AEVec2> a, float click_x, float cli
 // converts normalised coordinates ( top left is -1,1 ) to world coordinates ( top left is 0,0 ) returns pair of {x,y},{w,h}
 std::pair<AEVec2, AEVec2> Normalised_to_WorldCoordinate(float nx, float ny, float scale)
 {
-	float game_width = AEGfxGetWindowWidth(), game_height = AEGfxGetWindowHeight();
+	float game_width = static_cast<float>(AEGfxGetWindowWidth()), game_height = static_cast<float>(AEGfxGetWindowHeight());
 
 	// non-zero XY cases
 	float W = abs((game_width * 0.5f) * nx * scale * 0.5f);
@@ -113,4 +125,14 @@ std::pair<AEVec2, AEVec2> Normalised_to_WorldCoordinate(float nx, float ny, floa
 
 	//std::cout << X << ", " << Y << ", " << W << ", " << H << "\n";
 	return { { X, Y },{ W, H } };
+}
+
+// converts world to normalized
+AEVec2 World_to_NormalisedCoordinate(float x, float y)
+{
+	float game_width = static_cast<float>(AEGfxGetWindowWidth()), game_height = static_cast<float>(AEGfxGetWindowHeight());
+
+	f32 normX = (2.f * x) / game_width - 1.f;
+	f32 normY = 1.f - (2.f * y) / game_height;
+	return { normX, normY };
 }

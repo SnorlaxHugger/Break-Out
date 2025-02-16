@@ -20,12 +20,14 @@
     <ClCompile Include="..\Source\Entity\player.cpp" />
     <ClCompile Include="..\Source\game.cpp" />
     <ClCompile Include="..\Source\Main.cpp" />
+    <ClCompile Include="..\Source\Menu\edit.cpp" />
     <ClCompile Include="..\Source\Menu\mainmenu.cpp" />
     <ClCompile Include="..\Source\Utils\gsm.cpp" />
     <ClCompile Include="..\Source\Utils\pathfinding.cpp" />
     <ClCompile Include="..\Source\Utils\utils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\Header\edit.h" />
     <ClInclude Include="..\Header\enemy.h" />
   </ItemGroup>
   <ItemGroup>
