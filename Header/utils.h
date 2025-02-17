@@ -1,4 +1,5 @@
 #pragma once
+
 bool IsPlayerInVisionCone(Player player, Enemy visonCone, Direction dir, float angleOfCone);
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY);
@@ -15,3 +16,5 @@ bool IsAreaClicked_TopLeft(std::pair<AEVec2, AEVec2> a, s32 click_x, s32 click_y
 std::pair<AEVec2, AEVec2> Normalised_to_WorldCoordinate(float nx, float ny, float scale);
 AEVec2 World_to_NormalisedCoordinate(float x, float y);
 
+f32 Calc_Dist_P2P(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y);
+AEVec2 Calc_MidPoint(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y);

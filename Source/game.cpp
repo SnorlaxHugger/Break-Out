@@ -268,7 +268,7 @@ void GameUpdate()
 	AEInputGetCursorPosition(&mouseX, &mouseY);
 	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 
-	////////////// pause menu ////////////////
+////////////// pause menu ////////////////
 	if (pause_menu) // games paused
 	{
 		// idk how make game paused with translucent overlay .-. so heres a normal pause menu
@@ -341,7 +341,7 @@ void GameUpdate()
 			ChangeState(MenuInit, MenuUpdate, MenuExit);
 		}
 #endif
-	/////////////////////////////////////////////////
+/////////////////////////////////////////////////
 	} 
 	else
 	{

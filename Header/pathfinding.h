@@ -6,8 +6,9 @@ class Node {
 public:
 	AEVec2 pos; // X Y pos of node
 	int id; // 1 to 100++
+	bool deleted;
 
-	Node(AEVec2 pos, int id) : pos{ pos }, id{ id } {} // ctor
+	Node(AEVec2 pos, int id) : pos{ pos }, id{ id }, deleted{ false } {} // ctor
 };
 
 class Graph {
@@ -40,10 +41,10 @@ public:
 		return nodes[idx];
 	}
 
-	void add_node()
+	void add_node(s32 mouseX = 800, s32 mouseY = 450)
 	{
 		int id = ++node_num;
-		AEVec2 pos = { 0.f, 0.f };
+		AEVec2 pos = { mouseX - 800.f, -(mouseY - 450.f) };
 		Node* new_node = new Node(pos, id);
 		std::vector<std::pair<int, float>> nei = {};
 		edges.insert(std::make_pair(id, nei));
@@ -55,88 +56,63 @@ public:
 		if (id < 1 || id > node_num)
 			return;
 
-		edges.erase(id); // remove id(key) item
-
-		// remove node from other node neighbours
-		for (std::pair< int, std::vector<std::pair<int, float>> > pair : edges)
-		{
-			std::vector<std::pair<int, float>> nei = pair.second;
-			nei.erase(std::remove_if(nei.begin(), nei.end(), [id](const std::pair<int, float>& edge) { return edge.first == id; }), nei.end());
-		}
-
-		// delete node from nodes vectorlist
-		delete nodes[id - 1];
-		nodes.erase(nodes.begin() + (id - 1));
-
-		--node_num;
-		 
-		// "shift" edit other nodes id to fill gap
-		for (int i = 0; i < nodes.size(); ++i) {
-			nodes[i]->id = i + 1;
-		}
+		get_node(id)->deleted = true;
 	}
 
-	void handle_Dragging(Node* node, bool& isDragging, bool& isHovered, Node*& draggedNode , s32& mouseX, s32& mouseY)
+	// src node, dst node, weight
+	void link_node(const Node& src_node, const Node& dst_node, f32 weight)
 	{
-		if (isHovered && AEInputCheckCurr(AEVK_LBUTTON)) // left click is held
-		{
-			if (!isDragging)
-			{
-				isDragging = true;
-				draggedNode = node;
-			}
-		}
-		else if (isDragging && !AEInputCheckCurr(AEVK_LBUTTON))
-		{
-			isDragging = false;
-			draggedNode = nullptr;
-		}
+		if (src_node.id == dst_node.id)
+			return;
 
-		if (isDragging && draggedNode == node) {
-			draggedNode->pos.x = static_cast<f32>((mouseX - 800.f));
-			draggedNode->pos.y = static_cast<f32>(-(mouseY - 450.f));
-		}
-	}
-
-	void link_node(Node& src_node, Node& dst_node, f32 weight)
-	{
-		for (std::pair<int, float > pair : edges[src_node.id])
-		{
+		for (std::pair<int, float > &pair : edges[src_node.id])
 			if (pair.first == dst_node.id) // check if src node alr links to dst node
-			{
 				return; // since linked b4 alr then exit
-			}
-		}
+
 		// if exit loop means src and dst nvr link b4
-		edges[src_node.id].push_back({ dst_node.id, weight }); // link src to dst
+		edges[src_node.id].emplace_back(dst_node.id, weight);
+		edges[dst_node.id].emplace_back(src_node.id, weight);
 	}
 
 	void draw_line(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y)
 	{
+		AEVec2 pt1 = World_to_NormalisedCoordinate(p1_x, p1_y);
+		AEVec2 pt2 = World_to_NormalisedCoordinate(p2_x, p2_y);
+
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		AEGfxSetBlendMode(AE_GFX_BM_NONE);
 		AEGfxSetColorToMultiply(0.f, 0.f, 0.f, 1.0f); // black line
 		
 		AEGfxMeshStart();
-		AEGfxVertexAdd(p1_x, p1_y, 0xFFFFFFFF, 0.0f, 0.0f);
-		AEGfxVertexAdd(p2_x, p2_y, 0xFFFFFFFF, 0.0f, 0.0f);
+		AEGfxVertexAdd(pt1.x, pt1.y, 0xFFFFFFFF, 0.0f, 0.0f);
+		AEGfxVertexAdd(pt2.x, pt2.y, 0xFFFFFFFF, 0.0f, 0.0f);
 		AEGfxVertexList* line = AEGfxMeshEnd();
+
+		AEMtx33 scale = { 0 };
+		AEMtx33Scale(&scale, AEGfxGetWindowWidth() * 0.5f, AEGfxGetWindowHeight() * 0.5f);
+		AEGfxSetTransform(scale.m);
 
 		AEGfxMeshDraw(line, AE_GFX_MDM_LINES);
 
 		AEGfxMeshFree(line);
+
+		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 	}
 
-	void draw(AEGfxVertexList* mesh, AEGfxTexture* tex) // draw graph
+	void draw(AEGfxVertexList* mesh, AEGfxTexture* tex, s8& font, bool& draw_weight) // draw graph
 	{
 		if (node_num == 0)
 			return;
 
 		for (int id = 1; id <= node_num; ++id)
 		{
-			if (visible && nodes.size() > 0) // draw visible graph
+			if (visible) // render graph
 			{
 				Node* curr_node = nodes[id - 1];
+
+				if (curr_node->deleted)
+					continue;
+
 				// ------------------------------------- (todo) read from file for coordinates
 
 				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
@@ -149,7 +125,7 @@ public:
 				AEMtx33 transform = { 0 };
 				AEMtx33Concat(&transform, &translate, &scale);
 				AEGfxSetTransform(transform.m);
-
+				
 				AEGfxSetColorToMultiply(1.0f, 0.f, 0.f, 1.0f); // red
 				AEGfxMeshDraw(mesh, AE_GFX_MDM_TRIANGLES);
 				AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
@@ -159,13 +135,111 @@ public:
 				{
 					Node* nei_node = get_node(nei.first);
 
-					draw_line(curr_node->pos.x, curr_node->pos.y, nei_node->pos.x, nei_node->pos.y);
+					if (nei_node->deleted)
+						continue;
+
+					draw_line(abs(curr_node->pos.x + 800.f), abs(curr_node->pos.y - 450.f), abs(nei_node->pos.x + 800.f), abs(nei_node->pos.y - 450.f));
+
+					if (draw_weight)
+					{
+						// update weight number for clarity
+						AEVec2 midptn = Calc_MidPoint(curr_node->pos.x, curr_node->pos.y, nei_node->pos.x, nei_node->pos.y);
+						AEVec2 norm_midptn = World_to_NormalisedCoordinate(abs(midptn.x + 800.f), abs(midptn.y - 450.f));
+
+						char weight_text[32];
+						sprintf_s(weight_text, "%.f", sqrt(nei.second)); // <-- sqrt is expensive 
+
+						AEGfxPrint(font, weight_text, norm_midptn.x, norm_midptn.y, 0.2f, 1.f, 1.f, 1.f, 1.f);
+					}
+
 				}
 			}
-			else         // draw invisible graph
+			else         // no render graph
 			{
 				// ------------------------------------- (todo) read from file for coordinates
 				return;
+			}
+		}
+	}
+
+	void handle_Dragging(Node* n, bool& isDragging, bool& isHovered, Node*& draggedNode, s32& mouseX, s32& mouseY)
+	{
+		if (isHovered && AEInputCheckCurr(AEVK_LBUTTON)) // left click is held
+		{
+			if (!isDragging)
+			{
+				isDragging = true;
+				draggedNode = n;
+			}
+		}
+		else if (isDragging && !AEInputCheckCurr(AEVK_LBUTTON))
+		{
+			isDragging = false;
+			draggedNode = nullptr;
+		}
+
+		if (isDragging && draggedNode == n) {
+			draggedNode->pos.x = static_cast<f32>((mouseX - 800.f));
+			draggedNode->pos.y = static_cast<f32>(-(mouseY - 450.f));
+		}
+	}
+
+	void handle_Linking(Node* n, Node*& link_src_node, bool& isLinking, bool& isHovered, s32& mouseX, s32& mouseY)
+	{
+		if (AEInputCheckCurr(AEVK_RBUTTON) && isHovered && (!isLinking || link_src_node == nullptr))
+		{
+			isLinking = true;
+			link_src_node = n;
+			//std::cout << "Source node selected: " << link_src_node->id << "\n";
+		}
+		else if (!AEInputCheckCurr(AEVK_RBUTTON) && isHovered && link_src_node != n)
+		{
+			if (link_src_node != nullptr)
+			{
+				//std::cout << "Destination node selected: " << n->id << "\n";
+				f32 weight = Calc_Dist_P2P(link_src_node->pos.x, link_src_node->pos.y, n->pos.x, n->pos.y);
+				link_node(*link_src_node, *n, weight);
+
+				isLinking = false;
+				link_src_node = nullptr;
+			}
+		}
+
+		if (isLinking && link_src_node)
+			draw_line(static_cast<f32>(mouseX), static_cast<f32>(mouseY), abs(link_src_node->pos.x + 800.f), abs(link_src_node->pos.y - 450.f));
+
+	}
+
+	// func that call everything!!! ...just feed it wat it wants its hungry asf
+	// draw, add, delete, drag & drop, link
+	void handle_all(AEGfxVertexList* mesh, AEGfxTexture* tex, s8 &font, Node*& draggedNode, Node*& link_src_node, bool& isDragging, bool& isLinking, bool& draw_weight, s32& mouseX, s32& mouseY)
+	{
+		draw(mesh, tex, font, draw_weight); // print nodes in edit mode only
+
+		// clicking " + / = " to add node
+		if (AEInputCheckTriggered(AEVK_EQUAL))
+			add_node(mouseX, mouseY); // create node where mouse is
+
+		for (Node* n : nodes)
+		{
+			if (n->deleted)
+				continue;
+
+			bool isHovered = IsCircleHovered(n->pos.x, n->pos.y, radius, (mouseX - 800), -(mouseY - 450));
+
+			// Dragging and Dropping of nodes
+			handle_Dragging(n, isDragging, isHovered, draggedNode, mouseX, mouseY);
+
+			// clicking " - / _ "  to delete node
+			if (isHovered && AEInputCheckTriggered(AEVK_MINUS))
+				delete_node(n->id);
+
+			// linking of nodes by Right-Click on src and releasing on dst node 
+			handle_Linking(n, link_src_node, isLinking, isHovered, mouseX, mouseY);
+
+			for (std::pair<int, float>& pair : edges[n->id]) // update weight dynamically
+			{
+				pair.second = Calc_Dist_P2P(get_node(pair.first)->pos.x, get_node(pair.first)->pos.y, n->pos.x, n->pos.y);
 			}
 		}
 	}

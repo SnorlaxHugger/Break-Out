@@ -12,6 +12,7 @@ namespace{
 	float game_width = 0.f;
 	float game_height = 0.f;
 
+	bool draw_weight = true;
 	bool pause_menu = false;
 	bool isDragging = false;
 	bool isLinking = false;
@@ -53,11 +54,10 @@ void EditUpdate()
 	AEInputGetCursorPosition(&mouseX, &mouseY);
 	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f);
 
-	if (AEInputCheckTriggered(AEVK_ESCAPE)) {
+	if (AEInputCheckTriggered(AEVK_ESCAPE))
 		pause_menu = !pause_menu;
-	}
 
-////////////// pause menu ////////////////
+//////////////// pause menu //////////////////
 	if (pause_menu) // games paused
 	{
 		// idk how make game paused with translucent overlay .-. so heres a normal pause menu
@@ -70,7 +70,6 @@ void EditUpdate()
 		AEGfxSetColorToMultiply(0.4f, 0.4f, 0.4f, 1.0f); // makes texture darker n nicer
 		AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 		AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
-
 
 		// back button
 		std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(-0.6f, 0.25f, 1.f);
@@ -106,63 +105,17 @@ void EditUpdate()
 		{
 			ChangeState(GameInit, GameUpdate, GameExit);
 		}
-/////////////////////////////////////////////////
+/////////////////////////////////////////////
 	}
 	else
 	{
 		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
 
-		graph->draw(rect_mesh, nodeTex); // print nodes in edit mode only
-
-		// clicking " + / = " to add node
-		if (AEInputCheckTriggered(AEVK_EQUAL)) 
-			graph->add_node();
-
-		for (Node* node : graph->nodes)
-		{
-			bool isHovered = IsCircleHovered(node->pos.x, node->pos.y, graph->radius, (mouseX - 800), -(mouseY - 450));
-			
-			// Dragging and Dropping of nodes
-			graph->handle_Dragging(node, isDragging, isHovered, draggedNode, mouseX, mouseY); 
-
-			// clicking " - / _ "  to delete node
-			if (isHovered && AEInputCheckTriggered(AEVK_MINUS))
-				graph->delete_node(node->id);
+		graph->handle_all(rect_mesh, nodeTex, Font, draggedNode, link_src_node, isDragging, isLinking, draw_weight, mouseX, mouseY);
 
 
-
-			// linking of nodes by Right-Click on src and releasing on dst node 
-// ( not working WIP )
-			if (AEInputCheckCurr(AEVK_RBUTTON) && isHovered)
-			{
-				if (!isLinking)
-				{
-					isLinking = true;
-					link_src_node = node;
-				}
-			}
-			else if (isLinking && !AEInputCheckCurr(AEVK_RBUTTON))
-			{
-				isLinking = false;
-				link_src_node = nullptr;
-			}
-
-			if (isLinking)
-			{
-				//graph->draw_line(0.f, 0.f, static_cast<f32>((mouseX - 800.f)), static_cast<f32>(-(mouseY - 450.f)));
-
-				AEVec2 norm_mouseXY =  World_to_NormalisedCoordinate(static_cast<f32>(mouseX), static_cast<f32>(mouseY));
-				AEVec2 norm_posXY = World_to_NormalisedCoordinate(abs(node->pos.x + 800.f), abs(node->pos.y - 450.f));
-				
-				//std::cout << node->pos.x << " | " << node->pos.y << std::endl;
-				
-				graph->draw_line(norm_mouseXY.x, norm_mouseXY.y, norm_posXY.x, norm_posXY.y);
-
-			}
-//////////////////////////////////////////////////////////////
-
-		}
-
+		if (AEInputCheckTriggered(AEVK_P))
+			draw_weight = !draw_weight;
 	}
 }
 
