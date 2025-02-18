@@ -114,7 +114,7 @@ std::pair<AEVec2, AEVec2> Normalised_to_WorldCoordinate(float nx, float ny, floa
 
 	if (nx == 0.0f) // zero X case
 	{
-		W = abs((game_width * 0.5f) * scale * 0.25f);
+		W = abs((game_width * 0.5f) * scale * 0.25f * 0.5f);
 		X = (game_width * 0.5f);
 	}
 	if (ny == 0.f) // zero Y case 

@@ -28,9 +28,6 @@
     <ClCompile Include="..\Source\abilities.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Source\Utils\pathfinding.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="..\Source\Menu\edit.cpp">
       <Filter>Source</Filter>
     </ClCompile>

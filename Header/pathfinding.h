@@ -8,7 +8,7 @@ public:
 	int id; // 1 to 100++
 	bool deleted;
 
-	Node(AEVec2 pos, int id) : pos{ pos }, id{ id }, deleted{ false } {} // ctor
+	Node(AEVec2 pos, int id, bool deleted) : pos{ pos }, id{ id }, deleted{ deleted } {} // ctor
 };
 
 class Graph {
@@ -16,7 +16,7 @@ public:
 	int node_num;
 	bool visible;
 	f32 radius; // fixed radius 
-	std::unordered_map<int, std::vector<std::pair<int, float>> > edges;
+	std::unordered_map<int, std::vector<std::pair<int, float>> > edges;  // note: float here stores is squared dist
 	std::vector<Node*> nodes; // all the node ptr, idx 0 being node 1 etc
 
 	Graph() : node_num{ 0 }, visible{ false }, radius{ 8.f } { /*std::cout << "ctor called!\n";*/ }; // ctor
@@ -45,7 +45,7 @@ public:
 	{
 		int id = ++node_num;
 		AEVec2 pos = { mouseX - 800.f, -(mouseY - 450.f) };
-		Node* new_node = new Node(pos, id);
+		Node* new_node = new Node(pos, id, false);
 		std::vector<std::pair<int, float>> nei = {};
 		edges.insert(std::make_pair(id, nei));
 		nodes.push_back(new_node);
@@ -74,6 +74,102 @@ public:
 		edges[dst_node.id].emplace_back(src_node.id, weight);
 	}
 
+	// deletes nodes in that are in other neighbours :D
+	void deleteFromEdge()
+	{
+		for (std::pair<const int, std::vector<std::pair<int, float>> >& pair : edges)
+		{
+			std::vector<std::pair<int, float>> &vec = pair.second;
+			for (std::vector<std::pair<int, float>>::iterator it = vec.begin(); it != vec.end(); ) {
+				if (get_node(it->first)->deleted) 
+					it = vec.erase(it);  // note: this basically ++it cos it deletes so it moves over DONT CHANGE!
+				else 
+					++it;
+			}
+		}
+	}
+
+	void saveToFile() 
+	{
+		deleteFromEdge();
+		std::ofstream file { "navMesh.txt" };
+		if (!file) 
+		{
+			std::cerr << "Error writing file" << std::endl;
+			return;
+		}
+		for (Node* const&node : nodes) 
+		{
+			if (node->deleted) // dont store deleted nodes (prevents long usage causing fat af txt files)
+				continue;
+			file << "id=" << node->id << " ";
+			file << "pos=" << node->pos.x << "," << node->pos.y << " ";
+			file << "deleted=" << node->deleted << " ";
+			file << "nei=";
+			if (edges.find(node->id) != edges.end()) 
+				for (const std::pair<int, float>&neighbor : edges[node->id])
+					file << neighbor.first << "|" << neighbor.second << ",";
+			file << "\n";
+		}
+		file.close();
+	}
+
+	void readFromFile() {
+		std::ifstream file("navMesh.txt");
+		if (!file) 
+		{
+			std::cerr << "Error reading file" << std::endl;
+			return;
+		}
+
+		clearNodes();
+
+		std::string line;
+		while (std::getline(file, line)) 
+		{
+			std::istringstream iss(line);
+			std::string token;
+			int id = 0;
+			float x = 0.f, y = 0.f;
+			bool deleted = false;
+			std::vector<std::pair<int, float>> neighbors;
+
+			while (iss >> token) 
+				if (token.find("id=") == 0)
+					id = std::stoi(token.substr(3));
+				else if (token.find("pos=") == 0)
+					sscanf_s(token.c_str(), "pos=%f,%f", &x, &y);
+				else if (token.find("deleted=") == 0)
+					deleted = (token.substr(8) == "1");
+				else if (token.find("nei=") == 0) {
+					std::string neiStr = token.substr(4); // Skip "nei="
+					std::istringstream neiStream(neiStr);
+					std::string neiToken;
+
+					while (std::getline(neiStream, neiToken, ','))
+					{
+						int neighborId;
+						float weight;
+						if (sscanf_s(neiToken.c_str(), "%d|%f", &neighborId, &weight) == 2)
+							neighbors.emplace_back(neighborId, weight);
+					}
+				}
+
+			Node* newNode = new Node(AEVec2{ x, y }, id, deleted);
+			nodes.push_back(newNode);
+			edges[id] = neighbors;
+			++node_num;
+		}
+		file.close();
+	}
+
+	void clearNodes()
+	{
+		nodes.clear();
+		edges.clear();
+		node_num = 0;
+	}
+
 	void draw_line(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y)
 	{
 		AEVec2 pt1 = World_to_NormalisedCoordinate(p1_x, p1_y);
@@ -99,12 +195,12 @@ public:
 		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
 	}
 
-	void draw(AEGfxVertexList* mesh, AEGfxTexture* tex, s8& font, bool& draw_weight) // draw graph
+	void draw(AEGfxVertexList* mesh, AEGfxTexture* tex, s8& font, bool& draw_weight) // draw nav mesh
 	{
 		if (node_num == 0)
 			return;
 
-		for (int id = 1; id <= node_num; ++id)
+		for (int id = 1; id <= node_num; ++id) // start from 1 cos i reserved id 0 for null
 		{
 			if (visible) // render graph
 			{
@@ -130,7 +226,7 @@ public:
 				AEGfxMeshDraw(mesh, AE_GFX_MDM_TRIANGLES);
 				AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
-				// draw line bwt its neighbours
+				// draw line bwt its neighbours if have
 				for (std::pair<int, float> nei : edges[curr_node->id])
 				{
 					Node* nei_node = get_node(nei.first);
@@ -214,7 +310,7 @@ public:
 	// draw, add, delete, drag & drop, link
 	void handle_all(AEGfxVertexList* mesh, AEGfxTexture* tex, s8 &font, Node*& draggedNode, Node*& link_src_node, bool& isDragging, bool& isLinking, bool& draw_weight, s32& mouseX, s32& mouseY)
 	{
-		draw(mesh, tex, font, draw_weight); // print nodes in edit mode only
+		draw(mesh, tex, font, draw_weight); 
 
 		// clicking " + / = " to add node
 		if (AEInputCheckTriggered(AEVK_EQUAL))

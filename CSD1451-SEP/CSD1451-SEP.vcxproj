@@ -23,7 +23,6 @@
     <ClCompile Include="..\Source\Menu\edit.cpp" />
     <ClCompile Include="..\Source\Menu\mainmenu.cpp" />
     <ClCompile Include="..\Source\Utils\gsm.cpp" />
-    <ClCompile Include="..\Source\Utils\pathfinding.cpp" />
     <ClCompile Include="..\Source\Utils\utils.cpp" />
   </ItemGroup>
   <ItemGroup>

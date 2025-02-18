@@ -12,6 +12,7 @@
 #include "AEEngine.h"
 #include <iostream>
 #include <fstream>
+#include <sstream>
 #include <vector>
 #include <string>
 #include <unordered_map>

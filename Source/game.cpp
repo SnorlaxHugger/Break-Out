@@ -286,21 +286,21 @@ void GameUpdate()
 		// back button
 		std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(-0.6f, 0.25f, 1.f);
 		if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
-			AEGfxPrint(Font, "BACK", -0.61f, 0.26f, 1.15f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "BACK", -0.61f, 0.26f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
 		else
 			AEGfxPrint(Font, "BACK", -0.6f, 0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
 
 		// leave button 
 		std::pair<AEVec2, AEVec2> leave_button = Normalised_to_WorldCoordinate(-0.6f, 0.0f, 1.0f);
 		if (IsAreaHovered_TopLeft(leave_button, mouseX, mouseY))
-			AEGfxPrint(Font, "LEAVE", -0.61f, 0.01f, 1.15f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "LEAVE", -0.61f, 0.01f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
 		else
 			AEGfxPrint(Font, "LEAVE", -0.6f, 0.0f, 1.f, 1.f, 1.f, 1.f, 1.f);
 
 		// edit button
 		std::pair<AEVec2, AEVec2> edit_button = Normalised_to_WorldCoordinate(-0.6f, -0.25f, 1.f);
 		if (IsAreaHovered_TopLeft(edit_button, mouseX, mouseY))
-			AEGfxPrint(Font, "EDIT", -0.61f, -0.26f, 1.15f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "EDIT", -0.61f, -0.26f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
 		else
 			AEGfxPrint(Font, "EDIT", -0.6f, -0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
 
