@@ -69,7 +69,20 @@ AEVec2 BoxXY = { box_tranx, box_trany };
 
 //Items 
 int box = 0, screwdriver = 0, tower = 0;
-int red_key = 0, green_key = 0, blue_Key = 0;
+//int red_key = 0, green_key = 0, blue_Key = 0;
+//int inventorySpace = 0;
+struct Item {
+	std::string name;   // Name of the item
+	bool isPickedUp;    // Whether the player is holding it
+	//maybe add an ID to check if it matches the door ID?
+};
+
+Item* inventoryItem = nullptr;  // The one item the player can hold
+
+Item redKey = { "Red Key", false };
+Item greenKey = { "Green Key", false };
+Item blueKey = { "Blue Key", false };
+Item screwDriver = { "screw driver", false };
 
 ////////////////////////////////////// for testing //////////////////////////////////////////
 bool testingswitch = false;
@@ -171,6 +184,54 @@ AEVec2 normalizeXY(AEVec2 XY)
 	normXY.y = ((XY.y - 450.f) / (AEGfxGetWindowHeight() / 2.0f)) - 1.0f;
 	return normXY;
 }
+
+
+//Item pickup/drop system
+void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
+	if (inventoryItem == nullptr) { // Check if inventory is free
+		inventoryItem = &item;  // Store reference to the item
+		item.isPickedUp = true;
+
+		std::cout << "Picked up: " << item.name << std::endl;
+
+		// Visually show item in the "backpack" (UI) (top left corner of screen)
+		itemScale = 80.f; 
+		itemX = -(AEGfxGetWindowWidth() / 2.0f) + itemScale;
+		itemY = (AEGfxGetWindowHeight() / 2.0f) - itemScale;
+	}
+	else {
+		std::cout << "You are already holding an item!" << std::endl;
+	}
+}
+
+
+
+void DropItem() {
+	if (inventoryItem != nullptr) {  // Check if holding an item
+		std::cout << "Dropped: " << inventoryItem->name << std::endl; //brief to check if working, maybe can display on game screen if possible?
+
+		// Reset item's pickup status
+		inventoryItem->isPickedUp = false;
+
+		// Drop item at player's feet
+		if (inventoryItem == &screwDriver) {
+			screwdriver_scale = 50.f;
+			ScrewdriverXY.x = player.position.x;
+			ScrewdriverXY.y = player.position.y - 25.f;
+		}
+
+		// Add more items here (e.g. keys)
+		//if (inventoryItem == &redKey){}
+		//if (inventoryItem == &blueKey){}
+		//if (inventoryItem == &greenKey){}
+
+		inventoryItem = nullptr;  // Empty inventory slot (set to 0)
+	}
+	else {
+		std::cout << "You are not holding anything!" << std::endl;
+	}
+}
+
 
 void GameInit()
 {
@@ -334,19 +395,31 @@ void GameUpdate()
 
 		// Abilities: Venting
 		// if u press E and its touching the screwdriver, u got the key
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale))
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 		{
-			screwdriver = 1;
-			screwdriver_scale = 0.f;
+			//screwdriver = 1;
+			//inventorySpace = 1;
+			PickUpItem(screwDriver, ScrewdriverXY.x, ScrewdriverXY.y, screwdriver_scale);
+
+			//visually display on screen the pickup item in backpack
+			/*screwdriver_scale = 80.f;
+			ScrewdriverXY.x = - (AEGfxGetWindowWidth() / 2.0f) + screwdriver_scale;
+			ScrewdriverXY.y = (AEGfxGetWindowHeight() / 2.0f) - screwdriver_scale;*/
+
 		}
 
+		//if press E, check for the other color keys
+
 		// if you have the key and press G, you drop the key at ur feet
-		if (screwdriver == 1 && AEInputCheckTriggered(AEVK_G))
+		if (AEInputCheckTriggered(AEVK_G))
 		{
-			screwdriver = 0;
-			screwdriver_scale = 50.f;
+			//screwdriver = 0;
+			//inventorySpace = 0;
+			DropItem();
+
+			/*screwdriver_scale = 50.f;
 			ScrewdriverXY.x = player.position.x;
-			ScrewdriverXY.y = player.position.y - 25.f;
+			ScrewdriverXY.y = player.position.y - 25.f;*/
 		}
 
 		// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
