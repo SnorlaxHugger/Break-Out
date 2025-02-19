@@ -2,6 +2,30 @@
 
 // Clem pathfinding
 
+class PriorityQueue {
+public:
+	// this basically just a Queue dat put smallest priority val first aka min-heap
+	std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<>> elements;
+
+	void put(int item, float priority) 
+	{
+		elements.emplace(priority, item);
+	}
+
+	int get() 
+	{
+		int best = elements.top().second;
+		elements.pop();
+		return best;
+	}
+
+	bool empty() const 
+	{
+		return elements.empty();
+	}
+};
+
+
 class Node {
 public:
 	AEVec2 pos; // X Y pos of node
@@ -89,6 +113,13 @@ public:
 		}
 	}
 
+	void clearNodes()
+	{
+		nodes.clear();
+		edges.clear();
+		node_num = 0;
+	}
+
 	void saveToFile() 
 	{
 		deleteFromEdge();
@@ -163,13 +194,6 @@ public:
 		file.close();
 	}
 
-	void clearNodes()
-	{
-		nodes.clear();
-		edges.clear();
-		node_num = 0;
-	}
-
 	void draw_line(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y)
 	{
 		AEVec2 pt1 = World_to_NormalisedCoordinate(p1_x, p1_y);
@@ -197,7 +221,7 @@ public:
 
 	void draw(AEGfxVertexList* mesh, AEGfxTexture* tex, s8& font, bool& draw_weight) // draw nav mesh
 	{
-		if (node_num == 0)
+		if (node_num <= 0)
 			return;
 
 		for (int id = 1; id <= node_num; ++id) // start from 1 cos i reserved id 0 for null
@@ -208,8 +232,6 @@ public:
 
 				if (curr_node->deleted)
 					continue;
-
-				// ------------------------------------- (todo) read from file for coordinates
 
 				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 				AEGfxTextureSet(tex, 0.f, 0.f);
@@ -236,7 +258,7 @@ public:
 
 					draw_line(abs(curr_node->pos.x + 800.f), abs(curr_node->pos.y - 450.f), abs(nei_node->pos.x + 800.f), abs(nei_node->pos.y - 450.f));
 
-					if (draw_weight)
+					if (draw_weight) // not showing weights increases perf cos nvr run sqrt :D
 					{
 						// update weight number for clarity
 						AEVec2 midptn = Calc_MidPoint(curr_node->pos.x, curr_node->pos.y, nei_node->pos.x, nei_node->pos.y);
@@ -249,11 +271,6 @@ public:
 					}
 
 				}
-			}
-			else         // no render graph
-			{
-				// ------------------------------------- (todo) read from file for coordinates
-				return;
 			}
 		}
 	}
@@ -340,6 +357,180 @@ public:
 		}
 	}
 
+	// eats start(src) and end node(dst) id
+	// returns path in vector of node ids in order
+	std::vector<int> AStar(int srcID, int dstID) // a star pathfinding attempt 
+	{
+		if (srcID < 0 || dstID < 0) // means invalid node
+			return {}; 
+
+		std::unordered_map<int, float> costSoFar;
+		std::unordered_map<int, int> cameFrom;
+		PriorityQueue frontier;
+
+		frontier.put(srcID, 0);
+		cameFrom[srcID] = -1;
+		costSoFar[srcID] = 0;
+
+		while (!frontier.empty())
+		{
+			int curr = frontier.get();
+
+			if (curr == dstID) // dst reached
+			{
+				std::vector<int> path;
+				for (int at = dstID; at != srcID; at = cameFrom[at]) // build path
+					path.push_back(at);
+				path.push_back(srcID);
+				std::reverse(path.begin(), path.end()); // reverses so its start to end
+				return path;
+			}
+
+			for (const std::pair<int, float>& pair : edges[curr])  // visit neighbours .-.
+			{
+				int neiID = pair.first;
+				float edgeCost = pair.second;
+				
+				float newCost = costSoFar[curr] + edgeCost;
+				if (!costSoFar.count(neiID) || newCost < costSoFar[neiID])
+				{
+					costSoFar[neiID] = newCost;
+					float heuristicCost = Calc_Dist_P2P(get_node(neiID)->pos.x, get_node(neiID)->pos.y, get_node(dstID)->pos.x, get_node(dstID)->pos.y);
+					float priority = newCost + heuristicCost;
+					frontier.put(neiID, priority);
+					cameFrom[neiID] = curr;
+				}
+			}
+		}
+		return {}; 
+	}
+
+	void threadPath(Player& entity, const std::vector<int>& path, f32 dt, Player& targetEntity)
+	{
+		if (path.empty()) return;
+
+		static int currTargetIdx = 0;
+
+		// can change these var below if needed 
+		const float speed = 200.f; // speed of path threader
+		const float dist2escape = 100.f; 
+		const float nodeReachThreshold = 5.f; 
+
+		if (currTargetIdx < path.size()) // move to node
+		{
+			Node* targetNode = get_node(path[currTargetIdx]);
+			if (targetNode)
+			{
+				float dirX = targetNode->pos.x - entity.position.x;
+				float dirY = targetNode->pos.y - entity.position.y;
+
+				float dist = sqrt(Calc_Dist_P2P(abs(entity.position.x + 800.f), abs(entity.position.y - 450.f), abs(targetNode->pos.x + 800.f), abs(targetNode->pos.y - 450.f)));
+				
+				if (dist >= nodeReachThreshold) // if entity hvaent reached
+				{
+					if (dist > 0)
+					{
+						float normX = dirX / dist;
+						float normY = dirY / dist;
+
+						entity.position.x += normX * speed * dt;
+						entity.position.y += normY * speed * dt;
+					}
+				}
+				else // reached
+					++currTargetIdx;
+			}
+		}
+		else  // Move towards the Target Entity after reaching target node
+		{ 
+			float dirX = targetEntity.position.x - entity.position.x;
+			float dirY = targetEntity.position.y - entity.position.y;
+
+			float dist2targetEntity = sqrt(Calc_Dist_P2P(entity.position.x, entity.position.y, targetEntity.position.x, targetEntity.position.y));
+
+			if (dist2targetEntity > entity.radius)
+			{
+				if (dist2targetEntity > dist2escape)
+				{
+					if (currTargetIdx > 0)
+						--currTargetIdx;
+				}
+				else
+				{
+					if (dist2targetEntity > 0)
+					{
+						float normX = dirX / dist2targetEntity;
+						float normY = dirY / dist2targetEntity;
+
+						entity.position.x += normX * speed * dt;
+						entity.position.y += normY * speed * dt;
+					}
+				}
+			}
+			
+		}
+	}
+
+	// eats XY pos where 0,0 is center and top left is ( -800, -450 ) 
+	// returns pair of closest node ID and dist to it
+	int link_Entity(AEVec2 entityPos, bool enable, s8& font)
+	{
+		int IDofClosestNode = 1; // default to first
+		f32 dist = 0.f;
+		if (node_num > 0) // creates link from entity to closest node
+		{
+			// loop thru all nodes and find close-st node to entity loca
+			for (int id = 1; id <= node_num; ++id) // start from 1 cos i reserved id 0 for null
+			{
+				Node* closestNode = get_node(IDofClosestNode);
+				Node* curr_node = get_node(id);
+				if (curr_node->deleted) continue; // skip deleted node which shdnt exist XD for safety ig?
+
+				f32 distcurr = Calc_Dist_P2P(entityPos.x, entityPos.y, curr_node->pos.x, curr_node->pos.y);
+				f32 distclosest = Calc_Dist_P2P(entityPos.x, entityPos.y, closestNode->pos.x, closestNode->pos.y);
+
+				if (distclosest > distcurr)
+				{
+					IDofClosestNode = id;
+					dist = distcurr;
+				}
+				else
+				{
+					IDofClosestNode = IDofClosestNode;
+					dist = distclosest;
+				}
+			}
+			if (enable) // not showing weights increases perf cos nvr run sqrt :D
+			{
+				Node* n = get_node(IDofClosestNode);
+
+				draw_line(abs(entityPos.x + 800.f), abs(entityPos.y - 450.f), abs(n->pos.x + 800.f), abs(n->pos.y - 450.f));
+
+				AEVec2 midptn = Calc_MidPoint(entityPos.x, entityPos.y, n->pos.x, n->pos.y);
+				AEVec2 norm_midptn = World_to_NormalisedCoordinate(abs(midptn.x + 800.f), abs(midptn.y - 450.f));
+
+				char weight_text[32];
+				sprintf_s(weight_text, "%.f", sqrt(dist)); // <-- sqrt is expensive 
+
+				AEGfxPrint(font, weight_text, norm_midptn.x, norm_midptn.y, 0.2f, 1.f, 1.f, 1.f, 1.f);
+			}
+		}
+		return IDofClosestNode;
+	}
+
+	// This is to be called every frame to work :P
+	// returns path from chaser to runner
+	std::vector<int> Chaser2Runner(Player& chaser, Player& runner, bool enable, s8& font)
+	{
+		int chaserID = link_Entity(chaser.position, enable, font);
+		int runnerID = link_Entity(runner.position, enable, font);
+
+		if (node_num > 0)
+			return AStar(chaserID, runnerID);
+		else
+			return {};
+
+	}
 };
 
 ////

@@ -9,9 +9,11 @@ namespace{
 	AEGfxTexture* cobbleWallTex = nullptr;
 	AEGfxTexture* nodeTex = nullptr;
 
+	f32 dt;
 	float game_width = 0.f;
 	float game_height = 0.f;
 
+	bool draw_playerLink = true;
 	bool draw_weight = true;
 	bool draw_UI = true;
 	bool pause_menu = false;
@@ -21,11 +23,19 @@ namespace{
 	Node* link_src_node = nullptr;
 
 	Graph* graph;
+
+//// player for testing ////
+	Player player, enemy;
+	AEMtx33 circleTransforms[3] = { 0 };
+	AEGfxVertexList* circleMesh = 0;
+	std::vector<int> path;
+////////////////////////////
 }
 void EditInit()
 {
     AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f);
 
+	dt = static_cast<f32>(AEFrameRateControllerGetFrameTime());
 	game_width = static_cast<float>(AEGfxGetWindowWidth());
 	game_height = static_cast<float>(AEGfxGetWindowHeight());
 
@@ -51,6 +61,35 @@ void EditInit()
 
 
 	graph->readFromFile(); // read node data from file (navMesh.txt)
+
+
+//// drawing player for testing ////
+	AEGfxMeshStart();
+	const int numSegments = 50; // Number of triangles to approximate the circle
+	const f32 radius = 0.5f; // Radius of the circle
+	const uint32_t color = 0xFFFFFFFF; // Color of the vertices
+
+	for (int i = 0; i < numSegments; ++i) {
+		// Calculate angle for vertices
+		f32 theta1 = 2.0f * 3.1415926f * f32(i) / f32(numSegments);
+		f32 theta2 = 2.0f * 3.1415926f * f32(i + 1) / f32(numSegments);
+
+		// X and Y coordinate of the vertices
+		f32 x1 = radius * cosf(theta1);
+		f32 y1 = radius * sinf(theta1);
+		f32 x2 = radius * cosf(theta2);
+		f32 y2 = radius * sinf(theta2);
+
+		AEGfxTriAdd(
+			0.0f, 0.0f, color, 0.5f, 0.5f, // Center of the circle
+			x1, y1, color, (x1 + 0.5f) / 1.0f, (y1 + 0.5f) / 1.0f,
+			x2, y2, color, (x2 + 0.5f) / 1.0f, (y2 + 0.5f) / 1.0f);
+	}
+	circleMesh = AEGfxMeshEnd();
+
+	InitPlayer(&player);
+	InitPlayer(&enemy);
+////////////////////////////////////
 }
 
 void EditUpdate()
@@ -129,23 +168,23 @@ void EditUpdate()
 		{
 			// clear button
 			std::pair<AEVec2, AEVec2> clear_button = Normalised_to_WorldCoordinate(0.87f, 0.9f, 0.4f);
-		if (IsAreaHovered_TopLeft(clear_button, mouseX, mouseY))
-			AEGfxPrint(Font, "CLEAR", 0.88f, 0.91f, 0.42f, 1.f, 1.f, 0.7f, 1.f);
-		else
-			AEGfxPrint(Font, "CLEAR", 0.87f, 0.9f, 0.4f, 1.f, 1.f, 1.f, 1.f);
+			if (IsAreaHovered_TopLeft(clear_button, mouseX, mouseY))
+				AEGfxPrint(Font, "CLEAR", 0.88f, 0.91f, 0.42f, 1.f, 1.f, 0.7f, 1.f);
+			else
+				AEGfxPrint(Font, "CLEAR", 0.87f, 0.9f, 0.4f, 1.f, 1.f, 1.f, 1.f);
 
-		if (IsAreaClicked_TopLeft(clear_button, mouseX, mouseY))
-			graph->clearNodes();
+			if (IsAreaClicked_TopLeft(clear_button, mouseX, mouseY))
+				graph->clearNodes();
 
-		// extra save button
-		std::pair<AEVec2, AEVec2> save_button = Normalised_to_WorldCoordinate(0.87f, -0.95f, 0.4f);
-		if (IsAreaHovered_TopLeft(save_button, mouseX, mouseY))
-			AEGfxPrint(Font, "SAVE", 0.88f, -0.96f, 0.42f, 1.f, 1.f, 0.7f, 1.f);
-		else
-			AEGfxPrint(Font, "SAVE", 0.87f, -0.95f, 0.4f, 1.f, 1.f, 1.f, 1.f);
+			// extra save button
+			std::pair<AEVec2, AEVec2> save_button = Normalised_to_WorldCoordinate(0.87f, -0.95f, 0.4f);
+			if (IsAreaHovered_TopLeft(save_button, mouseX, mouseY))
+				AEGfxPrint(Font, "SAVE", 0.88f, -0.96f, 0.42f, 1.f, 1.f, 0.7f, 1.f);
+			else
+				AEGfxPrint(Font, "SAVE", 0.87f, -0.95f, 0.4f, 1.f, 1.f, 1.f, 1.f);
 
-		if (IsAreaClicked_TopLeft(save_button, mouseX, mouseY))
-			graph->saveToFile();
+			if (IsAreaClicked_TopLeft(save_button, mouseX, mouseY))
+				graph->saveToFile();
 		}
 
 		if (AEInputCheckTriggered(AEVK_P)) // for drawing weight ...
@@ -153,17 +192,40 @@ void EditUpdate()
 		if (AEInputCheckTriggered(AEVK_O)) // to hide UI
 			draw_UI = !draw_UI;
 
+
+		//// drawing player for testing ////
+		if(draw_playerLink)
+		{
+			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+			DrawPlayerPosition(circleMesh, circleTransforms, &player);
+			PlayerControl(&player);
+			DrawPlayerPosition(circleMesh, circleTransforms, &enemy);
+		}
+		//PlayerControl(&enemy);
+		//graph->handle_Entity(player.position, draw_playerLink, Font);
+		//graph->handle_Entity(enemy.position, draw_playerLink, Font);
+
+		path = graph->Chaser2Runner(enemy, player, draw_playerLink, Font);
+		graph->threadPath(enemy, path, dt, player);
+
+		if (AEInputCheckTriggered(AEVK_L)) // to hide player link thingy
+			draw_playerLink = !draw_playerLink;
+////////////////////////////////////
+
 	if(draw_UI)
 	{
 		// tutorial text XD
 			//AEGfxPrint(Font, "Auto Saves on Exit!", -0.1f, -0.95f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<+> to Add Node", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<-> to Remove Node", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<L Click> to Drag n Drop Nodes", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<R Click> to Link Nodes", -0.95f, -0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<P> to Disable Link Weight", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<O> to Disable UI", -0.95f, -0.95f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<+> to Add Node", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<-> to Remove Node", -0.95f, -0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<L Click> to Drag n Drop Nodes", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<R Click> to Link Nodes", -0.95f, -0.95f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+
+		AEGfxPrint(Font, "<O> to Disable UI", -0.95f, 0.95f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<P> to Disable Link Weight", -0.95f, 0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<L> to Disable Player Link", -0.95f, 0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 	}
+
 /////////////////////////////////////////////
 	}
 }
