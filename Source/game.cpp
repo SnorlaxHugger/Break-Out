@@ -56,6 +56,25 @@ f32 screwdriver_scale = 50.f;
 f32 screwdriver_tranx = 0.f;
 f32 screwdriver_trany = 50.f;
 
+
+
+//keys var
+f32 redkey_scale = 50.f;
+f32 redkey_tranx = 100.f;
+f32 redkey_trany = 50.f;
+
+f32 greenkey_scale = 50.f;
+f32 greenkey_tranx = -100.f;
+f32 greenkey_trany = 50.f;
+
+f32 bluekey_scale = 50.f;
+f32 bluekey_tranx = -200.f;
+f32 bluekey_trany = 50.f;
+
+//message var
+std::string inventoryMessage = "Inventory: Empty";
+
+
 f32 scale_x = 50.0f;
 f32 scale_y = 50.0f;
 f32 trans_x = -400.0f;
@@ -66,6 +85,10 @@ AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
 AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
 AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
 AEVec2 BoxXY = { box_tranx, box_trany };
+AEVec2 redKeyXY = { redkey_tranx, redkey_trany };
+AEVec2 greenKeyXY = { greenkey_tranx, greenkey_trany };
+AEVec2 blueKeyXY = { bluekey_tranx, bluekey_trany };
+
 
 //Items 
 int box = 0, screwdriver = 0, tower = 0;
@@ -82,7 +105,7 @@ Item* inventoryItem = nullptr;  // The one item the player can hold
 Item redKey = { "Red Key", false };
 Item greenKey = { "Green Key", false };
 Item blueKey = { "Blue Key", false };
-Item screwDriver = { "screw driver", false };
+Item screwDriver = { "Screw Driver", false };
 
 ////////////////////////////////////// for testing //////////////////////////////////////////
 bool testingswitch = false;
@@ -190,9 +213,10 @@ AEVec2 normalizeXY(AEVec2 XY)
 void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
 	if (inventoryItem == nullptr) { // Check if inventory is free
 		inventoryItem = &item;  // Store reference to the item
-		item.isPickedUp = true;
+		item.isPickedUp = true; //mark the item as picked up
 
-		std::cout << "Picked up: " << item.name << std::endl;
+		//display message on game screen (UI)
+		inventoryMessage = "Inventory: " + item.name;
 
 		// Visually show item in the "backpack" (UI) (top left corner of screen)
 		itemScale = 80.f; 
@@ -200,7 +224,7 @@ void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
 		itemY = (AEGfxGetWindowHeight() / 2.0f) - itemScale;
 	}
 	else {
-		std::cout << "You are already holding an item!" << std::endl;
+		inventoryMessage = "You are already holding an item!";
 	}
 }
 
@@ -208,7 +232,9 @@ void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
 
 void DropItem() {
 	if (inventoryItem != nullptr) {  // Check if holding an item
-		std::cout << "Dropped: " << inventoryItem->name << std::endl; //brief to check if working, maybe can display on game screen if possible?
+		
+		//display message on screen
+		inventoryMessage = "Inventory: Empty";
 
 		// Reset item's pickup status
 		inventoryItem->isPickedUp = false;
@@ -221,16 +247,32 @@ void DropItem() {
 		}
 
 		// Add more items here (e.g. keys)
-		//if (inventoryItem == &redKey){}
-		//if (inventoryItem == &blueKey){}
-		//if (inventoryItem == &greenKey){}
+		if (inventoryItem == &redKey){
+			redkey_scale = 50.f;
+			redKeyXY.x = player.position.x;
+			redKeyXY.y = player.position.y - 25.f;
+		}
+
+		if (inventoryItem == &greenKey){
+			greenkey_scale = 50.f;
+			greenKeyXY.x = player.position.x;
+			greenKeyXY.y = player.position.y - 25.f;
+		}
+		
+		if (inventoryItem == &blueKey){
+			bluekey_scale = 50.f;
+			blueKeyXY.x = player.position.x;
+			blueKeyXY.y = player.position.y - 25.f;
+		}
+
 
 		inventoryItem = nullptr;  // Empty inventory slot (set to 0)
 	}
 	else {
-		std::cout << "You are not holding anything!" << std::endl;
+		inventoryMessage = "You are not holding anything!";
 	}
 }
+
 
 
 void GameInit()
@@ -393,6 +435,56 @@ void GameUpdate()
 		AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
 		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
+
+
+		//red Key mesh
+		scale, translate, transform;
+		AEMtx33Identity(&transform);
+		AEMtx33Scale(&scale, redkey_scale, redkey_scale);
+		AEMtx33Trans(&translate, redKeyXY.x, redKeyXY.y);
+		AEMtx33Concat(&transform, &translate, &scale);
+		AEGfxSetTransform(transform.m);
+
+		AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+
+		AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES); 
+
+		AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+
+		//green key mesh
+		scale, translate, transform;
+		AEMtx33Identity(&transform);
+		AEMtx33Scale(&scale, greenkey_scale, greenkey_scale);
+		AEMtx33Trans(&translate, greenKeyXY.x, greenKeyXY.y);
+		AEMtx33Concat(&transform, &translate, &scale);
+		AEGfxSetTransform(transform.m);
+
+		AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+
+		AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+		AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+
+		//blue key mesh
+		scale, translate, transform;
+		AEMtx33Identity(&transform);
+		AEMtx33Scale(&scale, bluekey_scale, bluekey_scale);
+		AEMtx33Trans(&translate, blueKeyXY.x, blueKeyXY.y);
+		AEMtx33Concat(&transform, &translate, &scale);
+		AEGfxSetTransform(transform.m);
+
+		AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+
+		AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+		AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+
 		// Abilities: Venting
 		// if u press E and its touching the screwdriver, u got the key
 		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
@@ -408,7 +500,26 @@ void GameUpdate()
 
 		}
 
-		//if press E, check for the other color keys
+		//if press E, check for the other color keys (RED)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &redKeyXY, redkey_scale, redkey_scale) && inventoryItem == nullptr)
+		{
+			PickUpItem(redKey, redKeyXY.x, redKeyXY.y, redkey_scale);
+
+		}
+
+		//if press E, check for other color keys (GREEN)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &greenKeyXY, greenkey_scale, greenkey_scale) && inventoryItem == nullptr)
+		{
+			PickUpItem(greenKey, greenKeyXY.x, greenKeyXY.y, greenkey_scale);
+
+		}
+
+		//if press E, check for other color keys (BLUE)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &blueKeyXY, bluekey_scale, bluekey_scale) && inventoryItem == nullptr)
+		{
+			PickUpItem(blueKey, blueKeyXY.x, blueKeyXY.y, bluekey_scale);
+
+		}
 
 		// if you have the key and press G, you drop the key at ur feet
 		if (AEInputCheckTriggered(AEVK_G))
@@ -483,6 +594,9 @@ void GameUpdate()
 			//spriteRun(sprite_center_x, sprite_center_y);
 		}
 	}
+
+	//UI for inventory to display text of the current item inside inventory
+	AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
 
 	AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 	AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
