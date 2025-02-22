@@ -28,7 +28,6 @@ namespace{
 	Player player, enemy;
 	AEMtx33 circleTransforms[3] = { 0 };
 	AEGfxVertexList* circleMesh = 0;
-	std::vector<int> path;
 ////////////////////////////
 }
 void EditInit()
@@ -162,8 +161,9 @@ void EditUpdate()
 		//////////////// game loop //////////////////
 		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
 
+		
 		graph->handle_all(rect_mesh, nodeTex, Font, draggedNode, link_src_node, isDragging, isLinking, draw_weight, mouseX, mouseY);
-
+		
 		if (draw_UI)
 		{
 			// clear button
@@ -186,7 +186,7 @@ void EditUpdate()
 			if (IsAreaClicked_TopLeft(save_button, mouseX, mouseY))
 				graph->saveToFile();
 		}
-
+		
 		if (AEInputCheckTriggered(AEVK_P)) // for drawing weight ...
 			draw_weight = !draw_weight;
 		if (AEInputCheckTriggered(AEVK_O)) // to hide UI
@@ -201,12 +201,9 @@ void EditUpdate()
 			PlayerControl(&player);
 			DrawPlayerPosition(circleMesh, circleTransforms, &enemy);
 		}
-		//PlayerControl(&enemy);
-		//graph->handle_Entity(player.position, draw_playerLink, Font);
-		//graph->handle_Entity(enemy.position, draw_playerLink, Font);
-
-		path = graph->Chaser2Runner(enemy, player, draw_playerLink, Font);
-		graph->threadPath(enemy, path, dt, player);
+		
+		graph->Chaser2Runner(enemy, player, draw_playerLink, Font, dt);
+		//graph->threadPath(enemy, path, dt, player);
 
 		if (AEInputCheckTriggered(AEVK_L)) // to hide player link thingy
 			draw_playerLink = !draw_playerLink;
@@ -225,7 +222,7 @@ void EditUpdate()
 		AEGfxPrint(Font, "<P> to Disable Link Weight", -0.95f, 0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		AEGfxPrint(Font, "<L> to Disable Player Link", -0.95f, 0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 	}
-
+	
 /////////////////////////////////////////////
 	}
 }
@@ -233,12 +230,14 @@ void EditUpdate()
 void EditExit()
 {
 	graph->saveToFile();
-	pause_menu = false;
 	graph->visible = false;
 	delete graph;
 
+	pause_menu = false;
+
     AEGfxDestroyFont(Font);
 	AEGfxMeshFree(rect_mesh);
+	AEGfxMeshFree(circleMesh);
 	AEGfxTextureUnload(cobbleWallTex);
 	AEGfxTextureUnload(nodeTex);
 }

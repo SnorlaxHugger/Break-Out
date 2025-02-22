@@ -7,6 +7,8 @@ public:
 	// this basically just a Queue dat put smallest priority val first aka min-heap
 	std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<>> elements;
 
+	~PriorityQueue() = default;
+
 	void put(int item, float priority) 
 	{
 		elements.emplace(priority, item);
@@ -48,7 +50,7 @@ public:
 	~Graph()  // dtor
 	{ 
 		// std::cout << "dtor called!\n";
-		for (Node* node : nodes)
+		for (Node* node : nodes) 
 		{
 			delete node;
 		}
@@ -62,6 +64,7 @@ public:
 	Node* get_node(int id)
 	{
 		int idx = id - 1;
+		if (idx < 0 || idx >= nodes.size()) return nullptr; 
 		return nodes[idx];
 	}
 
@@ -115,6 +118,10 @@ public:
 
 	void clearNodes()
 	{
+		for (Node* node : nodes)
+		{
+			delete node; 
+		}
 		nodes.clear();
 		edges.clear();
 		node_num = 0;
@@ -122,7 +129,7 @@ public:
 
 	void saveToFile() 
 	{
-		deleteFromEdge();
+		//deleteFromEdge();
 		std::ofstream file { "navMesh.txt" };
 		if (!file) 
 		{
@@ -131,8 +138,8 @@ public:
 		}
 		for (Node* const&node : nodes) 
 		{
-			if (node->deleted) // dont store deleted nodes (prevents long usage causing fat af txt files)
-				continue;
+			//if (node->deleted)
+			//	continue;
 			file << "id=" << node->id << " ";
 			file << "pos=" << node->pos.x << "," << node->pos.y << " ";
 			file << "deleted=" << node->deleted << " ";
@@ -145,15 +152,16 @@ public:
 		file.close();
 	}
 
-	void readFromFile() {
+	void readFromFile() 
+	{
+		clearNodes();
+
 		std::ifstream file("navMesh.txt");
 		if (!file) 
 		{
 			std::cerr << "Error reading file" << std::endl;
 			return;
 		}
-
-		clearNodes();
 
 		std::string line;
 		while (std::getline(file, line)) 
@@ -357,35 +365,100 @@ public:
 		}
 	}
 
-	// eats start(src) and end node(dst) id
-	// returns path in vector of node ids in order
-	std::vector<int> AStar(int srcID, int dstID) // a star pathfinding attempt 
-	{
+	// eats start(src) and end(dst) ids and Player& of chaser and runner with dt
+	void AStar(std::pair<int, f32> src, std::pair<int, f32> dst, Player& entity, f32 dt, Player& targetEntity) // a star pathfinding attempt 
+	{   
+		int srcID = src.first; int dstID = dst.first;
 		if (srcID < 0 || dstID < 0) // means invalid node
-			return {}; 
+			return; 
 
 		std::unordered_map<int, float> costSoFar;
 		std::unordered_map<int, int> cameFrom;
 		PriorityQueue frontier;
+		std::vector<int> path;
 
 		frontier.put(srcID, 0);
 		cameFrom[srcID] = -1;
 		costSoFar[srcID] = 0;
 
+		static int currTargetIdx = 0;
+
+		// can change these var below if needed 
+		const float speed = 200.f; // speed of path threader
+		const float dist2escape = 100.f;
+		const float nodeReachThreshold = 5.f;
+		const float chaser2farThreshold = 100.f * 100.f;
+		float squaredDistChaser2node = src.second;
+
 		while (!frontier.empty())
 		{
 			int curr = frontier.get();
-
+			
 			if (curr == dstID) // dst reached
 			{
-				std::vector<int> path;
 				for (int at = dstID; at != srcID; at = cameFrom[at]) // build path
 					path.push_back(at);
 				path.push_back(srcID);
 				std::reverse(path.begin(), path.end()); // reverses so its start to end
-				return path;
-			}
 
+				if (currTargetIdx < path.size()) // move to node
+				{
+					Node* targetNode = get_node(path[currTargetIdx]);
+					if (targetNode)
+					{
+						float dirX = targetNode->pos.x - entity.position.x;
+						float dirY = targetNode->pos.y - entity.position.y;
+
+						float dist = sqrt(Calc_Dist_P2P(abs(entity.position.x + 800.f), abs(entity.position.y - 450.f), abs(targetNode->pos.x + 800.f), abs(targetNode->pos.y - 450.f)));
+
+						if (dist >= nodeReachThreshold) // if entity hvaent reached
+						{
+							if (dist > 0)
+							{
+								float normX = dirX / dist;
+								float normY = dirY / dist;
+
+								entity.position.x += normX * speed * dt;
+								entity.position.y += normY * speed * dt;
+							}
+						}
+						else // reached
+							++currTargetIdx;
+					}
+				}
+				else  // Move towards the Target Entity after reaching target node
+				{
+					float dirX = targetEntity.position.x - entity.position.x;
+					float dirY = targetEntity.position.y - entity.position.y;
+
+					float dist2targetEntity = sqrt(Calc_Dist_P2P(entity.position.x, entity.position.y, targetEntity.position.x, targetEntity.position.y));
+
+					if (dist2targetEntity > entity.radius)
+						if (dist2targetEntity > dist2escape)
+						{
+							if (currTargetIdx > 0)
+								--currTargetIdx; // goes back to prev node
+						}
+						else
+							if (dist2targetEntity > 0) // move to player
+							{
+								if (squaredDistChaser2node < chaser2farThreshold)
+								{
+									float normX = dirX / dist2targetEntity;
+									float normY = dirY / dist2targetEntity;
+
+									entity.position.x += normX * speed * dt;
+									entity.position.y += normY * speed * dt;
+								}
+								else
+								{
+									if (currTargetIdx > 0)
+										--currTargetIdx; // goes back to prev node
+								}
+							}
+				}
+			}
+			
 			for (const std::pair<int, float>& pair : edges[curr])  // visit neighbours .-.
 			{
 				int neiID = pair.first;
@@ -402,78 +475,11 @@ public:
 				}
 			}
 		}
-		return {}; 
-	}
-
-	void threadPath(Player& entity, const std::vector<int>& path, f32 dt, Player& targetEntity)
-	{
-		if (path.empty()) return;
-
-		static int currTargetIdx = 0;
-
-		// can change these var below if needed 
-		const float speed = 200.f; // speed of path threader
-		const float dist2escape = 100.f; 
-		const float nodeReachThreshold = 5.f; 
-
-		if (currTargetIdx < path.size()) // move to node
-		{
-			Node* targetNode = get_node(path[currTargetIdx]);
-			if (targetNode)
-			{
-				float dirX = targetNode->pos.x - entity.position.x;
-				float dirY = targetNode->pos.y - entity.position.y;
-
-				float dist = sqrt(Calc_Dist_P2P(abs(entity.position.x + 800.f), abs(entity.position.y - 450.f), abs(targetNode->pos.x + 800.f), abs(targetNode->pos.y - 450.f)));
-				
-				if (dist >= nodeReachThreshold) // if entity hvaent reached
-				{
-					if (dist > 0)
-					{
-						float normX = dirX / dist;
-						float normY = dirY / dist;
-
-						entity.position.x += normX * speed * dt;
-						entity.position.y += normY * speed * dt;
-					}
-				}
-				else // reached
-					++currTargetIdx;
-			}
-		}
-		else  // Move towards the Target Entity after reaching target node
-		{ 
-			float dirX = targetEntity.position.x - entity.position.x;
-			float dirY = targetEntity.position.y - entity.position.y;
-
-			float dist2targetEntity = sqrt(Calc_Dist_P2P(entity.position.x, entity.position.y, targetEntity.position.x, targetEntity.position.y));
-
-			if (dist2targetEntity > entity.radius)
-			{
-				if (dist2targetEntity > dist2escape)
-				{
-					if (currTargetIdx > 0)
-						--currTargetIdx;
-				}
-				else
-				{
-					if (dist2targetEntity > 0)
-					{
-						float normX = dirX / dist2targetEntity;
-						float normY = dirY / dist2targetEntity;
-
-						entity.position.x += normX * speed * dt;
-						entity.position.y += normY * speed * dt;
-					}
-				}
-			}
-			
-		}
 	}
 
 	// eats XY pos where 0,0 is center and top left is ( -800, -450 ) 
 	// returns pair of closest node ID and dist to it
-	int link_Entity(AEVec2 entityPos, bool enable, s8& font)
+	std::pair<int, f32> link_Entity(AEVec2 entityPos, bool enable, s8& font)
 	{
 		int IDofClosestNode = 1; // default to first
 		f32 dist = 0.f;
@@ -515,21 +521,18 @@ public:
 				AEGfxPrint(font, weight_text, norm_midptn.x, norm_midptn.y, 0.2f, 1.f, 1.f, 1.f, 1.f);
 			}
 		}
-		return IDofClosestNode;
+		return { IDofClosestNode, dist };
 	}
 
 	// This is to be called every frame to work :P
-	// returns path from chaser to runner
-	std::vector<int> Chaser2Runner(Player& chaser, Player& runner, bool enable, s8& font)
+	// ret nth it does all the pathfinding stuff
+	void Chaser2Runner(Player& chaser, Player& runner, bool enable, s8& font, f32 dt)
 	{
-		int chaserID = link_Entity(chaser.position, enable, font);
-		int runnerID = link_Entity(runner.position, enable, font);
-
+		std::pair<int, f32> chaserID = link_Entity(chaser.position, enable, font);
+		std::pair<int, f32> runnerID = link_Entity(runner.position, enable, font);
+		
 		if (node_num > 0)
-			return AStar(chaserID, runnerID);
-		else
-			return {};
-
+			AStar(chaserID, runnerID, chaser, dt, runner);
 	}
 };
 

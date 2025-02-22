@@ -4,7 +4,7 @@
 // MEM LEAKS LIBRARIES (See _CrtMemCheckpoint for examples to check for mem leaks)
 #include "windows.h"
 #define _CRTDBG_MAP_ALLOC //to get more details
-//#include <stdlib.h>  
+#include <cstdlib>  
 #include <crtdbg.h>   //for malloc and free
 #endif
 
@@ -19,6 +19,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 #ifdef _DEBUG
     //_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+    //_CrtSetBreakAlloc(15046); // Uncomment and replace param with the allocation number to break on specific leaks
+
     _CrtMemState sOld;
     _CrtMemState sNew;
     _CrtMemState sDiff;
