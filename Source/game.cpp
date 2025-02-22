@@ -76,9 +76,16 @@ f32 bluekey_trany = 50.f;
 f32 redDoor_scale = 100.f;
 f32 redDoor_tranx = 800.f - redDoor_scale / 2.f;
 f32 redDoor_trany = 175.f;
-//greendoor
-//bluedoor
 
+//greendoor
+f32 greenDoor_scale = 100.f;
+f32 greenDoor_tranx = 800.f - greenDoor_scale / 2.f;
+f32 greenDoor_trany = -175.f;
+
+//bluedoor
+f32 blueDoor_scale = 100.f;
+f32 blueDoor_tranx = 800.f - blueDoor_scale / 2.f;
+f32 blueDoor_trany = 0.f;
 
 
 
@@ -104,8 +111,9 @@ AEVec2 blueKeyXY = { bluekey_tranx, bluekey_trany };
 
 //doors
 AEVec2 redDoorXY = { redDoor_tranx, redDoor_trany };
-//greendoor
+AEVec2 greenDoorXY = { greenDoor_tranx, greenDoor_trany };
 //bluedoor
+AEVec2 blueDoorXY = { blueDoor_tranx, blueDoor_trany };
 
 
 //Items 
@@ -322,7 +330,7 @@ void DropItem() {
 void UnlockDoor(Item& item, Door& door) {
 
 	if (door.isOpen) {
-		std::cout << door.name << " is already unlocked" << "\n"; //check if working
+		std::cout << door.name << " is already unlocked" << "\n"; //check if working, maybe need to change to display message on game screen
 		return;
 	}
 
@@ -334,11 +342,21 @@ void UnlockDoor(Item& item, Door& door) {
 			redkey_scale = 0.f; //visually disappear
 			inventoryItem->isPickedUp = false; //reset that item status
 		}
+
 		//do similar case for green key
+		if (inventoryItem == &greenKey) {
+			greenkey_scale = 0.f; //visually disappear
+			inventoryItem->isPickedUp = false; //reset that item status
+		}
+
 		//same for blue key
+		if (inventoryItem == &blueKey) {
+			bluekey_scale = 0.f; //visually disappear
+			inventoryItem->isPickedUp = false; //reset that item status
+		}
 
-
-
+		//display message after key has been used to unlock door
+		inventoryMessage = "Inventory: Empty";
 		std::cout << door.name << " UNLOCKED" << "\n";
 
 		inventoryItem = nullptr; //set the inventory back to empty
@@ -575,8 +593,40 @@ void GameUpdate()
 
 		AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 
+
 		//green door mesh
+		scale, translate, transform; //to store the resultant matrices
+		AEMtx33Identity(&transform);
+		AEMtx33Scale(&scale, greenDoor_scale, greenDoor_scale);
+		AEMtx33Trans(&translate, greenDoor_tranx, greenDoor_trany);
+		AEMtx33Concat(&transform, &translate, &scale);
+		AEGfxSetTransform(transform.m);
+
+		AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+
+		AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+		AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+
 		//blue door mesh
+		scale, translate, transform; //to store the resultant matrices
+		AEMtx33Identity(&transform);
+		AEMtx33Scale(&scale, blueDoor_scale, blueDoor_scale);
+		AEMtx33Trans(&translate, blueDoor_tranx, blueDoor_trany);
+		AEMtx33Concat(&transform, &translate, &scale);
+		AEGfxSetTransform(transform.m);
+
+		AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+
+		AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+		AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+		AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+
+
 
 		// Abilities: Venting
 		// if u press E and its touching the screwdriver, u got the key
@@ -633,9 +683,21 @@ void GameUpdate()
 		}
 
 		//Check interaction with door (GREEN)
-		//Check interaction with door (BLUE)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &greenDoorXY, greenDoor_scale, greenDoor_scale) && inventoryItem != nullptr) {
 
-		//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //move on to next level }
+			UnlockDoor(*inventoryItem, greenDoor);
+		}
+
+		//Check interaction with door (BLUE)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &blueDoorXY, blueDoor_scale, blueDoor_scale) && inventoryItem != nullptr) {
+
+			UnlockDoor(*inventoryItem, blueDoor);
+		}
+
+		//Check all doors have been unlocked, then move on to next level
+		//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
+
+
 
 		// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
 		if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent2XY, vent2_scale, vent2_scale))
