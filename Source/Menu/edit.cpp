@@ -23,6 +23,7 @@ namespace{
 	Node* link_src_node = nullptr;
 
 	Graph* graph;
+	Entity_Manager* entity_manager;
 
 //// player for testing ////
 	Player player, enemy;
@@ -40,6 +41,9 @@ void EditInit()
 
 	graph = new Graph();
 	graph->visible = true;
+
+	entity_manager = new Entity_Manager();
+	entity_manager->readFromFile();
 
 	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 	nodeTex = AEGfxTextureLoad("Assets/Textures/node.png");
@@ -96,10 +100,11 @@ void EditUpdate()
 	AEInputGetCursorPosition(&mouseX, &mouseY);
 	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f);
 
+
+////////////////// Pause Menu //////////////////
 	if (AEInputCheckTriggered(AEVK_ESCAPE))
 		pause_menu = !pause_menu;
 
-//////////////// pause menu //////////////////
 	if (pause_menu) // games paused
 	{
 		// idk how make game paused with translucent overlay .-. so heres a normal pause menu
@@ -154,11 +159,11 @@ void EditUpdate()
 			pause_menu = !pause_menu;
 		}
 
-/////////////////////////////////////////////
+/////////////// End of Pause Menu ///////////////
 	}
 	else
 	{
-		//////////////// game loop //////////////////
+////////////////// Game Loop //////////////////
 		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
 
 		
@@ -193,7 +198,7 @@ void EditUpdate()
 			draw_UI = !draw_UI;
 
 
-		//// drawing player for testing ////
+	////////////////// Player Test //////////////////
 		if(draw_playerLink)
 		{
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
@@ -207,7 +212,7 @@ void EditUpdate()
 
 		if (AEInputCheckTriggered(AEVK_L)) // to hide player link thingy
 			draw_playerLink = !draw_playerLink;
-////////////////////////////////////
+	/////////////// End of Player Test ///////////////
 
 	if(draw_UI)
 	{
@@ -222,9 +227,19 @@ void EditUpdate()
 		AEGfxPrint(Font, "<P> to Disable Link Weight", -0.95f, 0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		AEGfxPrint(Font, "<L> to Disable Player Link", -0.95f, 0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 	}
-	
-/////////////////////////////////////////////
-	}
+
+
+	////////////////// Entity Manager Test //////////////////
+	int eID = 0;
+	if (AEInputCheckTriggered(AEVK_H))
+		eID = entity_manager->add();
+	if (AEInputCheckTriggered(AEVK_G))
+		entity_manager->kill(13);
+	/////////////// End of Entity Manager Test ///////////////
+
+
+	} 
+/////////////// End of Game Loop ///////////////
 }
 
 void EditExit()
@@ -232,6 +247,9 @@ void EditExit()
 	graph->saveToFile();
 	graph->visible = false;
 	delete graph;
+
+	entity_manager->saveToFile();
+	delete entity_manager;
 
 	pause_menu = false;
 

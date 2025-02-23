@@ -1,0 +1,193 @@
+#pragma once
+
+/* Tutorial on how use entity manager class
+*
+*   Entity_Manager* entity_manager;   // <-- as global var
+*
+*   entity_manager = new Entity_Manager();  // these 2 lines in Init()
+*   entity_manager->readFromFile();         //
+*
+*	to add entity call entities.add() and store output ID <-- for specifics read func comments
+*   to delete entity call entities.kill()   <-- for specifics read func comments
+*
+*   entity_manager->saveToFile();  // these 2 lines in exit()
+*   delete entity_manager;         //
+*/
+
+// clem entity manager
+
+class Entity {
+public:
+	AEVec2 pos; // XY pos ( 0,0 ) being center
+	f32 radius; // fixed radius
+	int id; // 1 to 100+ ( 0 is used as null )
+	bool player; // true means is player, false is enemy
+
+	Entity(int id = 0, bool player = false, AEVec2 pos = { 0,0 }, f32 radius = 8.f) : pos{ pos }, radius{ radius }, id{ id }, player{ player } {};
+
+	f32 diameter()
+	{
+		return radius * 2;
+	}
+};
+
+class Entity_Manager {
+public:
+	std::vector<Entity*> entities; // not stored by index & unsorted/unordered
+	std::vector<int> valid_ids; // not stored by index & unsorted/unordered
+
+	// no ctor
+	~Entity_Manager() // dtor
+	{
+		for (Entity* e : entities)
+		{
+			delete e;
+		}
+	}
+
+	int sizeOfIds()
+	{
+		return static_cast<int>(valid_ids.size());
+	}
+
+	int numOfEntities()
+	{
+		return static_cast<int>(entities.size());
+	}
+
+	bool is_validId(int id)
+	{
+		return std::find(valid_ids.begin(), valid_ids.end(), id) != valid_ids.end();
+	}
+
+	Entity* getEntityById(int id)
+	{
+		for (Entity* e : entities)
+			if (e->id == id)
+				return e;
+	}
+
+	int getIdByEntity(Entity* e)
+	{
+		for (Entity* e : entities)
+			if (e == e)
+				return e->id;
+	}
+
+	// adds an entity returns id of entity created
+	int add(int id = 1, bool player = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 25.f)
+	{
+		int id2use = id;
+		while (std::find(valid_ids.begin(), valid_ids.end(), id2use) != valid_ids.end() && id2use != 0) // gives you a valid id that isnt used
+			++id2use;
+
+		Entity* newEntity = new Entity(id2use, player, pos, radius);
+		entities.push_back(newEntity);
+		valid_ids.push_back(id2use); 
+		return id2use;
+	}
+
+	// deletes entity of given id
+	void kill(int id)
+	{
+		if (!is_validId(id)) return;
+
+		for (std::vector<Entity*>::iterator it = entities.begin(); it != entities.end();)
+		{
+			if ((*it)->id == id)
+			{
+				delete* it;
+				it = entities.erase(it);
+			}
+			else
+				++it;
+		}
+		valid_ids.erase(std::remove(valid_ids.begin(), valid_ids.end(), id), valid_ids.end()); // removes from valid ids
+	}
+
+	// makes entity of given id a player entity
+	void make_player(int id)
+	{
+		for (Entity*& e : entities)
+		{
+			if (e->id == id)
+			{
+				e->player = true;
+				return;
+			}
+		}
+	}
+
+	void saveToFile() 
+	{
+		std::ofstream file{ "entityALL.txt" };
+		if (!file)
+		{
+			std::cerr << "Error writing file" << std::endl;
+			return;
+		}
+		for (Entity*& e : entities)
+		{
+			if (!is_validId(e->id)) continue; // dont store invalid ids
+
+			file << "id=" << e->id << " ";
+			file << "pos=" << e->pos.x << "," << e->pos.y << " ";
+			file << "size=" << e->radius << " ";
+			file << "playable=" << e->player << "\n";
+		}
+		file.close();
+	}
+
+	void readFromFile()
+	{
+		clean();
+		std::ifstream file("entityALL.txt" );
+		if (!file)
+		{
+			std::cerr << "Error reading file" << std::endl;
+			return;
+		}
+
+		std::string line;
+		while (std::getline(file, line))
+		{
+			std::istringstream iss(line);
+			std::string token;
+			AEVec2 pos = { 0,0 };
+			f32 radius = 0.f; 
+			int id = 0; 
+			bool player = false;
+
+			while (iss >> token)
+			{
+				if (token.find("id=") == 0)
+					id = std::stoi(token.substr(3));
+				else if (token.find("pos=") == 0)
+					sscanf_s(token.c_str(), "pos=%f,%f", &pos.x, &pos.y);
+				else if (token.find("size=") == 0)
+					sscanf_s(token.c_str(), "size=%f", &radius);
+				else if (token.find("playable=") == 0)
+					player = (token.substr(9) == "1");
+			}
+
+			Entity* newEntity = new Entity(id, player, pos, radius);
+			entities.push_back(newEntity);
+			valid_ids.push_back(id);
+
+		}
+		file.close();
+	}
+
+	void clean()
+	{
+		if (entities.empty())
+			std::cout << "Entities vector is empty." << std::endl;
+		for (Entity* e : entities)
+			if (e != nullptr)
+				delete e;
+		entities.clear();
+		valid_ids.clear();
+	}
+
+};
+

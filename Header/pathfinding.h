@@ -30,7 +30,7 @@ public:
 
 class Node {
 public:
-	AEVec2 pos; // X Y pos of node
+	AEVec2 pos; // X Y pos of node ( center being 0,0 )
 	int id; // 1 to 100++
 	bool deleted;
 

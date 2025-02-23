@@ -63,6 +63,9 @@
     <ClInclude Include="..\Header\edit.h">
       <Filter>Headers</Filter>
     </ClInclude>
+    <ClInclude Include="..\Header\entityManager.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Headers">
