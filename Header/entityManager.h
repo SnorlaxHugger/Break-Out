@@ -67,11 +67,9 @@ public:
 				return e;
 	}
 
-	int getIdByEntity(Entity* e)
+	int getIdByEntity(Entity* en)
 	{
-		for (Entity* e : entities)
-			if (e == e)
-				return e->id;
+		return en->id;
 	}
 
 	// adds an entity returns id of entity created
