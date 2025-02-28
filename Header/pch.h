@@ -28,5 +28,6 @@
 #include "../Header/abilities.h"
 #include "../Header/pathfinding.h"
 #include "../Header/entityManager.h"
+#include "../Header/items.h"
 
 #endif //PCH_H

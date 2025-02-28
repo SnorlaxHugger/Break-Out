@@ -4,6 +4,7 @@ bool IsPlayerInVisionCone(Player player, Enemy visonCone, Direction dir, float a
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY);
 
+<<<<<<< Updated upstream
 bool IsAreaHovered(float area_center_x, float area_center_y, float area_width, float area_height, s32 click_x, s32 click_y);
 bool IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, s32 click_x, s32 click_y);
 
@@ -18,3 +19,5 @@ AEVec2 World_to_NormalisedCoordinate(float x, float y);
 
 f32 Calc_Dist_P2P(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y);
 AEVec2 Calc_MidPoint(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y);
+=======
+>>>>>>> Stashed changes

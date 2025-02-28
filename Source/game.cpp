@@ -100,6 +100,7 @@ namespace {
 	f32 trans_x = -400.0f;
 	f32 trans_y = -100.0f;
 
+<<<<<<< Updated upstream
 	AEVec2 PlayerXY = { player.position.x, player.position.y };
 	AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
 	AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
@@ -116,6 +117,10 @@ namespace {
 	AEVec2 greenDoorXY = { greenDoor_tranx, greenDoor_trany };
 	//bluedoor
 	AEVec2 blueDoorXY = { blueDoor_tranx, blueDoor_trany };
+=======
+//message var
+//std::string inventoryMessage = "Inventory: Empty";
+>>>>>>> Stashed changes
 
 
 	//Items 
@@ -157,20 +162,58 @@ namespace {
 	Item screwDriver = { "Screw Driver", false };
 
 
+<<<<<<< Updated upstream
 	Door redDoor = { "Red Door", false, DOOR_RED };
 	Door greenDoor = { "Green Door", false, DOOR_GREEN };
 	Door blueDoor = { "Blue Door", false, DOOR_BLUE };
 
 	////////////////////////////////////// Other Vars //////////////////////////////////////////
 	bool pause_menu = false;
+=======
+//Items 
+int box = 0, screwdriver = 0, tower = 0;
+//int red_key = 0, green_key = 0, blue_Key = 0;
+//int inventorySpace = 0;
+/*
+enum ItemID {
+	ITEM_NONE = 0,
+	ITEM_RED_KEY = 1,
+	ITEM_GREEN_KEY = 2,
+	ITEM_BLUE_KEY = 3
+};
+>>>>>>> Stashed changes
 
 	float game_width = 0.f;
 	float game_height = 0.f;
 
+<<<<<<< Updated upstream
 	////////////////////////////////////// for testing //////////////////////////////////////////
 	bool testingswitch = false;
 	bool testingswap = false;
 
+=======
+struct Item {
+	std::string name;   // Name of the item
+	bool isPickedUp;    // Whether the player is holding it
+	ItemID id;//maybe add an ID to check if it matches the door ID?
+};
+
+struct Door {
+	std::string name;
+	bool isOpen;
+	DoorID id;
+};
+*/
+
+//Item* inventoryItem = nullptr;  // The one item the player can hold
+ 
+/*
+Item redKey = { "Red Key", false, ITEM_RED_KEY };
+Item greenKey = { "Green Key", false, ITEM_GREEN_KEY };
+Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY};
+Item screwDriver = { "Screw Driver", false };
+*/
+>>>>>>> Stashed changes
 
 	//void spriteRun(f32 x, f32 y)
 	//{
@@ -271,7 +314,7 @@ AEVec2 normalizeXY(AEVec2 XY)
 
 
 //Item pickup/drop system
-void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
+/*void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
 	if (inventoryItem == nullptr) { // Check if inventory is free
 		inventoryItem = &item;  // Store reference to the item
 		item.isPickedUp = true; //mark the item as picked up
@@ -280,7 +323,7 @@ void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
 		inventoryMessage = "Inventory: " + item.name;
 
 		// Visually show item in the "backpack" (UI) (top left corner of screen)
-		itemScale = 80.f; 
+		itemScale = 80.f;
 		itemX = -(AEGfxGetWindowWidth() / 2.0f) + itemScale;
 		itemY = (AEGfxGetWindowHeight() / 2.0f) - itemScale;
 	}
@@ -288,12 +331,12 @@ void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
 		inventoryMessage = "You are already holding an item!";
 	}
 }
+*/
 
-
-
+/*
 void DropItem() {
 	if (inventoryItem != nullptr) {  // Check if holding an item
-		
+
 		//display message on screen
 		inventoryMessage = "Inventory: Empty";
 
@@ -308,19 +351,19 @@ void DropItem() {
 		}
 
 		// Add more items here (e.g. keys)
-		if (inventoryItem == &redKey){
+		if (inventoryItem == &redKey) {
 			redkey_scale = 50.f;
 			redKeyXY.x = player.position.x;
 			redKeyXY.y = player.position.y - 25.f;
 		}
 
-		if (inventoryItem == &greenKey){
+		if (inventoryItem == &greenKey) {
 			greenkey_scale = 50.f;
 			greenKeyXY.x = player.position.x;
 			greenKeyXY.y = player.position.y - 25.f;
 		}
-		
-		if (inventoryItem == &blueKey){
+
+		if (inventoryItem == &blueKey) {
 			bluekey_scale = 50.f;
 			blueKeyXY.x = player.position.x;
 			blueKeyXY.y = player.position.y - 25.f;
@@ -332,11 +375,11 @@ void DropItem() {
 	else {
 		inventoryMessage = "You are not holding anything!";
 	}
-}
+}*/
 
 
 //unlock door function to check if current item id matches the door id
-void UnlockDoor(Item& item, Door& door) {
+/*void UnlockDoor(Item& item, Door& door) {
 
 	if (door.isOpen) {
 		std::cout << door.name << " is already unlocked" << "\n"; //check if working, maybe need to change to display message on game screen
@@ -344,7 +387,7 @@ void UnlockDoor(Item& item, Door& door) {
 	}
 
 	if (item.isPickedUp && item.id == door.id) { //check if isPickedUP = true and item id matches door id
-		
+
 		door.isOpen = true;
 
 		if (inventoryItem == &redKey) {
@@ -373,7 +416,7 @@ void UnlockDoor(Item& item, Door& door) {
 	else {
 		std::cout << "Invalid key, find the correct key for this door" << "\n";
 	}
-}
+}*/
 
 
 
@@ -565,8 +608,63 @@ void GameUpdate()
 
 		if (testingswitch)
 		{
+<<<<<<< Updated upstream
 			AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // greyish 
 			//AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+=======
+			PickUpItem(greenKey, greenKeyXY.x, greenKeyXY.y, greenkey_scale);
+
+		}
+
+		//if press E, check for other color keys (BLUE)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &blueKeyXY, bluekey_scale, bluekey_scale) && inventoryItem == nullptr)
+		{
+			PickUpItem(blueKey, blueKeyXY.x, blueKeyXY.y, bluekey_scale);
+
+		}
+
+		// if you have the key and press G, you drop the key at ur feet
+		if (AEInputCheckTriggered(AEVK_G))
+		{
+			//screwdriver = 0;
+			//inventorySpace = 0;
+			DropItem(ScrewdriverXY,redKeyXY,greenKeyXY,blueKeyXY,player);
+
+			/*screwdriver_scale = 50.f;
+			ScrewdriverXY.x = player.position.x;
+			ScrewdriverXY.y = player.position.y - 25.f;*/
+		}
+
+		//Check interaction with door (RED)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &redDoorXY, redDoor_scale, redDoor_scale) && inventoryItem != nullptr) {
+
+			UnlockDoor(*inventoryItem, redDoor);
+		}
+
+		//Check interaction with door (GREEN)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &greenDoorXY, greenDoor_scale, greenDoor_scale) && inventoryItem != nullptr) {
+
+			UnlockDoor(*inventoryItem, greenDoor);
+		}
+
+		//Check interaction with door (BLUE)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &blueDoorXY, blueDoor_scale, blueDoor_scale) && inventoryItem != nullptr) {
+
+			UnlockDoor(*inventoryItem, blueDoor);
+		}
+
+		//Check all doors have been unlocked, then move on to next level
+		//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
+
+
+
+		// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
+		if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent2XY, vent2_scale, vent2_scale))
+		{
+			player.position.x = 400.f; // name it vent 2 next time
+			player.position.y = -75.f;
+		}
+>>>>>>> Stashed changes
 		
 					//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
