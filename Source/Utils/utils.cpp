@@ -61,7 +61,6 @@ void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh
 }
 
 
-<<<<<<< Updated upstream
 bool IsAreaHovered(float area_center_x, float area_center_y, float area_width, float area_height, s32 click_x, s32 click_y)
 {
 	AEVec2 top_left = { area_center_x - area_width * 0.5f, area_center_y - area_height * 0.5f };
@@ -148,5 +147,4 @@ AEVec2 Calc_MidPoint(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y)
 {
 	return { (p2_x + p1_x) / 2.f, (p2_y + p1_y) / 2.f };
 }
-=======
->>>>>>> Stashed changes
+

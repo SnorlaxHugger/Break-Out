@@ -9,6 +9,11 @@ Item greenKey = { "Green Key", false, ITEM_GREEN_KEY };
 Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY };
 Item screwDriver = { "Screw Driver", false };
 
+f32 screwdriver_scale = 50.f;
+f32 redkey_scale = 50.f;
+f32 greenkey_scale = 50.f;
+f32 bluekey_scale = 50.f;
+
 
 void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale) {
 	if (inventoryItem == nullptr) { // Check if inventory is free
