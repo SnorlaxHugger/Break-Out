@@ -1,6 +1,6 @@
 #pragma once
 
-bool IsPlayerInVisionCone(Player player, Enemy visonCone, Direction dir, float angleOfCone);
+bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange);
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY);
 
