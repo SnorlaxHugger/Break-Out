@@ -11,6 +11,8 @@ struct Player {
 	}
 };
 
+//extern Player radius;
+
 void InitPlayer(Player* player);
 void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms, Player* player);
 void PlayerControl(Player* player);
