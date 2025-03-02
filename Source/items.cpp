@@ -1,23 +1,41 @@
 #include "pch.h"
 
+//==================================================//
+// File brief:
+// Contains the item definitions of functions and
+// variables relating to the items and doors
+//==================================================//
 
-Item* inventoryItem = nullptr;  // The one item the player can hold
-std::string inventoryMessage = "Inventory: Empty";
 
+
+// Definition of pointer and inventory message
+Item* inventoryItem = nullptr;						// The starting inventory is empty
+std::string inventoryMessage = "Inventory: Empty";  // Default inventory message displayed on screen
+
+
+// Definitions and deafult init of the item struct for keys
 Item redKey = { "Red Key", false, ITEM_RED_KEY };
 Item greenKey = { "Green Key", false, ITEM_GREEN_KEY };
 Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY };
 Item screwDriver = { "Screw Driver", false };
 
+// definitions of other variable
 f32 screwdriver_scale = 50.f;
 f32 redkey_scale = 50.f;
 f32 greenkey_scale = 50.f;
 f32 bluekey_scale = 50.f;
 
 
+
+
+//==================================================//
+//Functions Definition for things relating to items//
+//==================================================//
+
+// Pick up an item and store inside inventory
 void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale) {
-	if (inventoryItem == nullptr) { // Check if inventory is free
-		inventoryItem = &item;  // Store reference to the item
+	if (inventoryItem == nullptr) { // Check if inventory is free/empty
+		inventoryItem = &item;  // Store reference to the item (etc. &redkey), inventoryItem->isPickedUp will cause crash cause is pointing to nullptr
 		item.isPickedUp = true; //mark the item as picked up
 
 		//display message on game screen (UI)
@@ -33,8 +51,11 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale) {
 	}
 }
 
+
+
+// Drop item from inventory
 void DropItem(AEVec2& ScrewdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player) {
-	if (inventoryItem != nullptr) {  // Check if holding an item
+	if (inventoryItem != nullptr) {  // Check if holding an item, if there is item in the inventory
 
 		//display message on screen
 		inventoryMessage = "Inventory: Empty";
@@ -48,8 +69,8 @@ void DropItem(AEVec2& ScrewdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec
 			ScrewdriverXY.x = player.position.x;
 			ScrewdriverXY.y = player.position.y - 25.f;
 		}
-
-		// Add more items here (e.g. keys)
+		
+		//Other keys
 		if (inventoryItem == &redKey) {
 			redkey_scale = 50.f;
 			redKeyXY.x = player.position.x;
@@ -69,7 +90,7 @@ void DropItem(AEVec2& ScrewdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec
 		}
 
 
-		inventoryItem = nullptr;  // Empty inventory slot (set to 0)
+		inventoryItem = nullptr;  // Empty inventory slot
 	}
 	else {
 		inventoryMessage = "You are not holding anything!";
@@ -77,30 +98,31 @@ void DropItem(AEVec2& ScrewdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec
 }
 
 
-//unlock door function to check if current item id matches the door id
+
+// Unlock door function to check if current item id matches the door id
 void UnlockDoor(Item& item, Door& door) {
 
 	if (door.isOpen) {
-		//std::cout << door.name << " is already unlocked" << "\n"; //check if working, maybe need to change to display message on game screen
+		//std::cout << door.name << " is already unlocked" << "\n"; //Can add on to display message on game screen
 		return;
 	}
 
 	if (item.isPickedUp && item.id == door.id) { //check if isPickedUP = true and item id matches door id
 
-		door.isOpen = true;
+		door.isOpen = true; //Set door status from "Closed" to "Open"
 
 		if (inventoryItem == &redKey) {
 			redkey_scale = 0.f; //visually disappear
 			inventoryItem->isPickedUp = false; //reset that item status
 		}
 
-		//do similar case for green key
+		//Green key
 		if (inventoryItem == &greenKey) {
 			greenkey_scale = 0.f; //visually disappear
 			inventoryItem->isPickedUp = false; //reset that item status
 		}
 
-		//same for blue key
+		//Blue key
 		if (inventoryItem == &blueKey) {
 			bluekey_scale = 0.f; //visually disappear
 			inventoryItem->isPickedUp = false; //reset that item status
@@ -108,11 +130,14 @@ void UnlockDoor(Item& item, Door& door) {
 
 		//display message after key has been used to unlock door
 		inventoryMessage = "Inventory: Empty";
+
+		//Can add on to display on game screen
 		//std::cout << door.name << " UNLOCKED" << "\n";
 
-		inventoryItem = nullptr; //set the inventory back to empty
+		inventoryItem = nullptr; //set the inventory back to empty, after the door "eats" the key
 	}
 	else {
-		std::cout << "Invalid key, find the correct key for this door" << "\n";
+		//Can add on to display on game screen
+		//std::cout << "Invalid key, find the correct key for this door" << "\n";
 	}
 }

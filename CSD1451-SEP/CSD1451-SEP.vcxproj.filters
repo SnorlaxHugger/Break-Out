@@ -28,11 +28,10 @@
     <ClCompile Include="..\Source\abilities.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-<<<<<<< Updated upstream
     <ClCompile Include="..\Source\Menu\edit.cpp">
-=======
+	 <Filter>Source</Filter>
+	</ClCompile>
     <ClCompile Include="..\Source\items.cpp">
->>>>>>> Stashed changes
       <Filter>Source</Filter>
     </ClCompile>
   </ItemGroup>
@@ -61,7 +60,6 @@
     <ClInclude Include="..\Header\utils.h">
       <Filter>Headers</Filter>
     </ClInclude>
-<<<<<<< Updated upstream
     <ClInclude Include="..\Header\pathfinding.h">
       <Filter>Headers</Filter>
     </ClInclude>
@@ -69,11 +67,11 @@
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\entityManager.h">
-=======
+	  <Filter>Headers</Filter>
+	</ClInclude>	
     <ClInclude Include="..\Header\items.h">
->>>>>>> Stashed changes
-      <Filter>Headers</Filter>
-    </ClInclude>
+	  <Filter>Headers</Filter>
+	</ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Headers">
