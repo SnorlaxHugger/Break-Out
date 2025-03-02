@@ -11,6 +11,11 @@ struct Player {
 	}
 };
 
-void InitPlayer(Player* player);
-void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms, Player* player);
-void PlayerControl(Player* player);
+class Entity_Manager;
+class Entity;
+
+void InitPlayer(Entity_Manager* entity_manager);
+void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms);
+void PlayerControl();
+
+extern Entity* player; // Declare the global player pointer

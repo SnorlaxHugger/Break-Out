@@ -21,9 +21,9 @@ public:
 	AEVec2 pos; // XY pos ( 0,0 ) being center
 	f32 radius; // fixed radius
 	int id; // 1 to 100+ ( 0 is used as null )
-	bool player; // true means is player, false is enemy
+	bool isPlayer; // true means is player, false is enemy
 
-	Entity(int id = 0, bool player = false, AEVec2 pos = { 0,0 }, f32 radius = 8.f) : pos{ pos }, radius{ radius }, id{ id }, player{ player } {};
+	Entity(int id = 0, bool isPlayer = false, AEVec2 pos = { 0,0 }, f32 radius = 8.f) : pos{ pos }, radius{ radius }, id{ id }, isPlayer{ isPlayer } {};
 
 	f32 diameter()
 	{
@@ -73,13 +73,13 @@ public:
 	}
 
 	// adds an entity returns id of entity created
-	int add(int id = 1, bool player = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 25.f)
+	int add(int id = 1, bool isPlayer = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 25.f)
 	{
 		int id2use = id;
 		while (std::find(valid_ids.begin(), valid_ids.end(), id2use) != valid_ids.end() && id2use != 0) // gives you a valid id that isnt used
 			++id2use;
 
-		Entity* newEntity = new Entity(id2use, player, pos, radius);
+		Entity* newEntity = new Entity(id2use, isPlayer, pos, radius);
 		entities.push_back(newEntity);
 		valid_ids.push_back(id2use); 
 		return id2use;
@@ -110,7 +110,7 @@ public:
 		{
 			if (e->id == id)
 			{
-				e->player = true;
+				e->isPlayer = true;
 				return;
 			}
 		}
@@ -131,7 +131,7 @@ public:
 			file << "id=" << e->id << " ";
 			file << "pos=" << e->pos.x << "," << e->pos.y << " ";
 			file << "size=" << e->radius << " ";
-			file << "playable=" << e->player << "\n";
+			file << "playable=" << e->isPlayer << "\n";
 		}
 		file.close();
 	}
@@ -154,7 +154,7 @@ public:
 			AEVec2 pos = { 0,0 };
 			f32 radius = 0.f; 
 			int id = 0; 
-			bool player = false;
+			bool isPlayer = false;
 
 			while (iss >> token)
 			{
@@ -165,10 +165,10 @@ public:
 				else if (token.find("size=") == 0)
 					sscanf_s(token.c_str(), "size=%f", &radius);
 				else if (token.find("playable=") == 0)
-					player = (token.substr(9) == "1");
+					isPlayer = (token.substr(9) == "1");
 			}
 
-			Entity* newEntity = new Entity(id, player, pos, radius);
+			Entity* newEntity = new Entity(id, isPlayer, pos, radius);
 			entities.push_back(newEntity);
 			valid_ids.push_back(id);
 

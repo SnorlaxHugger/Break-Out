@@ -2,7 +2,9 @@
 
 namespace {
 	///////////////////////////////// Struct/Class Init /////////////////////////////////////////
-	Player player;
+	//Player player;
+	Entity_Manager* entity_manager;
+	//Entity* player;
 
 	///////////////////////////////// for sprite code in future /////////////////////////////////
 	//AEGfxVertexList* pMesh = nullptr;
@@ -100,7 +102,8 @@ namespace {
 	f32 trans_x = -400.0f;
 	f32 trans_y = -100.0f;
 
-	AEVec2 PlayerXY = { player.position.x, player.position.y };
+	//AEVec2 PlayerXY = { player->pos.x, player->pos.y };
+	AEVec2 PlayerXY;
 	AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
 	AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
 	AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
@@ -303,27 +306,27 @@ void DropItem() {
 		// Drop item at player's feet
 		if (inventoryItem == &screwDriver) {
 			screwdriver_scale = 50.f;
-			ScrewdriverXY.x = player.position.x;
-			ScrewdriverXY.y = player.position.y - 25.f;
+			ScrewdriverXY.x = player->pos.x;
+			ScrewdriverXY.y = player->pos.y - 25.f;
 		}
 
 		// Add more items here (e.g. keys)
 		if (inventoryItem == &redKey){
 			redkey_scale = 50.f;
-			redKeyXY.x = player.position.x;
-			redKeyXY.y = player.position.y - 25.f;
+			redKeyXY.x = player->pos.x;
+			redKeyXY.y = player->pos.y - 25.f;
 		}
 
 		if (inventoryItem == &greenKey){
 			greenkey_scale = 50.f;
-			greenKeyXY.x = player.position.x;
-			greenKeyXY.y = player.position.y - 25.f;
+			greenKeyXY.x = player->pos.x;
+			greenKeyXY.y = player->pos.y - 25.f;
 		}
 		
 		if (inventoryItem == &blueKey){
 			bluekey_scale = 50.f;
-			blueKeyXY.x = player.position.x;
-			blueKeyXY.y = player.position.y - 25.f;
+			blueKeyXY.x = player->pos.x;
+			blueKeyXY.y = player->pos.y - 25.f;
 		}
 
 
@@ -382,8 +385,14 @@ void GameInit()
 	game_width = static_cast<float>(AEGfxGetWindowWidth());
 	game_height = static_cast<float>(AEGfxGetWindowHeight());
 
-	InitPlayer(&player);
+	entity_manager = new Entity_Manager();
+
+	InitPlayer(entity_manager);
 	InitEnemy();
+
+	//entity_manager->readFromFile();
+
+
 	RenderCircle();
 	RenderVisionCone();
 
@@ -542,7 +551,7 @@ void GameUpdate()
 		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
 		// constantly reupdates vec playerXY with new player pos
-		PlayerXY = { player.position.x, player.position.y };
+		PlayerXY = { player->pos.x, player->pos.y };
 
 		// testing button for swapping spotlight anchor
 		if (AEInputCheckTriggered(AEVK_O))
@@ -554,8 +563,8 @@ void GameUpdate()
 
 		if (testingswap)
 		{
-			spotlightXY.x = player.position.x;
-			spotlightXY.y = player.position.y;
+			spotlightXY.x = player->pos.x;
+			spotlightXY.y = player->pos.y;
 		}
 		else
 		{
@@ -714,7 +723,7 @@ void GameUpdate()
 
 			// Abilities: Venting
 			// if u press E and its touching the screwdriver, u got the key
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 			{
 				//screwdriver = 1;
 				//inventorySpace = 1;
@@ -728,21 +737,21 @@ void GameUpdate()
 			}
 
 			//if press E, check for the other color keys (RED)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &redKeyXY, redkey_scale, redkey_scale) && inventoryItem == nullptr)
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKeyXY, redkey_scale, redkey_scale) && inventoryItem == nullptr)
 			{
 				PickUpItem(redKey, redKeyXY.x, redKeyXY.y, redkey_scale);
 
 			}
 
 			//if press E, check for other color keys (GREEN)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &greenKeyXY, greenkey_scale, greenkey_scale) && inventoryItem == nullptr)
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKeyXY, greenkey_scale, greenkey_scale) && inventoryItem == nullptr)
 			{
 				PickUpItem(greenKey, greenKeyXY.x, greenKeyXY.y, greenkey_scale);
 
 			}
 
 			//if press E, check for other color keys (BLUE)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &blueKeyXY, bluekey_scale, bluekey_scale) && inventoryItem == nullptr)
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKeyXY, bluekey_scale, bluekey_scale) && inventoryItem == nullptr)
 			{
 				PickUpItem(blueKey, blueKeyXY.x, blueKeyXY.y, bluekey_scale);
 
@@ -761,19 +770,19 @@ void GameUpdate()
 			}
 
 			//Check interaction with door (RED)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &redDoorXY, redDoor_scale, redDoor_scale) && inventoryItem != nullptr) {
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redDoorXY, redDoor_scale, redDoor_scale) && inventoryItem != nullptr) {
 
 				UnlockDoor(*inventoryItem, redDoor);
 			}
 
 			//Check interaction with door (GREEN)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &greenDoorXY, greenDoor_scale, greenDoor_scale) && inventoryItem != nullptr) {
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenDoorXY, greenDoor_scale, greenDoor_scale) && inventoryItem != nullptr) {
 
 				UnlockDoor(*inventoryItem, greenDoor);
 			}
 
 			//Check interaction with door (BLUE)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &blueDoorXY, blueDoor_scale, blueDoor_scale) && inventoryItem != nullptr) {
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueDoorXY, blueDoor_scale, blueDoor_scale) && inventoryItem != nullptr) {
 
 				UnlockDoor(*inventoryItem, blueDoor);
 			}
@@ -784,53 +793,53 @@ void GameUpdate()
 
 
 			// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
-			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent2XY, vent2_scale, vent2_scale))
+			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent2XY, vent2_scale, vent2_scale))
 			{
-				player.position.x = 400.f; // name it vent 2 next time
-				player.position.y = -75.f;
+				player->pos.x = 400.f; // name it vent 2 next time
+				player->pos.y = -75.f;
 			}
 		
 			//for vent 2 
-			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent1XY, vent1_scale, vent1_scale))
+			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent1XY, vent1_scale, vent1_scale))
 			{
-				player.position.x = -400.f; // name it vent 1 next time
-				player.position.y = -75.f;
+				player->pos.x = -400.f; // name it vent 1 next time
+				player->pos.y = -75.f;
 			}
 
-			if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &BoxXY, box_scale, box_scale))
+			if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player->radius, player->radius, &BoxXY, box_scale, box_scale))
 			{
 				box = 1;
-				player.radius = 0.0f;
+				player->radius = 0.0f;
 			}
 
 			else if (AEInputCheckTriggered(AEVK_E) && box == 1)
 			{
 				box = 0;
-				player.radius = 25.f;
-				player.position.x = box_tranx;
-				player.position.y = box_trany - 100.f;
+				player->radius = 25.f;
+				player->pos.x = box_tranx;
+				player->pos.y = box_trany - 100.f;
 			}
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			EnemyAutoMovement();
-			PlayerControl(&player);
-			DrawPlayerPosition(circleMesh, circleTransforms, &player);
-			DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
+			PlayerControl();			
+			DrawPlayerPosition(circleMesh, circleTransforms);
+			DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms);
 			DrawEnemyPosition(circleMesh, circleTransforms);
 		}
 		else
 		{
 			renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
 
-			PlayerControl(&player);
+			PlayerControl();
 			// Calculate the distance between the player and the spotlight center aka mouse for now
-			f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player.radius);
+			f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player->radius);
 			// only when in "spotlight" it renders
 			if (distance < 0)
 			{
 				// everything inside
 				AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-				DrawPlayerPosition(circleMesh, circleTransforms, &player);
+				DrawPlayerPosition(circleMesh, circleTransforms);
 				//spriteRun(sprite_center_x, sprite_center_y);
 			}
 		}
@@ -868,4 +877,7 @@ void GameExit()
 	AEGfxTextureUnload(keyTex);
 	AEGfxTextureUnload(ventTex);
 	AEGfxDestroyFont(Font);
+
+	entity_manager->saveToFile();
+	delete entity_manager;
 }
