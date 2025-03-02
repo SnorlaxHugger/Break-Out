@@ -121,7 +121,7 @@ public:
 		std::ofstream file{ "entityALL.txt" };
 		if (!file)
 		{
-			std::cerr << "Error writing file" << std::endl;
+			//std::cerr << "Error writing file" << std::endl;
 			return;
 		}
 		for (Entity*& e : entities)
@@ -142,7 +142,7 @@ public:
 		std::ifstream file("entityALL.txt" );
 		if (!file)
 		{
-			std::cerr << "Error reading file" << std::endl;
+			//std::cerr << "Error reading file" << std::endl;
 			return;
 		}
 
@@ -179,7 +179,7 @@ public:
 	void clean()
 	{
 		if (entities.empty())
-			std::cout << "Entities vector is empty." << std::endl;
+			//std::cout << "Entities vector is empty." << std::endl;
 		for (Entity* e : entities)
 			if (e != nullptr)
 				delete e;

@@ -101,16 +101,13 @@ void EditUpdate()
 	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f);
 
 
-////////////////// Pause Menu //////////////////
-	if (AEInputCheckTriggered(AEVK_ESCAPE))
-		pause_menu = !pause_menu;
-
+	////////////// pause menu ////////////////
 	if (pause_menu) // games paused
-	{
-		// idk how make game paused with translucent overlay .-. so heres a normal pause menu
+	{              // idk how make game paused with translucent overlay .-. so heres a normal pause menu
+
 		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 		AEMtx33 pause_scale = { 0 };
-		AEMtx33Scale(&pause_scale, (game_width * 0.5f), (game_height * 0.25f));
+		AEMtx33Scale(&pause_scale, (game_width * 0.5f), (game_height * 0.30f));
 		AEGfxSetTransform(pause_scale.m);
 
 		AEGfxTextureSet(cobbleWallTex, 0.0f, 0.0f);
@@ -118,48 +115,99 @@ void EditUpdate()
 		AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 		AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
+#ifdef _DEBUG
 		// back button
-		std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(-0.6f, 0.25f, 1.f);
-		if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
-			AEGfxPrint(Font, "BACK", -0.61f, 0.26f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
+		std::pair<AEVec2, AEVec2> resume_button = Normalised_to_WorldCoordinate(-0.8f, 0.35f, 0.7f);
+		if (IsAreaHovered_TopLeft(resume_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Resume Game", -0.81f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
 		else
-			AEGfxPrint(Font, "BACK", -0.6f, 0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "Resume Game", -0.8f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-		// leave button 
-		std::pair<AEVec2, AEVec2> leave_button = Normalised_to_WorldCoordinate(-0.6f, 0.0f, 1.0f);
-		if (IsAreaHovered_TopLeft(leave_button, mouseX, mouseY))
-			AEGfxPrint(Font, "LEAVE", -0.61f, 0.01f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
+		// restart button 
+		std::pair<AEVec2, AEVec2> restart_button = Normalised_to_WorldCoordinate(-0.8f, 0.10f, 0.7f);
+		if (IsAreaHovered_TopLeft(restart_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
 		else
-			AEGfxPrint(Font, "LEAVE", -0.6f, 0.0f, 1.f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-		// save button
-		std::pair<AEVec2, AEVec2> save_button = Normalised_to_WorldCoordinate(-0.6f, -0.25f, 1.f);
-		if (IsAreaHovered_TopLeft(save_button, mouseX, mouseY))
-			AEGfxPrint(Font, "SAVE", -0.61f, -0.26f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
+		// tutorial button 
+		std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
+		if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
+			AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
 		else
-			AEGfxPrint(Font, "SAVE", -0.6f, -0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// exit button 
+		std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
+		if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 
-		if (IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+		if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
 			pause_menu = !pause_menu;
 
-		if (IsAreaClicked_TopLeft(save_button, mouseX, mouseY))
+		if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
 		{
-			// (todo) saves node location into txt file here
-		}
-
-		if (IsAreaClicked_TopLeft(leave_button, mouseX, mouseY))
-		{
-			ChangeState(GameInit, GameUpdate, GameExit);
-		}
-
-		if (IsAreaClicked_TopLeft(save_button, mouseX, mouseY))
-		{
-			graph->saveToFile();
 			pause_menu = !pause_menu;
+			RestartState(EditInit, EditUpdate, EditExit);
 		}
 
-/////////////// End of Pause Menu ///////////////
+		//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
+			// todo - add how to play  prob a gif?
+
+		if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
+			ChangeState(MenuInit, MenuUpdate, MenuExit);
+
+#else
+
+		// back button
+		std::pair<AEVec2, AEVec2> resume_button = Normalised_to_WorldCoordinate(-0.8f, 0.35f, 0.7f);
+		if (IsAreaHovered_TopLeft(resume_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Resume Game", -0.81f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "Resume Game", -0.8f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// restart button 
+		std::pair<AEVec2, AEVec2> restart_button = Normalised_to_WorldCoordinate(-0.8f, 0.10f, 0.7f);
+		if (IsAreaHovered_TopLeft(restart_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// tutorial button 
+		std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
+		if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
+			AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// exit button 
+		std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
+		if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+
+		if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
+			pause_menu = !pause_menu;
+
+		if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
+		{
+			pause_menu = !pause_menu;
+			RestartState(EditInit, EditUpdate, EditExit);
+		}
+
+		//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
+			// todo - add how to play  prob a gif?
+
+		if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
+			ChangeState(MenuInit, MenuUpdate, MenuExit);
+
+#endif
+		/////////////////////////////////////////////////
 	}
 	else
 	{
@@ -234,10 +282,12 @@ void EditUpdate()
 	if (AEInputCheckTriggered(AEVK_H))
 		eID = entity_manager->add();
 	if (AEInputCheckTriggered(AEVK_G))
-		entity_manager->kill(13);
+		entity_manager->kill(eID);
 	/////////////// End of Entity Manager Test ///////////////
 
-
+		if (AEInputCheckTriggered(AEVK_ESCAPE)) {
+			pause_menu = !pause_menu;
+		}
 	} 
 /////////////// End of Game Loop ///////////////
 }

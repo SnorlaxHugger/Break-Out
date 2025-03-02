@@ -107,19 +107,19 @@ std::pair<AEVec2, AEVec2> Normalised_to_WorldCoordinate(float nx, float ny, floa
 	float game_width = static_cast<float>(AEGfxGetWindowWidth()), game_height = static_cast<float>(AEGfxGetWindowHeight());
 
 	// non-zero XY cases
-	float W = abs((game_width * 0.5f) * nx * scale * 0.5f);
-	float H = abs((game_height * 0.5f) * ny * scale * 0.5f);
+	float W = fabs((game_width * 0.5f) * scale * 0.7f);
+	float H = fabs((game_height * 0.5f) * scale * 0.2f);
 	float X = (game_width * 0.5f) + (game_width * 0.5f * nx);
 	float Y = (game_height * 0.5f) - (game_height * 0.5f * ny) - H;
 
 	if (nx == 0.0f) // zero X case
 	{
-		W = abs((game_width * 0.5f) * scale * 0.25f * 0.5f);
+		W = fabs((game_width * 0.5f) * scale * 0.25f * 0.75f);
 		X = (game_width * 0.5f);
 	}
 	if (ny == 0.f) // zero Y case 
 	{
-		H = abs((game_height * 0.5f) * scale * 0.25f * 0.5f);
+		H = fabs((game_height * 0.5f) * scale * 0.25f * 0.5f);
 		Y = (game_height * 0.5f) - H;
 	}
 

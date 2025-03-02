@@ -101,21 +101,6 @@ public:
 		edges[dst_node.id].emplace_back(src_node.id, weight);
 	}
 
-	// deletes nodes in that are in other neighbours :D
-	void deleteFromEdge()
-	{
-		for (std::pair<const int, std::vector<std::pair<int, float>> >& pair : edges)
-		{
-			std::vector<std::pair<int, float>> &vec = pair.second;
-			for (std::vector<std::pair<int, float>>::iterator it = vec.begin(); it != vec.end(); ) {
-				if (get_node(it->first)->deleted) 
-					it = vec.erase(it);  // note: this basically ++it cos it deletes so it moves over DONT CHANGE!
-				else 
-					++it;
-			}
-		}
-	}
-
 	void clearNodes()
 	{
 		for (Node* node : nodes)
@@ -129,17 +114,14 @@ public:
 
 	void saveToFile() 
 	{
-		//deleteFromEdge();
 		std::ofstream file { "navMesh.txt" };
 		if (!file) 
 		{
-			std::cerr << "Error writing file" << std::endl;
+			//std::cerr << "Error writing file" << std::endl;
 			return;
 		}
 		for (Node* const&node : nodes) 
 		{
-			//if (node->deleted)
-			//	continue;
 			file << "id=" << node->id << " ";
 			file << "pos=" << node->pos.x << "," << node->pos.y << " ";
 			file << "deleted=" << node->deleted << " ";
@@ -159,7 +141,7 @@ public:
 		std::ifstream file("navMesh.txt");
 		if (!file) 
 		{
-			std::cerr << "Error reading file" << std::endl;
+			//std::cerr << "Error reading file" << std::endl;
 			return;
 		}
 
@@ -366,7 +348,7 @@ public:
 	}
 
 	// eats start(src) and end(dst) ids and Player& of chaser and runner with dt
-	void AStar(std::pair<int, f32> src, std::pair<int, f32> dst, Player& entity, f32 dt, Player& targetEntity) // a star pathfinding attempt 
+	void AStar(std::pair<int, f32> src, std::pair<int, f32> dst, Player& entity, f32 dt, Player& targetEntity) 
 	{   
 		int srcID = src.first; int dstID = dst.first;
 		if (srcID < 0 || dstID < 0) // means invalid node
@@ -400,80 +382,80 @@ public:
 					path.push_back(at);
 				path.push_back(srcID);
 				std::reverse(path.begin(), path.end()); // reverses so its start to end
-
-				if (currTargetIdx < path.size()) // move to node
+			}
+			else
+				for (const std::pair<int, float>& pair : edges[curr])  // visit neighbours .-.
 				{
-					Node* targetNode = get_node(path[currTargetIdx]);
-					if (targetNode)
+					int neiID = pair.first;
+					float edgeCost = pair.second;
+				
+					float newCost = costSoFar[curr] + edgeCost;
+					if (!costSoFar.count(neiID) || newCost < costSoFar[neiID])
 					{
-						float dirX = targetNode->pos.x - entity.position.x;
-						float dirY = targetNode->pos.y - entity.position.y;
-
-						float dist = sqrt(Calc_Dist_P2P(abs(entity.position.x + 800.f), abs(entity.position.y - 450.f), abs(targetNode->pos.x + 800.f), abs(targetNode->pos.y - 450.f)));
-
-						if (dist >= nodeReachThreshold) // if entity hvaent reached
-						{
-							if (dist > 0)
-							{
-								float normX = dirX / dist;
-								float normY = dirY / dist;
-
-								entity.position.x += normX * speed * dt;
-								entity.position.y += normY * speed * dt;
-							}
-						}
-						else // reached
-							++currTargetIdx;
+						costSoFar[neiID] = newCost;
+						float heuristicCost = Calc_Dist_P2P(get_node(neiID)->pos.x, get_node(neiID)->pos.y, get_node(dstID)->pos.x, get_node(dstID)->pos.y);
+						float priority = newCost + heuristicCost;
+						frontier.put(neiID, priority);
+						cameFrom[neiID] = curr;
 					}
 				}
-				else  // Move towards the Target Entity after reaching target node
+		}
+
+		if (currTargetIdx < path.size()) // move to node
+		{
+			Node* targetNode = get_node(path[currTargetIdx]);
+			if (targetNode)
+			{
+				float dirX = targetNode->pos.x - entity.position.x;
+				float dirY = targetNode->pos.y - entity.position.y;
+
+				float dist = sqrt(Calc_Dist_P2P(abs(entity.position.x + 800.f), abs(entity.position.y - 450.f), abs(targetNode->pos.x + 800.f), abs(targetNode->pos.y - 450.f)));
+
+				if (dist >= nodeReachThreshold) // if entity hvaent reached
 				{
-					float dirX = targetEntity.position.x - entity.position.x;
-					float dirY = targetEntity.position.y - entity.position.y;
+					if (dist > 0)
+					{
+						float normX = dirX / dist;
+						float normY = dirY / dist;
 
-					float dist2targetEntity = sqrt(Calc_Dist_P2P(entity.position.x, entity.position.y, targetEntity.position.x, targetEntity.position.y));
+						entity.position.x += normX * speed * dt;
+						entity.position.y += normY * speed * dt;
+					}
+				}
+				else // reached
+					++currTargetIdx;
+			}
+		}
+		else  // Move towards the Target Entity after reaching target node
+		{
+			float dirX = targetEntity.position.x - entity.position.x;
+			float dirY = targetEntity.position.y - entity.position.y;
 
-					if (dist2targetEntity > entity.radius)
-						if (dist2targetEntity > dist2escape)
+			float dist2targetEntity = sqrt(Calc_Dist_P2P(entity.position.x, entity.position.y, targetEntity.position.x, targetEntity.position.y));
+
+			if (dist2targetEntity > entity.radius)
+				if (dist2targetEntity > dist2escape)
+				{
+					if (currTargetIdx > 0)
+						--currTargetIdx; // goes back to prev node
+				}
+				else
+					if (dist2targetEntity > 0) // move to player
+					{
+						if (squaredDistChaser2node < chaser2farThreshold)
+						{
+							float normX = dirX / dist2targetEntity;
+							float normY = dirY / dist2targetEntity;
+
+							entity.position.x += normX * speed * dt;
+							entity.position.y += normY * speed * dt;
+						}
+						else
 						{
 							if (currTargetIdx > 0)
 								--currTargetIdx; // goes back to prev node
 						}
-						else
-							if (dist2targetEntity > 0) // move to player
-							{
-								if (squaredDistChaser2node < chaser2farThreshold)
-								{
-									float normX = dirX / dist2targetEntity;
-									float normY = dirY / dist2targetEntity;
-
-									entity.position.x += normX * speed * dt;
-									entity.position.y += normY * speed * dt;
-								}
-								else
-								{
-									if (currTargetIdx > 0)
-										--currTargetIdx; // goes back to prev node
-								}
-							}
-				}
-			}
-			
-			for (const std::pair<int, float>& pair : edges[curr])  // visit neighbours .-.
-			{
-				int neiID = pair.first;
-				float edgeCost = pair.second;
-				
-				float newCost = costSoFar[curr] + edgeCost;
-				if (!costSoFar.count(neiID) || newCost < costSoFar[neiID])
-				{
-					costSoFar[neiID] = newCost;
-					float heuristicCost = Calc_Dist_P2P(get_node(neiID)->pos.x, get_node(neiID)->pos.y, get_node(dstID)->pos.x, get_node(dstID)->pos.y);
-					float priority = newCost + heuristicCost;
-					frontier.put(neiID, priority);
-					cameFrom[neiID] = curr;
-				}
-			}
+					}
 		}
 	}
 
@@ -486,25 +468,33 @@ public:
 		if (node_num > 0) // creates link from entity to closest node
 		{
 			// loop thru all nodes and find close-st node to entity loca
-			for (int id = 1; id <= node_num; ++id) // start from 1 cos i reserved id 0 for null
+			for (int id = 1; id <= node_num; ++id) // start from 1 cos 0 for null
 			{
 				Node* closestNode = get_node(IDofClosestNode);
 				Node* curr_node = get_node(id);
-				if (curr_node->deleted) continue; // skip deleted node which shdnt exist XD for safety ig?
+				if (curr_node->deleted) continue; 
 
-				f32 distcurr = Calc_Dist_P2P(entityPos.x, entityPos.y, curr_node->pos.x, curr_node->pos.y);
-				f32 distclosest = Calc_Dist_P2P(entityPos.x, entityPos.y, closestNode->pos.x, closestNode->pos.y);
+				// a failed attempt in not letting entity linked node to jump to isolated nodes
+				//for (std::pair<int, float>& pair : edges[curr_node->id])
+				//{
+				//	if (pair.first == closestNode->id) // means closest node is in curr node's id
+				//	{
+						f32 distcurr = Calc_Dist_P2P(entityPos.x, entityPos.y, curr_node->pos.x, curr_node->pos.y);
+						f32 distclosest = Calc_Dist_P2P(entityPos.x, entityPos.y, closestNode->pos.x, closestNode->pos.y);
 
-				if (distclosest > distcurr)
-				{
-					IDofClosestNode = id;
-					dist = distcurr;
-				}
-				else
-				{
-					IDofClosestNode = IDofClosestNode;
-					dist = distclosest;
-				}
+						if (distclosest > distcurr)
+						{
+							IDofClosestNode = id;
+							dist = distcurr;
+						}
+						else
+						{
+							IDofClosestNode = IDofClosestNode;
+							dist = distclosest;
+						}
+				//	}
+				//}
+
 			}
 			if (enable) // not showing weights increases perf cos nvr run sqrt :D
 			{
@@ -515,17 +505,27 @@ public:
 				AEVec2 midptn = Calc_MidPoint(entityPos.x, entityPos.y, n->pos.x, n->pos.y);
 				AEVec2 norm_midptn = World_to_NormalisedCoordinate(abs(midptn.x + 800.f), abs(midptn.y - 450.f));
 
-				char weight_text[32];
+				char weight_text[16];
 				sprintf_s(weight_text, "%.f", sqrt(dist)); // <-- sqrt is expensive 
 
 				AEGfxPrint(font, weight_text, norm_midptn.x, norm_midptn.y, 0.2f, 1.f, 1.f, 1.f, 1.f);
+
+				char id_text[8];
+				sprintf_s(id_text, "%d", n->id);
+				AEVec2 norm_testptn = World_to_NormalisedCoordinate(abs(n->pos.x + 800.f), abs(n->pos.y - 450.f));
+
+				AEGfxPrint(font, id_text, norm_testptn.x, norm_testptn.y, 0.2f, 0.2f, 0.8f, 0.2f, 1.f);
 			}
+		}
+		else
+		{
+			//std::cerr << "NO HAVE NODES !!!";
 		}
 		return { IDofClosestNode, dist };
 	}
 
-	// This is to be called every frame to work :P
-	// ret nth it does all the pathfinding stuff
+	// to start pathfinding just calll this func 
+	// ret nth -- it does all the pathfinding stuff
 	void Chaser2Runner(Player& chaser, Player& runner, bool enable, s8& font, f32 dt)
 	{
 		std::pair<int, f32> chaserID = link_Entity(chaser.position, enable, font);

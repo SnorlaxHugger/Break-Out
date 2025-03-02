@@ -38,6 +38,8 @@
     <ClInclude Include="..\Header\pathfinding.h" />
     <ClInclude Include="..\Header\pch.h" />
     <ClInclude Include="..\Header\player.h" />
+    <ClInclude Include="..\Header\spriteManager.h" />
+    <ClInclude Include="..\Header\timer.h" />
     <ClInclude Include="..\Header\utils.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

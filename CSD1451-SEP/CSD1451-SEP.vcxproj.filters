@@ -66,6 +66,12 @@
     <ClInclude Include="..\Header\entityManager.h">
       <Filter>Headers</Filter>
     </ClInclude>
+    <ClInclude Include="..\Header\spriteManager.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\timer.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Headers">

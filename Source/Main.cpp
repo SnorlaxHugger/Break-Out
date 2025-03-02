@@ -27,7 +27,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     _CrtMemCheckpoint(&sOld); //take a snapshot
 #endif
 
-    int gGameRunning = 1;
+    gGameRunning = 1;
 
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
@@ -44,10 +44,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
         GameStateManagerUpdate(); // gsm starter call
 
-        // temporary exit condition on Q key
-        if (AEInputCheckTriggered(AEVK_Q) || !AESysDoesWindowExist()) {
+        if (!AESysDoesWindowExist()) // in cases of crash
             gGameRunning = 0;
-        }
 
         AESysFrameEnd();
     }

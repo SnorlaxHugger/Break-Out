@@ -1,0 +1,162 @@
+#pragma once
+
+class sprite {
+public:
+	const char* filename;
+	u32 spritesheet_rows, spritesheet_cols, spritesheet_max_sprites, current_sprite_index;
+	f32 sprite_uv_width, sprite_uv_height;
+	f32 animation_timer, animation_duration_per_frame, current_sprite_uv_offset_x, current_sprite_uv_offset_y;
+	AEGfxVertexList* pMesh;
+	AEGfxTexture* pTex;
+
+	~sprite() // Dtor
+	{
+		AEGfxMeshFree(pMesh);
+		AEGfxTextureUnload(pTex);
+	}
+
+	// Ctor
+	sprite(const char* filename,
+		u32 rows,
+		u32 cols,
+		u32 max_sprites,
+		f32 animation_timer,
+		f32 animation_duration_per_frame,
+		u32 current_sprite_index,
+		f32 current_sprite_uv_offset_x,
+		f32 current_sprite_uv_offset_y,
+		AEGfxVertexList* pMesh,
+		AEGfxTexture* pTex
+	) :
+		filename{ filename },
+		spritesheet_rows{ rows },
+		spritesheet_cols{ cols },
+		spritesheet_max_sprites{ max_sprites },
+		animation_timer{ animation_timer },
+		animation_duration_per_frame{ animation_duration_per_frame },
+		current_sprite_index{ current_sprite_index },
+		current_sprite_uv_offset_x{ current_sprite_uv_offset_x },
+		current_sprite_uv_offset_y{ current_sprite_uv_offset_y },
+		pMesh{ pMesh }, pTex{ pTex }
+	{ 
+		/*std::cout << "ctor called!\n";*/ 
+		sprite_uv_width = 1.f / cols;
+		sprite_uv_height = 1.f / rows;
+	};
+
+	void add(AEGfxVertexList* mesh, AEGfxTexture* tex)
+	{
+		pMesh = mesh;
+		pTex = tex;
+	};
+
+};
+
+
+class spriteManager{
+public:
+	std::vector<std::pair<std::string, sprite*>> spriteList; // name of sprite | sprite ptr
+	enum Dir { UP, DOWN, LEFT, RIGHT, IDLE };
+
+	// no ctor
+
+	~spriteManager()
+	{
+		//std::cout << "dtor called!\n";
+		for (std::pair<std::string, sprite*> s : spriteList)
+			delete s.second;
+	}
+
+	//sprite_name is liek a string key 
+	void load(const char* filename, std::string sprite_name, 
+		u32 rows,
+		u32 cols,
+		u32 max_sprites,
+		f32 animation_timer = 0.f,
+		f32 animation_duration_per_frame = 0.1f,
+		u32 current_sprite_index = 0,
+		f32 current_sprite_uv_offset_x = 0.f,
+		f32 current_sprite_uv_offset_y = 0.f
+	) {
+		sprite* newSprite = new sprite( filename,
+			rows, cols, max_sprites,
+			animation_timer, animation_duration_per_frame,
+			current_sprite_index, current_sprite_uv_offset_x, current_sprite_uv_offset_y, nullptr, nullptr
+		);
+
+		// gif mesh
+		AEGfxMeshStart();
+		AEGfxTriAdd(
+			-0.5f, -0.5f, 0xFFFFFFFF, 0.0f, newSprite->sprite_uv_height, // bottom left
+			0.5f, -0.5f, 0xFFFFFFFF, newSprite->sprite_uv_width, newSprite->sprite_uv_height, // bottom right 
+			-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);  // top left
+
+		AEGfxTriAdd(
+			0.5f, -0.5f, 0xFFFFFFFF, newSprite->sprite_uv_width, newSprite->sprite_uv_height, // bottom right 
+			0.5f, 0.5f, 0xFFFFFFFF, newSprite->sprite_uv_width, 0.0f,   // top right
+			-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);  // bottom left
+		AEGfxVertexList* pMesh = AEGfxMeshEnd();
+		AEGfxTexture* pTex = AEGfxTextureLoad(newSprite->filename);
+
+		newSprite->add(pMesh, pTex);
+		spriteList.push_back({sprite_name, newSprite});
+	}
+
+	//sprite_name is liek a string key 
+	// XY pos is middle (0,0) and top left is (-800, 450) 
+	void play(std::string sprite_name, f64 dt, f32 width, f32 height, f32 x = 0.f, f32 y = 0.f, Dir dir = IDLE)
+	{
+		if (dir == LEFT)
+			width = -width;
+
+		for (std::pair<std::string, sprite*>& s : spriteList)
+		{
+			sprite* Sprite = s.second;
+			if (sprite_name == s.first)
+			{
+				AEGfxSetBlendMode(AE_GFX_BM_BLEND);
+				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+
+				Sprite->animation_timer += (f32)(dt);
+				if (Sprite->animation_timer >= Sprite->animation_duration_per_frame) {
+					// When the time is up go to the next sprite.
+
+					// Reset the timer.
+					Sprite->animation_timer = 0;
+
+					// Calculate the next sprite UV
+					Sprite->current_sprite_index = ++Sprite->current_sprite_index % Sprite->spritesheet_max_sprites;
+
+					u32 current_sprite_row = Sprite->current_sprite_index / Sprite->spritesheet_cols;
+					u32 current_sprite_col = Sprite->current_sprite_index % Sprite->spritesheet_cols;
+
+					Sprite->current_sprite_uv_offset_x = Sprite->sprite_uv_width * current_sprite_col;
+					Sprite->current_sprite_uv_offset_y = Sprite->sprite_uv_height * current_sprite_row;
+				}
+
+				// TRS
+				AEGfxTextureSet(Sprite->pTex, Sprite->current_sprite_uv_offset_x, Sprite->current_sprite_uv_offset_y);
+				AEMtx33 scale = { 0 };
+				AEMtx33Scale(&scale, width, height);
+				AEMtx33 translate = { 0 };
+				AEMtx33Trans(&translate, x, y);
+				AEMtx33 transform = { 0 };
+				AEMtx33Concat(&transform, &translate, &scale);
+
+				AEGfxSetTransform(transform.m);
+				AEGfxMeshDraw(Sprite->pMesh, AE_GFX_MDM_TRIANGLES);
+			}
+		}
+
+	}
+
+
+	/*  list of sprite names XD cos i have goldfish memory
+	* 
+	*	kurukuru  <---- testing sprite
+	*	playerRun <---- player running sprite
+	*	playerIdle <--- player idle sprite
+	* 
+	*/
+
+};

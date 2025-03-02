@@ -5,6 +5,7 @@ static void (*CurrentStateInit)() = nullptr;
 static void (*CurrentStateUpdate)() = nullptr;
 static void (*CurrentStateExit)() = nullptr;
 
+int gGameRunning;
 
 void ChangeState(void (*init)(), void (*update)(), void (*exit)()) 
 {
@@ -35,4 +36,14 @@ void GameStateManagerShutdown()
 {
     if (CurrentStateExit)
         CurrentStateExit();
+}
+
+void RestartState(void (*init)(), void (*update)(), void (*exit)())
+{
+    ChangeState(init, update, exit);
+}
+
+void TerminateEngine()
+{
+    gGameRunning = 0;
 }

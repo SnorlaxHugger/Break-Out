@@ -28,5 +28,7 @@
 #include "../Header/abilities.h"
 #include "../Header/pathfinding.h"
 #include "../Header/entityManager.h"
+#include "../Header/spriteManager.h"
+#include "../Header/timer.h"
 
 #endif //PCH_H

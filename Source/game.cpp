@@ -3,24 +3,8 @@
 namespace {
 	///////////////////////////////// Struct/Class Init /////////////////////////////////////////
 	Player player;
-
-	///////////////////////////////// for sprite code in future /////////////////////////////////
-	//AEGfxVertexList* pMesh = nullptr;
-	//AEGfxTexture* pTex = nullptr;
-	//const u32 spritesheet_rows = 1;
-	//const u32 spritesheet_cols = 4;
-	//const u32 spritesheet_max_sprites = 4;
-	//const f32 sprite_uv_width = 1.f / spritesheet_cols;
-	//const f32 sprite_uv_height = 1.f / spritesheet_rows;
-	//f32 GreenKey = 0;
-	//
-	//f32 animation_timer = 0.f;
-	//f32 animation_duration_per_frame = 0.1f; // speed
-	//u32 current_sprite_index = 0; // start from which sprite
-	//f32 current_sprite_uv_offset_x = 0.f;
-	//f32 current_sprite_uv_offset_y = 0.f;
-	//f32 sprite_center_x = 800.f;
-	//f32 sprite_center_y = 450.f;
+	spriteManager* sprite_manager;
+	Timer* timer;
 
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
 	AEGfxVertexList* rect_mesh = nullptr;
@@ -167,42 +151,11 @@ namespace {
 	float game_width = 0.f;
 	float game_height = 0.f;
 
+	f64 dt = 0.f;
+
 	////////////////////////////////////// for testing //////////////////////////////////////////
 	bool testingswitch = false;
 	bool testingswap = false;
-
-
-	//void spriteRun(f32 x, f32 y)
-	//{
-	//	animation_timer += (f32)AEFrameRateControllerGetFrameTime();
-	//	if (animation_timer >= animation_duration_per_frame) {
-	//		// When the time is up go to the next sprite.
-	//
-	//		// Reset the timer.
-	//		animation_timer = 0;
-	//
-	//		// Calculate the next sprite UV
-	//		current_sprite_index = ++current_sprite_index % spritesheet_max_sprites;
-	//
-	//		u32 current_sprite_row = current_sprite_index / spritesheet_cols;
-	//		u32 current_sprite_col = current_sprite_index % spritesheet_cols;
-	//
-	//		current_sprite_uv_offset_x = sprite_uv_width * current_sprite_col;
-	//		current_sprite_uv_offset_y = sprite_uv_height * current_sprite_row;
-	//	}
-	//
-	//	// TRS
-	//	AEGfxTextureSet(pTex, current_sprite_uv_offset_x, current_sprite_uv_offset_y);
-	//	AEMtx33 scale = { 0 };
-	//	AEMtx33Scale(&scale, 200.f, 200.f);
-	//	AEMtx33 translate = { 0 };
-	//	AEMtx33Trans(&translate, x - 800.f, -(y - 450.f));
-	//	AEMtx33 transform = { 0 };
-	//	AEMtx33Concat(&transform, &translate, &scale);
-	//
-	//	AEGfxSetTransform(transform.m);
-	//	AEGfxMeshDraw(pMesh, AE_GFX_MDM_TRIANGLES);
-	//}
 
 	/////////////////////////////////////////////////////////////////////////////////////////////
 }
@@ -387,23 +340,15 @@ void GameInit()
 	RenderCircle();
 	RenderVisionCone();
 
+	sprite_manager = new spriteManager();
+	sprite_manager->load("Assets/Sprites/kuru-kuru.png", "kurukuru", 1, 4, 4);
+	sprite_manager->load("Assets/Sprites/player_running.png", "playerRun", 1, 6, 6);
+	sprite_manager->load("Assets/Sprites/player_idle.png", "playerIdle", 1, 6, 6);
+
+	timer = new Timer();
+	dt = AEFrameRateControllerGetFrameTime();
+
 	Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
-
-	// gif mesh
-	//AEGfxMeshStart();
-	//AEGfxTriAdd(
-	//	-0.5f, -0.5f, 0xFFFFFFFF, 0.0f, sprite_uv_height, // bottom left
-	//	0.5f, -0.5f, 0xFFFFFFFF, sprite_uv_width, sprite_uv_height, // bottom right 
-	//	-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);  // top left
-
-	//AEGfxTriAdd(
-	//	0.5f, -0.5f, 0xFFFFFFFF, sprite_uv_width, sprite_uv_height, // bottom right 
-	//	0.5f, 0.5f, 0xFFFFFFFF, sprite_uv_width, 0.0f,   // top right
-	//	-0.5f, 0.5f, 0xFFFFFFFF, 0.0f, 0.0f);  // bottom left
-	//pMesh = AEGfxMeshEnd();
-
-	//pTex = AEGfxTextureLoad("Assets/Sprites/kuru-kuru.png");
-
 
 	////////////////////////////////////// Textures ////////////////////////////////////////////////
 	
@@ -460,14 +405,15 @@ void GameUpdate()
 {
 	AEInputGetCursorPosition(&mouseX, &mouseY);
 	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
+	timer->printTimer(Font);
 
 ////////////// pause menu ////////////////
 	if (pause_menu) // games paused
-	{
-		// idk how make game paused with translucent overlay .-. so heres a normal pause menu
+	{              // idk how make game paused with translucent overlay .-. so heres a normal pause menu
+
 		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 		AEMtx33 pause_scale = { 0 };
-		AEMtx33Scale(&pause_scale, (game_width * 0.5f), (game_height * 0.25f));
+		AEMtx33Scale(&pause_scale, (game_width * 0.5f), (game_height * 0.30f));
 		AEGfxSetTransform(pause_scale.m);
 
 		AEGfxTextureSet(cobbleWallTex, 0.0f, 0.0f);
@@ -477,69 +423,111 @@ void GameUpdate()
 
 #ifdef _DEBUG
 		// back button
-		std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(-0.6f, 0.25f, 1.f);
-		if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
-			AEGfxPrint(Font, "BACK", -0.61f, 0.26f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
+		std::pair<AEVec2, AEVec2> resume_button = Normalised_to_WorldCoordinate(-0.8f, 0.35f, 0.7f);
+		if (IsAreaHovered_TopLeft(resume_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Resume Game", -0.81f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
 		else
-			AEGfxPrint(Font, "BACK", -0.6f, 0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "Resume Game", -0.8f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-		// leave button 
-		std::pair<AEVec2, AEVec2> leave_button = Normalised_to_WorldCoordinate(-0.6f, 0.0f, 1.0f);
-		if (IsAreaHovered_TopLeft(leave_button, mouseX, mouseY))
-			AEGfxPrint(Font, "LEAVE", -0.61f, 0.01f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
+		// restart button 
+		std::pair<AEVec2, AEVec2> restart_button = Normalised_to_WorldCoordinate(-0.8f, 0.10f, 0.7f);
+		if (IsAreaHovered_TopLeft(restart_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
 		else
-			AEGfxPrint(Font, "LEAVE", -0.6f, 0.0f, 1.f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// tutorial button 
+		std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
+		if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
+			AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 		// edit button
-		std::pair<AEVec2, AEVec2> edit_button = Normalised_to_WorldCoordinate(-0.6f, -0.25f, 1.f);
+		std::pair<AEVec2, AEVec2> edit_button = Normalised_to_WorldCoordinate(0.3f, 0.35f, 0.7f);
 		if (IsAreaHovered_TopLeft(edit_button, mouseX, mouseY))
-			AEGfxPrint(Font, "EDIT", -0.61f, -0.26f, 1.15f, 1.f, 1.f, 0.7f, 1.f);
+			AEGfxPrint(Font, "Enter Edit Mode", 0.31f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
 		else
-			AEGfxPrint(Font, "EDIT", -0.6f, -0.25f, 1.f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "Enter Edit Mode", 0.3f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// exit button 
+		std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
+		if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 
-		if (IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+		if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
 			pause_menu = !pause_menu;
+
+		if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
+		{
+			pause_menu = !pause_menu;
+			RestartState(GameInit, GameUpdate, GameExit);
+		}
+
+		//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
+			// todo - add how to play  prob a gif?
+
+		if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
+			ChangeState(MenuInit, MenuUpdate, MenuExit);
 
 		if (IsAreaClicked_TopLeft(edit_button, mouseX, mouseY))
 			ChangeState(EditInit, EditUpdate, EditExit);
 
-		if (IsAreaClicked_TopLeft(leave_button, mouseX, mouseY))
-		{
-			//pause_menu = !pause_menu; // this line causes pause menu text to have some weird white lines SOMETIMES
-			ChangeState(MenuInit, MenuUpdate, MenuExit);
-		}
-
 #else
-		// back button
-		std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(-0.6f, 0.2f, 1.f);
-		if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
-			AEGfxPrint(Font, "BACK", -0.61f, 0.21f, 1.15f, 1.f, 1.f, 1.f, 1.f);
-		else
-			AEGfxPrint(Font, "BACK", -0.6f, 0.2f, 1.f, 1.f, 1.f, 1.f, 1.f);
 
-		if (IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+		// back button
+		std::pair<AEVec2, AEVec2> resume_button = Normalised_to_WorldCoordinate(-0.8f, 0.35f, 0.7f);
+		if (IsAreaHovered_TopLeft(resume_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Resume Game", -0.81f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "Resume Game", -0.8f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// restart button 
+		std::pair<AEVec2, AEVec2> restart_button = Normalised_to_WorldCoordinate(-0.8f, 0.10f, 0.7f);
+		if (IsAreaHovered_TopLeft(restart_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// tutorial button 
+		std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
+		if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
+			AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+		// exit button 
+		std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
+		if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
+			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+		else
+			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+
+		if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
 			pause_menu = !pause_menu;
 
-		// leave button 
-		std::pair<AEVec2, AEVec2> leave_button = Normalised_to_WorldCoordinate(-0.6f, -0.2f, 1.f);
-		if (IsAreaHovered_TopLeft(leave_button, mouseX, mouseY))
-			AEGfxPrint(Font, "LEAVE", -0.61f, -0.21f, 1.15f, 1.f, 1.f, 1.f, 1.f);
-		else
-			AEGfxPrint(Font, "LEAVE", -0.6f, -0.2f, 1.f, 1.f, 1.f, 1.f, 1.f);
-
-		if (IsAreaClicked_TopLeft(leave_button, mouseX, mouseY))
+		if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
 		{
 			pause_menu = !pause_menu;
-			ChangeState(MenuInit, MenuUpdate, MenuExit);
+			RestartState(GameInit, GameUpdate, GameExit);
 		}
+
+		//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
+			// todo - add how to play  prob a gif?
+
+		if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
+			ChangeState(MenuInit, MenuUpdate, MenuExit);
+
 #endif
 /////////////////////////////////////////////////
 	} 
 	else
 	{
-		AEGfxSetBlendMode(AE_GFX_BM_BLEND);
-		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+		timer->update(dt);
 
 		// constantly reupdates vec playerXY with new player pos
 		PlayerXY = { player.position.x, player.position.y };
@@ -565,10 +553,8 @@ void GameUpdate()
 
 		if (testingswitch)
 		{
+			//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
 			AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // greyish 
-			//AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-		
-					//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
 			//vent 1 mesh
@@ -627,7 +613,7 @@ void GameUpdate()
 			AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
 
 			AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-			AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES); 
+			AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 			AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 
@@ -789,7 +775,7 @@ void GameUpdate()
 				player.position.x = 400.f; // name it vent 2 next time
 				player.position.y = -75.f;
 			}
-		
+
 			//for vent 2 
 			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent1XY, vent1_scale, vent1_scale))
 			{
@@ -813,8 +799,20 @@ void GameUpdate()
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			EnemyAutoMovement();
-			PlayerControl(&player);
-			DrawPlayerPosition(circleMesh, circleTransforms, &player);
+			PlayerControl(&player); // off-ed for testing
+			//DrawPlayerPosition(circleMesh, circleTransforms, &player);  // sticking sprite to player instead of drawing player
+			if (AEInputCheckCurr(AEVK_W))
+				sprite_manager->play("playerRun", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->UP);
+			else if (AEInputCheckCurr(AEVK_A))
+				sprite_manager->play("playerRun", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->LEFT);
+			else if (AEInputCheckCurr(AEVK_S))
+				sprite_manager->play("playerRun", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->DOWN);
+			else if (AEInputCheckCurr(AEVK_D))
+				sprite_manager->play("playerRun", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->RIGHT);
+			else // play idle
+				sprite_manager->play("playerIdle", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->IDLE);
+				
+			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
 			DrawEnemyPosition(circleMesh, circleTransforms);
 		}
@@ -823,7 +821,7 @@ void GameUpdate()
 			renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
 
 			PlayerControl(&player);
-			// Calculate the distance between the player and the spotlight center aka mouse for now
+
 			f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player.radius);
 			// only when in "spotlight" it renders
 			if (distance < 0)
@@ -831,9 +829,9 @@ void GameUpdate()
 				// everything inside
 				AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 				DrawPlayerPosition(circleMesh, circleTransforms, &player);
-				//spriteRun(sprite_center_x, sprite_center_y);
 			}
 		}
+
 
 		//UI for inventory to display text of the current item inside inventory
 		AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -847,7 +845,6 @@ void GameUpdate()
 
 	if (AEInputCheckTriggered(AEVK_ESCAPE)) {
 		pause_menu = !pause_menu;
-		//ChangeState(MenuInit, MenuUpdate, MenuExit);
 	}
 }
 
@@ -855,9 +852,11 @@ void GameUpdate()
 void GameExit() 
 {
 	pause_menu = false;
+
+	delete sprite_manager;
+	delete timer;
+
 	AEGfxMeshFree(oMesh);
-	//AEGfxMeshFree(pMesh); // used for sprite testing
-	//AEGfxTextureUnload(pTex); // used for sprite testing
 	AEGfxMeshFree(rect_mesh);
 	AEGfxMeshFree(circleMesh);
 	AEGfxMeshFree(visionConeMesh);
