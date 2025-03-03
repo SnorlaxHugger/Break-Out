@@ -1,5 +1,11 @@
 #include "pch.h"
 
+
+// Declare the currentMap pointer as extern
+extern Map* currentMap;  // Declaring the currentMap variable that is defined in map.cpp
+
+int LEVELFLAG = 0;
+
 namespace {
 	///////////////////////////////// Struct/Class Init /////////////////////////////////////////
 	Player old_player;
@@ -21,7 +27,6 @@ namespace {
 	AEGfxTexture* spotlightTex = nullptr;
 	AEGfxTexture* boxTex = nullptr;
 	AEGfxTexture* keyTex = nullptr;
-	AEGfxTexture* ventTex = nullptr;
 	AEGfxTexture* cobbleWallTex = nullptr;
 
 	AEMtx33 circleTransforms[5] = { 0 };
@@ -221,15 +226,16 @@ void GameInit()
 	timer = new Timer();
 	dt = AEFrameRateControllerGetFrameTime();
 
+	////////////// MAP ///////////////////
+	// Load the first map
+	LoadNewMap("Assets/Maps/map1.txt");
+
 	Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 
 	////////////////////////////////////// Textures ////////////////////////////////////////////////
-
-	//spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight.png");
 	spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight_smaller.png");
 	boxTex = AEGfxTextureLoad("Assets/Textures/box.png");
 	keyTex = AEGfxTextureLoad("Assets/Textures/key_grey.png");
-	ventTex = AEGfxTextureLoad("Assets/Textures/vent.png");
 	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 
 	////////////////////////////////////// Meshes ////////////////////////////////////////////////
@@ -416,6 +422,9 @@ void GameUpdate()
 		timer->update(dt);
 
 		PlayerXY = { player->pos.x, player->pos.y };
+
+		///////////////////////// MAP RENDER ////////////////////////////
+		RenderMap();  // render the full map
 
 		// testing button for swapping spotlight anchor
 		if (AEInputCheckTriggered(AEVK_O))
@@ -737,7 +746,7 @@ void GameUpdate()
 		//player and enemy 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		//EnemyAutoMovement();
-		PlayerControl();
+		PlayerControl(PlayerControl(&player,currentMap););
 		//DrawPlayerPosition(circleMesh, circleTransforms, &player);  // sticking sprite to player instead of drawing player
 
 		//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
@@ -763,7 +772,7 @@ void GameUpdate()
 		// }
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		PlayerControl();
+		//PlayerControl();
 		std::vector<std::vector<char>> mockMap = {
 			{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
 			{'#', '0', '0', '0', '0', '0', '0', '0', '0', '0'},
@@ -820,16 +829,29 @@ void GameExit()
 	delete sprite_manager;
 	delete timer;
 
+	// Clean up the current map
+	if (currentMap) {
+		delete currentMap;
+		currentMap = nullptr; // Set to nullptr after deletion
+	}
+
+	// Unload textures and free the mesh
+	UnloadTextures();
+	FreeMesh();
+	
+	AEGfxTextureUnload(spotlightTex);
+	AEGfxTextureUnload(cobbleWallTex);
+	AEGfxTextureUnload(boxTex);
+	AEGfxTextureUnload(keyTex);
+
+	// Free additional meshes
 	AEGfxMeshFree(oMesh);
 	AEGfxMeshFree(rect_mesh);
 	AEGfxMeshFree(circleMesh);
 	AEGfxMeshFree(visionConeMesh);
 	AEGfxMeshFree(ItemMesh);
-	AEGfxTextureUnload(spotlightTex);
-	AEGfxTextureUnload(cobbleWallTex);
-	AEGfxTextureUnload(boxTex);
-	AEGfxTextureUnload(keyTex);
-	AEGfxTextureUnload(ventTex);
+
+	// Destroy the font
 	AEGfxDestroyFont(Font);
 
 	for (Entity* entities : entity_manager->entities) {

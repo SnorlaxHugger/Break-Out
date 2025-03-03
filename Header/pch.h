@@ -32,5 +32,7 @@
 #include "../Header/spriteManager.h"
 #include "../Header/timer.h"
 #include "../Header/items.h"
+#include "../Header/map.h"
+#include "../Header/collision.h"
 
 #endif //PCH_H

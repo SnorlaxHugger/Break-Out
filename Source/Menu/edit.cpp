@@ -248,7 +248,7 @@ void EditUpdate()
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		//DrawPlayerPosition(circleMesh, circleTransforms);
-		PlayerControl();
+		PlayerControl(&player,currentMap);
 		DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
 		sprite_manager->handlePlayer(dt);
 

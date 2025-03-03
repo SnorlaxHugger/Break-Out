@@ -1,5 +1,6 @@
 #pragma once
-
+#include "pch.h"
+#include "map.h"
 
 struct Player {
 	AEVec2 position;
@@ -16,6 +17,6 @@ class Entity;
 
 void InitPlayer(Entity_Manager* entity_manager);
 void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms);
-void PlayerControl();
+void PlayerControl(Player* player, const Map* map);
 
 extern Entity* player; // Declare the global player pointer
