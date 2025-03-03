@@ -17,20 +17,20 @@ void UseVent(Entity* player, Vent& vent, Ability_Item& item, bool& screwdriver_s
 			player->pos.x = vent.position1.x;
 			player->pos.y = vent.position1.y;
 		}
+
+
+		else if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Vent1_XY, vent.scale, vent.scale))
+		{
+			player->pos.x = vent.position2.x;
+			player->pos.y = vent.position2.y;
+		}
 	}
 
-	else if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Vent1_XY, vent.scale, vent.scale))
+	if (screwdriver_state == false && AETestRectToRect(&Player_XY, player->radius, player->radius, &Screw_XY, item.scale, item.scale))
 	{
-		player->pos.x = vent.position2.x;
-		player->pos.y = vent.position2.y;
+		screwdriver_state = true;
+		//PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale); ask kervin about it ;-;
 	}
-
-
-	//if (screwdriver_state == false && AETestRectToRect(&Player_XY, player->radius, player->radius, &Screw_XY, item.scale, item.scale))
-	//{
-	//	screwdriver_state = true;
-	//	//PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale); ask kervin about it ;-;
-	//}
 }
 
 

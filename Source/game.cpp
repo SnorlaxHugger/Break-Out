@@ -642,7 +642,7 @@ void GameUpdate()
 		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver.scale, screwdriver.scale) && inventoryItem == nullptr)
 		{
 			PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver.scale);
-			//screwdriver.status = true;
+			screwdriver.status = true;
 		}
 
 		//if press E, check for the other color keys (RED)
@@ -670,7 +670,7 @@ void GameUpdate()
 		if (AEInputCheckTriggered(AEVK_G))
 		{
 			DropItem(towelXY, screwdriverXY, redKeyXY, greenKeyXY, blueKeyXY, old_player);
-			//screwdriver.status = false;
+			screwdriver.status = false;
 			// old_player
 		}
 
