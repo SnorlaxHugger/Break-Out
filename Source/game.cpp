@@ -83,6 +83,7 @@ namespace {
 	f32 trans_y = -100.0f;
 
 	//XY coords
+	//AEVec2 PlayerXY = {player->pos.x, player->pos.y};
 	AEVec2 screwdriverXY = { screwdriver.position.x, screwdriver.position.y };
 	AEVec2 towelXY = { 0.f,0.f };
 	AEVec2 Vent1XY = { vent_pair1.position1.x, vent_pair1.position1.y };
@@ -262,9 +263,9 @@ void GameInit()
 	ItemMesh = AEGfxMeshEnd();
 
 	// to rachel and kervin, add to this for every key/door/item u create
-	entity_manager->add_deadEntity("vent1", vent1_tranx, vent1_trany, VENT);
-	entity_manager->add_deadEntity("vent2", vent2_tranx, vent2_trany, VENT);
-	entity_manager->add_deadEntity("box", box_tranx, box_trany, BOX);
+	entity_manager->add_deadEntity("vent1", vent_pair1.position1.x, vent_pair1.position1.y, VENT);
+	entity_manager->add_deadEntity("vent2", vent_pair1.position2.x, vent_pair1.position2.y, VENT);
+	entity_manager->add_deadEntity("box", box1.position.x, box1.position.y, BOX);
 	entity_manager->add_deadEntity("screwdriver", screwdriverXY.x, screwdriverXY.y, MISC);
 	entity_manager->add_deadEntity("redkey", redKeyXY.x, redKeyXY.y, KEY);
 	entity_manager->add_deadEntity("greenkey", greenKeyXY.x, greenKeyXY.y, KEY);
@@ -403,7 +404,7 @@ void GameUpdate()
 		timer->printTimer(Font);
 		timer->update(dt);
 
-		PlayerXY = { player->pos.x, player->pos.y };
+		AEVec2 PlayerXY = { player->pos.x, player->pos.y };
 
 		// testing button for swapping spotlight anchor
 		if (AEInputCheckTriggered(AEVK_O))
@@ -638,10 +639,10 @@ void GameUpdate()
 		// Abilities: Venting
 		//if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 		// if u press E and its touching the screwdriver, u got the key
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver.scale, screwdriver.scale) && inventoryItem == nullptr)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver.scale, screwdriver.scale) && inventoryItem == nullptr)
 		{
 			PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver.scale);
-			screwdriver.status = true;
+			//screwdriver.status = true;
 		}
 
 		//if press E, check for the other color keys (RED)
@@ -669,7 +670,7 @@ void GameUpdate()
 		if (AEInputCheckTriggered(AEVK_G))
 		{
 			DropItem(towelXY, screwdriverXY, redKeyXY, greenKeyXY, blueKeyXY, old_player);
-			screwdriver.status = false;
+			//screwdriver.status = false;
 			// old_player
 		}
 

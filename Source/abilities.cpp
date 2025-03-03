@@ -19,23 +19,23 @@ void UseVent(Entity* player, Vent& vent, Ability_Item& item, bool& screwdriver_s
 		}
 	}
 
-		else if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Vent1_XY, vent.scale, vent.scale))
-		{
-			player->pos.x = vent.position2.x;
-			player->pos.y = vent.position2.y;
-		}
+	else if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Vent1_XY, vent.scale, vent.scale))
+	{
+		player->pos.x = vent.position2.x;
+		player->pos.y = vent.position2.y;
 	}
 
-	if (screwdriver_state == false && AETestRectToRect(&Player_XY, player.radius, player.radius, &Screw_XY, item.scale, item.scale))
-	{
-		screwdriver_state = true;
-		//PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale); ask kervin about it ;-;
-	}
+
+	//if (screwdriver_state == false && AETestRectToRect(&Player_XY, player->radius, player->radius, &Screw_XY, item.scale, item.scale))
+	//{
+	//	screwdriver_state = true;
+	//	//PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale); ask kervin about it ;-;
+	//}
 }
 
 
 //void hiding(Player& player, AEVec2 Box, bool& box_state)
-void hiding(Entity* player, AEVec2 Box, int box_scale, bool& box_state)
+void hiding(Entity* player, AEVec2 Box, f32 box_scale, bool& box_state)
 {
 	AEVec2 Player_XY = { player->pos.x, player->pos.y };
 	if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Box, (f32)box_scale, (f32)box_scale))

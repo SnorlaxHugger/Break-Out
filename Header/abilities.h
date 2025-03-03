@@ -12,7 +12,11 @@ struct Ability_Item {
 	bool status;	   // if status = true, item is in used, if status = false, item is not in use
 };
 
-
+struct Object {
+	AEVec2 position;   // coords for object to hid in
+	f32 scale;		   // scale of the object
+	bool status;	   // if status = true, object is in used, if status = false, object is not in use
+};
 
 void UseVent(Entity* player, Vent& vent, Ability_Item& item1, bool& screwdriver_state);
-void hiding(Entity* player, AEVec2 BoxXY, int box_scale, bool& box_state);
+void hiding(Entity* player, AEVec2 BoxXY, f32 box_scale, bool& box_state);
