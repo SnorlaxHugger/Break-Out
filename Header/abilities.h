@@ -19,4 +19,4 @@ struct Object {
 };
 
 void UseVent(Entity* player, Vent& vent, Ability_Item& item1, bool& screwdriver_state);
-void hiding(Entity* player, AEVec2 BoxXY, f32 box_scale, bool& box_state);
+void hiding(Entity* player, Object& box);

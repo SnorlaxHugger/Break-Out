@@ -35,28 +35,29 @@ void UseVent(Entity* player, Vent& vent, Ability_Item& item, bool& screwdriver_s
 
 
 //void hiding(Player& player, AEVec2 Box, bool& box_state)
-void hiding(Entity* player, AEVec2 Box, f32 box_scale, bool& box_state)
+void hiding(Entity* player, Object& box)
 {
 	AEVec2 Player_XY = { player->pos.x, player->pos.y };
-	if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Box, (f32)box_scale, (f32)box_scale))
+	AEVec2 Box_XY = {  box.position.x, box.position.y };
+	if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Box_XY, box.scale, box.scale))
 	{
-		if (box_state == false)
+		if (box.status == false)
 		{
-			box_state = true;				//box is now in use
+			box.status = true;				//box is now in use
 			player->radius = 0.f;			//player goes "inside box"
-			player->pos.x = Box.x;	//player is inside box
-			player->pos.x = Box.y;	//player is inside box
+			player->pos.x = box.position.x;	//player is inside box
+			player->pos.x = box.position.y;	//player is inside box
 			return;
 		}
 
 	}
 
-	if (box_state == true)
+	if (box.status == true)
 	{
-		box_state = false;						 //box can be used again
+		box.status = false;						 //box can be used again
 		player->radius = 25.f;					 //give back original size (how to get it from player.radius)
-		player->pos.x = Box.x;			 //return player to infront of the box
-		player->pos.y = Box.y - box_scale; //return player to infront of the box
+		player->pos.x = box.position.x;			 //return player to infront of the box
+		player->pos.y = box.position.y - box.scale; //return player to infront of the box
 		return;
 	}
 

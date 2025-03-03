@@ -18,11 +18,11 @@ namespace {
 
 
 	// to add: Ability_Item name_here { X-axis, Y-axis, scale,status}
-	Ability_Item screwdriver = { 0.f,50.f,50.f,false };
+	Ability_Item screwdriver = { 0.f,50.f,50.f, false};
 	Ability_Item towel = {};
 
-	// to add: Object name_here { X-axis, Y-axis, scale}
-	Object box1 = { 0.f,250.f,100.f,false };
+	// to add: Object name_here { X-axis, Y-axis, scale,status}
+	Object box1 = { 0.f,250.f,100.f, false};
 
 	
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
@@ -723,7 +723,7 @@ void GameUpdate()
 		if (AEInputCheckReleased(AEVK_E))
 		{
 			UseVent(player, vent_pair1, screwdriver, screwdriver.status); //STILL A WOKE IN PROGRESS
-			hiding(player, BoxXY, box1.scale, box1.status);
+			hiding(player, box1);
 		}
 		/* Notes for myself: - make all item into a enum, then make a struct for its XY,scale and anything else.
 		*					 - make all pick up item into a a single function (for loop of item?)
