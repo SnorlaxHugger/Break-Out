@@ -5,6 +5,8 @@ namespace {
 	Player player;
 	spriteManager* sprite_manager;
 	Timer* timer;
+	Vent vent;
+	Ability_Item ability_item;
 
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
 	AEGfxVertexList* rect_mesh = nullptr;
@@ -44,7 +46,8 @@ namespace {
 	//f32 screwdriver_scale = 50.f;
 	f32 screwdriver_tranx = 0.f;
 	f32 screwdriver_trany = 50.f;
-
+	f32 towel_tranx = 0.f;
+	f32 towel_trany = 50.f;
 
 	//keys var
 	//f32 redkey_scale = 50.f;
@@ -82,9 +85,15 @@ namespace {
 	f32 trans_y = -100.0f;
 
 	AEVec2 PlayerXY = { player.position.x, player.position.y };
-	AEVec2 ScrewdriverXY = { screwdriver_tranx, screwdriver_trany };
+	AEVec2 screwdriverXY = { screwdriver_tranx, screwdriver_trany };
+	AEVec2 towelXY = { towel_tranx,towel_trany };
+	
+
+	//Vents
 	AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
 	AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
+
+	//Object to hide in
 	AEVec2 BoxXY = { box_tranx, box_trany };
 
 	//keys
@@ -100,9 +109,9 @@ namespace {
 
 
 	//Items 
-	int box = 0, screwdriver = 0, tower = 0;
-	//int red_key = 0, green_key = 0, blue_Key = 0;
-	//int inventorySpace = 0;
+	bool screwdriver_state = false;
+	bool box_state = false;
+	bool towel_state = false;
 
 	Door redDoor = { "Red Door", false, DOOR_RED };
 	Door greenDoor = { "Green Door", false, DOOR_GREEN };
@@ -456,7 +465,7 @@ void GameUpdate()
 			scale, translate, transform;
 			AEMtx33Identity(&transform);
 			AEMtx33Scale(&scale, screwdriver_scale, screwdriver_scale);
-			AEMtx33Trans(&translate, ScrewdriverXY.x, ScrewdriverXY.y);
+			AEMtx33Trans(&translate, screwdriverXY.x, screwdriverXY.y);
 			AEMtx33Concat(&transform, &translate, &scale);
 			AEGfxSetTransform(transform.m);
 			//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
@@ -561,12 +570,11 @@ void GameUpdate()
 
 
 			// Abilities: Venting
-			// if u press E and its touching the screwdriver, u got the key
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+			// if u press E and its touching the screwdriver, u got the key		
+
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 			{
-				PickUpItem(screwDriver, ScrewdriverXY.x, ScrewdriverXY.y, screwdriver_scale);
-
-
+				PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale);
 			}
 
 			//if press E, check for the other color keys (RED)
@@ -594,7 +602,7 @@ void GameUpdate()
 			if (AEInputCheckTriggered(AEVK_G))
 			{
 			
-				DropItem(ScrewdriverXY,redKeyXY,greenKeyXY,blueKeyXY,player);
+				DropItem(towelXY, screwdriverXY,redKeyXY,greenKeyXY,blueKeyXY,player);
 
 			}
 
@@ -620,7 +628,6 @@ void GameUpdate()
 			//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
 
 
-
 			// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
 			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player.radius, player.radius, &Vent2XY, vent2_scale, vent2_scale))
 			{
@@ -635,20 +642,22 @@ void GameUpdate()
 				player.position.y = -75.f;
 			}
 
-			if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player.radius, player.radius, &BoxXY, box_scale, box_scale))
+			 
+			
+			//new hiding system 
+			if (AEInputCheckReleased(AEVK_E))
 			{
-				box = 1;
-				player.radius = 0.0f;
+				//UseVent(player, vent, ability_item, screwdriver_state); STILL A WOKE IN PROGRESS
+				hiding(player, BoxXY, box_scale, box_state);
 			}
-
-			else if (AEInputCheckTriggered(AEVK_E) && box == 1)
-			{
-				box = 0;
-				player.radius = 25.f;
-				player.position.x = box_tranx;
-				player.position.y = box_trany - 100.f;
-			}
-
+			/* Notes for myself: - make all item into a enum, then make a struct for its XY,scale and anything else.
+			*					 - make all pick up item into a a single function (for loop of item?)
+								 - mall all unlock door into a single function
+								 - remove all the hardcode and make them flexible
+								 - last one: get towel sprite in and enable it to disable CCTV.
+			*/
+			
+			//player and enemy 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			EnemyAutoMovement();
 			PlayerControl(&player); // off-ed for testing
@@ -665,6 +674,10 @@ void GameUpdate()
 				sprite_manager->play("playerIdle", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->IDLE);
 				
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+			PlayerControl(&player);
+			//DrawOtherMesh(); // to store any other mesh 
+			DrawPlayerPosition(circleMesh, circleTransforms, &player);
+			//DrawItemAbovePlayer();// to draw any item that needs to be ontop of player
 			DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
 			DrawEnemyPosition(circleMesh, circleTransforms);
 		}

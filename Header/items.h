@@ -11,7 +11,9 @@ enum ItemID {
 	ITEM_NONE = 0,
 	ITEM_RED_KEY = 1,
 	ITEM_GREEN_KEY = 2,
-	ITEM_BLUE_KEY = 3
+	ITEM_BLUE_KEY = 3,
+	ITEM_SCREWDRIVER = 4,
+	ITEM_TOWEL = 5
 };
 
 //enum to contain the unique id for each door
@@ -51,8 +53,10 @@ extern Item redKey;					 //  Declaration of Item struct named redKey
 extern Item greenKey;
 extern Item blueKey;
 extern Item screwDriver;
+extern Item towel;
 
 extern f32 screwdriver_scale;		 //  Declaration of screwdriver_scale
+extern f32 towel_scale;
 extern f32 redkey_scale;
 extern f32 greenkey_scale;
 extern f32 bluekey_scale;
@@ -72,10 +76,10 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale);
 // Brief:
 // Drops item if inventory is not empty (etc. inventoryItem == &redKey)
 // Visually displays dropped item and inventory message on game screen
-void DropItem(AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player);
-
+void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player);
 
 // Brief:
 // Checks if current item ID in inventory matches door ID
 // Door "eats" the key if it matches
 void UnlockDoor(Item& item, Door& door);
+

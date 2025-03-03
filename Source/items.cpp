@@ -17,15 +17,15 @@ std::string inventoryMessage = "Inventory: Empty";  // Default inventory message
 Item redKey = { "Red Key", false, ITEM_RED_KEY };
 Item greenKey = { "Green Key", false, ITEM_GREEN_KEY };
 Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY };
-Item screwDriver = { "Screw Driver", false };
+Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER};
+Item towel = { "Towel", false ,ITEM_TOWEL};
 
 // definitions of other variable
 f32 screwdriver_scale = 50.f;
+f32 towel_scale = 50.f;
 f32 redkey_scale = 50.f;
 f32 greenkey_scale = 50.f;
 f32 bluekey_scale = 50.f;
-
-
 
 
 //==================================================//
@@ -54,7 +54,7 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale) {
 
 
 // Drop item from inventory
-void DropItem(AEVec2& ScrewdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player) {
+void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player) {
 	if (inventoryItem != nullptr) {  // Check if holding an item, if there is item in the inventory
 
 		//display message on screen
@@ -66,8 +66,14 @@ void DropItem(AEVec2& ScrewdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec
 		// Drop item at player's feet
 		if (inventoryItem == &screwDriver) {
 			screwdriver_scale = 50.f;
-			ScrewdriverXY.x = player.position.x;
-			ScrewdriverXY.y = player.position.y - 25.f;
+			screwdriverXY.x = player.position.x;
+			screwdriverXY.y = player.position.y - 25.f;
+		}
+
+		if (inventoryItem == &towel) {
+			towel_scale = 50.f;
+			towelXY.x = player.position.x;
+			towelXY.y = player.position.y - 25.f;
 		}
 		
 		//Other keys
