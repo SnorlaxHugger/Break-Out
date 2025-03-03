@@ -1,0 +1,81 @@
+#pragma once
+
+//==================================================//
+// File brief:
+// Contains the item declarations of functions and
+// variables relating to the items and doors
+//==================================================//
+
+//enum to contain the unique id for each key
+enum ItemID {
+	ITEM_NONE = 0,
+	ITEM_RED_KEY = 1,
+	ITEM_GREEN_KEY = 2,
+	ITEM_BLUE_KEY = 3
+};
+
+//enum to contain the unique id for each door
+enum DoorID {
+	DOOR_NONE = 0,
+	DOOR_RED = 1,
+	DOOR_GREEN = 2,
+	DOOR_BLUE = 3
+};
+
+//struct to contain item members
+struct Item {
+	std::string name;   // Name of the item (will be used to display in game message on screen)
+	bool isPickedUp;    // Whether the player is holding it
+	ItemID id;			// Unique item ID to check if it matches the door ID
+};
+
+//struct to contain door members
+struct Door {
+	std::string name; // Name of the door (Etc. "Red Door", will be used to display in game message on screen)
+	bool isOpen;	  // Status of the door, if it is current opened(true) or closed(false)
+	DoorID id;		  // Unique door ID to check if it matches with the item ID
+};
+
+
+
+//==================================================//
+//Variable declarations for things relating to items//
+//==================================================//
+
+extern std::string inventoryMessage; //  string to contain the current status of the item in inventory (etc. Empty when inventoryItem == nullptr)
+									 //  Used to display in game message on screen
+extern Item* inventoryItem;			 //  Pointer to the item struct (The one item the player can hold at a time)
+
+//Keys
+extern Item redKey;					 //  Declaration of Item struct named redKey
+extern Item greenKey;
+extern Item blueKey;
+extern Item screwDriver;
+
+extern f32 screwdriver_scale;		 //  Declaration of screwdriver_scale
+extern f32 redkey_scale;
+extern f32 greenkey_scale;
+extern f32 bluekey_scale;
+
+
+
+//==================================================//
+//Functions Declaration for things relating to items//
+//==================================================//
+
+// Brief: 
+// Picks up item if inventory is empty (inventoryItem == nullptr)
+// Visually displays item and inventory message on the game screen
+void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale);
+
+
+// Brief:
+// Drops item if inventory is not empty (etc. inventoryItem == &redKey)
+// Visually displays dropped item and inventory message on game screen
+void DropItem(AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player);
+
+
+// Brief:
+// Checks if current item ID in inventory matches door ID
+// Door "eats" the key if it matches
+void UnlockDoor(Item& item, Door& door);

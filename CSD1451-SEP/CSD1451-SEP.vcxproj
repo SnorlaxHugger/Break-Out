@@ -19,6 +19,7 @@
     <ClCompile Include="..\Source\Entity\enemy.cpp" />
     <ClCompile Include="..\Source\Entity\player.cpp" />
     <ClCompile Include="..\Source\game.cpp" />
+    <ClCompile Include="..\Source\items.cpp" />
     <ClCompile Include="..\Source\Main.cpp" />
     <ClCompile Include="..\Source\Menu\edit.cpp" />
     <ClCompile Include="..\Source\Menu\mainmenu.cpp" />
@@ -34,6 +35,7 @@
     <ClInclude Include="..\Header\entityManager.h" />
     <ClInclude Include="..\Header\game.h" />
     <ClInclude Include="..\Header\gsm.h" />
+    <ClInclude Include="..\Header\items.h" />
     <ClInclude Include="..\Header\mainmenu.h" />
     <ClInclude Include="..\Header\pathfinding.h" />
     <ClInclude Include="..\Header\pch.h" />

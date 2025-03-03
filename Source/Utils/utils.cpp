@@ -147,3 +147,4 @@ AEVec2 Calc_MidPoint(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y)
 {
 	return { (p2_x + p1_x) / 2.f, (p2_y + p1_y) / 2.f };
 }
+

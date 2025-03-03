@@ -30,5 +30,6 @@
 #include "../Header/entityManager.h"
 #include "../Header/spriteManager.h"
 #include "../Header/timer.h"
+#include "../Header/items.h"
 
 #endif //PCH_H
