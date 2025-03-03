@@ -70,7 +70,8 @@ void InitGuards(Entity_Manager* entity_manager, const std::vector<std::pair<int,
 			AEVec2 pos = { (i * 100.f) + 100.f, row * 50.f }; // Example scaling and positioning
 			guardCount++;
 			int guardID = entity_manager->add(guardCount, false, pos, 25.f, SetRotation(RIGHT));
-			Entity* newGuard = entity_manager->getEntityById(guardID);
+			UNREFERENCED_PARAMETER(guardID);
+			//Entity* newGuard = entity_manager->getEntityById(guardID);
 		}
 	}	
 }
@@ -88,7 +89,8 @@ void InitTestMode(Entity_Manager* entity_manager, int numGuards) {
 	for (int i = 1; i < numGuards + 1; ++i) {
 		AEVec2 pos = { static_cast<float>(i * 100), 100.f }; // Example positions
 		int guardID = entity_manager->add(i + 1, false, pos, 25.f, SetRotation(RIGHT));
-		Entity* newGuard = entity_manager->getEntityById(guardID);
+		UNREFERENCED_PARAMETER(guardID);
+		//Entity* newGuard = entity_manager->getEntityById(guardID);
 	}
 }
 
@@ -116,8 +118,8 @@ void UpdateGuards(Entity_Manager* entity_manager, const std::vector<std::vector<
 
 	for (Entity* guard : entity_manager->entities) {
 		if (!guard->isPlayer) {
-			int row = static_cast<int>(guard->pos.y / 50.f);
-			int col = static_cast<int>(guard->pos.x / 50.f);
+			//int row = static_cast<int>(guard->pos.y / 50.f);
+			//int col = static_cast<int>(guard->pos.x / 50.f);
 
 			// Calculate the next position
 			float nextPosX = guard->pos.x + cos(guard->visionDirection) * 100.0f * deltaTime;

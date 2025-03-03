@@ -26,7 +26,6 @@ namespace{
 	Entity_Manager* entity_manager;
 
 //// player for testing ////
-	Player player, enemy;
 	AEMtx33 circleTransforms[3] = { 0 };
 	AEGfxVertexList* circleMesh = 0;
 ////////////////////////////
@@ -45,6 +44,9 @@ void EditInit()
 	entity_manager = new Entity_Manager();
 	entity_manager->readFromFile();
 
+	InitPlayer(entity_manager);
+	InitEnemy(entity_manager, "");
+
 	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 	nodeTex = AEGfxTextureLoad("Assets/Textures/node.png");
 
@@ -61,9 +63,6 @@ void EditInit()
 		1.0f, 1.0f, 0xFFFFFFFF, 1.0f, 0.0f,    // Top right
 		-1.0f, 1.0f, 0xFFFFFFFF, 0.0f, 0.0f);  // Top left
 	rect_mesh = AEGfxMeshEnd();
-
-
-	graph->readFromFile(); // read node data from file (navMesh.txt)
 
 
 //// drawing player for testing ////
@@ -89,9 +88,6 @@ void EditInit()
 			x2, y2, color, (x2 + 0.5f) / 1.0f, (y2 + 0.5f) / 1.0f);
 	}
 	circleMesh = AEGfxMeshEnd();
-
-	InitPlayer(entity_manager);
-	//InitPlayer(&enemy);
 ////////////////////////////////////
 }
 
@@ -252,14 +248,17 @@ void EditUpdate()
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			DrawPlayerPosition(circleMesh, circleTransforms);
 			PlayerControl();
-			//DrawPlayerPosition(circleMesh, circleTransforms, &enemy);
-			DrawPlayerPosition(circleMesh, circleTransforms);
+			DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+
+			for (Entity* guard : entity_manager->entities)
+			{
+				if (!guard->isPlayer)
+				{
+					graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
+				}
+			}
 		}
 		
-		//ADD BACK LINE 211
-		//graph->Chaser2Runner(enemy, player, draw_playerLink, Font, dt);
-		
-		//graph->threadPath(enemy, path, dt, player);
 
 		if (AEInputCheckTriggered(AEVK_L)) // to hide player link thingy
 			draw_playerLink = !draw_playerLink;
@@ -291,7 +290,7 @@ void EditUpdate()
 		if (AEInputCheckTriggered(AEVK_ESCAPE)) {
 			pause_menu = !pause_menu;
 		}
-	} 
+	} ;
 /////////////// End of Game Loop ///////////////
 }
 
@@ -302,6 +301,9 @@ void EditExit()
 	delete graph;
 
 	entity_manager->saveToFile();
+	for (Entity* entities : entity_manager->entities) {
+		entity_manager->kill(entities->id);
+	}
 	delete entity_manager;
 
 	pause_menu = false;

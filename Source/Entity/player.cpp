@@ -3,7 +3,7 @@
 Entity* player;
 
 void InitPlayer(Entity_Manager* entity_manager) {
-	entity_manager->readFromFile();
+	//entity_manager->readFromFile();
 
 	// Check if there is an entity with ID 1
 	Entity* existingPlayer = entity_manager->getEntityById(1);

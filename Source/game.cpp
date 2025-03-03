@@ -2,7 +2,7 @@
 
 namespace {
 	///////////////////////////////// Struct/Class Init /////////////////////////////////////////
-	Player player;
+	Player old_player;
 	spriteManager* sprite_manager;
 	Timer* timer;
 	Vent vent;
@@ -10,7 +10,7 @@ namespace {
 	//Player player;
 	Entity_Manager* entity_manager;
 	//Entity* player;
-
+	
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
 	AEGfxVertexList* rect_mesh = nullptr;
 	AEGfxVertexList* oMesh = nullptr;
@@ -37,6 +37,7 @@ namespace {
 
 	///////////////////////////////// Abilities + items var init ////////////////////////////////
 	// Rachel pls make a struct/class for ur ability var
+	// pls make neat :D 
 	f32 vent1_scale = 100.f;
 	f32 vent1_tranx = 400.f;
 	f32 vent1_trany = -75.f;
@@ -87,13 +88,13 @@ namespace {
 	f32 trans_x = -400.0f;
 	f32 trans_y = -100.0f;
 
-	AEVec2 PlayerXY = { player.position.x, player.position.y };
+	AEVec2 PlayerXY = { old_player.position.x, old_player.position.y };
 	AEVec2 screwdriverXY = { screwdriver_tranx, screwdriver_trany };
 	AEVec2 towelXY = { towel_tranx,towel_trany };
 	
 
 	//Vents
-	AEVec2 PlayerXY;
+	//AEVec2 PlayerXY;
 	AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
 	AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
 
@@ -162,7 +163,6 @@ void RenderCircle() {
 	circleMesh = AEGfxMeshEnd();
 }
 
-// pls put into utils in future
 void RenderVisionCone() {
 	AEGfxMeshStart();
 	const int numSegments = 50; // Number of triangles to approximate the circle
@@ -190,120 +190,13 @@ void RenderVisionCone() {
 	visionConeMesh = AEGfxMeshEnd();
 }
 
-AEVec2 normalizeXY(AEVec2 XY)
-{
-	AEVec2 normXY = { 0, 0 };
-	normXY.x = ((XY.x + 800.f) / (game_width / 2.0f)) - 1.0f;
-	normXY.y = ((XY.y - 450.f) / (game_height / 2.0f)) - 1.0f;
-	return normXY;
-}
-
-
-//Item pickup/drop system
-void PickUpItem(Item& item, float& itemX, float& itemY, float& itemScale) {
-	if (inventoryItem == nullptr) { // Check if inventory is free
-		inventoryItem = &item;  // Store reference to the item
-		item.isPickedUp = true; //mark the item as picked up
-
-		//display message on game screen (UI)
-		inventoryMessage = "Inventory: " + item.name;
-
-		// Visually show item in the "backpack" (UI) (top left corner of screen)
-		itemScale = 80.f; 
-		itemX = -(AEGfxGetWindowWidth() / 2.0f) + itemScale;
-		itemY = (AEGfxGetWindowHeight() / 2.0f) - itemScale;
-	}
-	else {
-		inventoryMessage = "You are already holding an item!";
-	}
-}
-
-
-
-void DropItem() {
-	if (inventoryItem != nullptr) {  // Check if holding an item
-		
-		//display message on screen
-		inventoryMessage = "Inventory: Empty";
-
-		// Reset item's pickup status
-		inventoryItem->isPickedUp = false;
-
-		// Drop item at player's feet
-		if (inventoryItem == &screwDriver) {
-			screwdriver_scale = 50.f;
-			ScrewdriverXY.x = player->pos.x;
-			ScrewdriverXY.y = player->pos.y - 25.f;
-		}
-
-		// Add more items here (e.g. keys)
-		if (inventoryItem == &redKey){
-			redkey_scale = 50.f;
-			redKeyXY.x = player->pos.x;
-			redKeyXY.y = player->pos.y - 25.f;
-		}
-
-		if (inventoryItem == &greenKey){
-			greenkey_scale = 50.f;
-			greenKeyXY.x = player->pos.x;
-			greenKeyXY.y = player->pos.y - 25.f;
-		}
-		
-		if (inventoryItem == &blueKey){
-			bluekey_scale = 50.f;
-			blueKeyXY.x = player->pos.x;
-			blueKeyXY.y = player->pos.y - 25.f;
-		}
-
-
-		inventoryItem = nullptr;  // Empty inventory slot (set to 0)
-	}
-	else {
-		inventoryMessage = "You are not holding anything!";
-	}
-}
-
-
-//unlock door function to check if current item id matches the door id
-void UnlockDoor(Item& item, Door& door) {
-
-	if (door.isOpen) {
-		std::cout << door.name << " is already unlocked" << "\n"; //check if working, maybe need to change to display message on game screen
-		return;
-	}
-
-	if (item.isPickedUp && item.id == door.id) { //check if isPickedUP = true and item id matches door id
-		
-		door.isOpen = true;
-
-		if (inventoryItem == &redKey) {
-			redkey_scale = 0.f; //visually disappear
-			inventoryItem->isPickedUp = false; //reset that item status
-		}
-
-		//do similar case for green key
-		if (inventoryItem == &greenKey) {
-			greenkey_scale = 0.f; //visually disappear
-			inventoryItem->isPickedUp = false; //reset that item status
-		}
-
-		//same for blue key
-		if (inventoryItem == &blueKey) {
-			bluekey_scale = 0.f; //visually disappear
-			inventoryItem->isPickedUp = false; //reset that item status
-		}
-
-		//display message after key has been used to unlock door
-		inventoryMessage = "Inventory: Empty";
-		std::cout << door.name << " UNLOCKED" << "\n";
-
-		inventoryItem = nullptr; //set the inventory back to empty
-	}
-	else {
-		std::cout << "Invalid key, find the correct key for this door" << "\n";
-	}
-}
-
+//AEVec2 normalizeXY(AEVec2 XY)
+//{
+//	AEVec2 normXY = { 0, 0 };
+//	normXY.x = ((XY.x + 800.f) / (game_width / 2.0f)) - 1.0f;
+//	normXY.y = ((XY.y - 450.f) / (game_height / 2.0f)) - 1.0f;
+//	return normXY;
+//}
 
 
 void GameInit()
@@ -312,10 +205,10 @@ void GameInit()
 	game_height = static_cast<float>(AEGfxGetWindowHeight());
 
 	entity_manager = new Entity_Manager();
+	entity_manager->readFromFile();
 
 	InitPlayer(entity_manager);
 	InitEnemy(entity_manager, "");
-
 
 	RenderCircle();
 	RenderVisionCone();
@@ -685,7 +578,7 @@ void GameUpdate()
 			// Abilities: Venting
 			//if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 			// if u press E and its touching the screwdriver, u got the key
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &ScrewdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 			{
 				PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale);
 			}
@@ -714,9 +607,8 @@ void GameUpdate()
 			// if you have the key and press G, you drop the key at ur feet
 			if (AEInputCheckTriggered(AEVK_G))
 			{
-			
-				DropItem(towelXY, screwdriverXY,redKeyXY,greenKeyXY,blueKeyXY,player);
-
+				DropItem(towelXY, screwdriverXY, redKeyXY, greenKeyXY, blueKeyXY, old_player);
+				// old_player
 			}
 
 			//Check interaction with door (RED)
@@ -761,7 +653,7 @@ void GameUpdate()
 			if (AEInputCheckReleased(AEVK_E))
 			{
 				//UseVent(player, vent, ability_item, screwdriver_state); STILL A WOKE IN PROGRESS
-				hiding(player, BoxXY, box_scale, box_state);
+				hiding(old_player, BoxXY, (int)box_scale, box_state);
 			}
 			/* Notes for myself: - make all item into a enum, then make a struct for its XY,scale and anything else.
 			*					 - make all pick up item into a a single function (for loop of item?)
@@ -772,19 +664,19 @@ void GameUpdate()
 			
 			//player and enemy 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			EnemyAutoMovement();
-			PlayerControl(&player);
+			//EnemyAutoMovement();
+			PlayerControl();
 			//DrawPlayerPosition(circleMesh, circleTransforms, &player);  // sticking sprite to player instead of drawing player
 			if (AEInputCheckCurr(AEVK_W))
-				sprite_manager->play("playerRun", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->UP);
+				sprite_manager->play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, sprite_manager->UP);
 			else if (AEInputCheckCurr(AEVK_A))
-				sprite_manager->play("playerRun", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->LEFT);
+				sprite_manager->play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, sprite_manager->LEFT);
 			else if (AEInputCheckCurr(AEVK_S))
-				sprite_manager->play("playerRun", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->DOWN);
+				sprite_manager->play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, sprite_manager->DOWN);
 			else if (AEInputCheckCurr(AEVK_D))
-				sprite_manager->play("playerRun", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->RIGHT);
+				sprite_manager->play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, sprite_manager->RIGHT);
 			else // play idle
-				sprite_manager->play("playerIdle", dt, player.radius, player.radius, player.position.x, player.position.y, sprite_manager->IDLE);
+				sprite_manager->play("playerIdle", dt, player->radius, player->radius, player->pos.x, player->pos.y, sprite_manager->IDLE);
 				
 			//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			//PlayerControl(&player);
@@ -822,7 +714,7 @@ void GameUpdate()
 				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
 			};
 			//UpdateGuards(entity_manager, mockMap);
-			DrawPlayerPosition(circleMesh, circleTransforms);
+			//DrawPlayerPosition(circleMesh, circleTransforms); / its drawing over sprite
 			//DrawStaticVisionCone(visionConeMesh, visionConeTransforms, entity_manager);	
 			DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 			DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);

@@ -41,7 +41,7 @@ void UseVent(Player& player, Vent& vent , Ability_Item& item1 ,bool& screwdriver
 void hiding(Player& player, AEVec2 BoxXY, int box_scale, bool& box_state)
 {
 	AEVec2 Player_XY = { player.position.x, player.position.y };
-	if (AETestRectToRect(&Player_XY, player.radius, player.radius, &BoxXY, box_scale, box_scale))
+	if (AETestRectToRect(&Player_XY, player.radius, player.radius, &BoxXY, (f32)box_scale, (f32)box_scale))
 	{
 		if (box_state == false)
 		{

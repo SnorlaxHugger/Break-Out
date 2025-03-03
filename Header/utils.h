@@ -19,3 +19,4 @@ AEVec2 World_to_NormalisedCoordinate(float x, float y);
 f32 Calc_Dist_P2P(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y);
 AEVec2 Calc_MidPoint(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y);
 
+void RenderVisionCone(AEGfxVertexList* visionConeMesh);

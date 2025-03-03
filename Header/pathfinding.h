@@ -1,6 +1,7 @@
 #pragma once
-
 // Clem pathfinding
+
+#include "entityManager.h"
 
 class PriorityQueue {
 public:
@@ -348,7 +349,7 @@ public:
 	}
 
 	// eats start(src) and end(dst) ids and Player& of chaser and runner with dt
-	void AStar(std::pair<int, f32> src, std::pair<int, f32> dst, Player& entity, f32 dt, Player& targetEntity) 
+	void AStar(std::pair<int, f32> src, std::pair<int, f32> dst, Entity* srcEntity, f32 dt, Entity* targetsrcEntity) 
 	{   
 		int srcID = src.first; int dstID = dst.first;
 		if (srcID < 0 || dstID < 0) // means invalid node
@@ -406,49 +407,49 @@ public:
 			Node* targetNode = get_node(path[currTargetIdx]);
 			if (targetNode)
 			{
-				float dirX = targetNode->pos.x - entity.position.x;
-				float dirY = targetNode->pos.y - entity.position.y;
+				float dirX = targetNode->pos.x - srcEntity->pos.x;
+				float dirY = targetNode->pos.y - srcEntity->pos.y;
 
-				float dist = sqrt(Calc_Dist_P2P(abs(entity.position.x + 800.f), abs(entity.position.y - 450.f), abs(targetNode->pos.x + 800.f), abs(targetNode->pos.y - 450.f)));
+				float dist = sqrt(Calc_Dist_P2P(abs(srcEntity->pos.x + 800.f), abs(srcEntity->pos.y - 450.f), abs(targetNode->pos.x + 800.f), abs(targetNode->pos.y - 450.f)));
 
-				if (dist >= nodeReachThreshold) // if entity hvaent reached
+				if (dist >= nodeReachThreshold) // if srcEntity hvaent reached
 				{
 					if (dist > 0)
 					{
 						float normX = dirX / dist;
 						float normY = dirY / dist;
 
-						entity.position.x += normX * speed * dt;
-						entity.position.y += normY * speed * dt;
+						srcEntity->pos.x += normX * speed * dt;
+						srcEntity->pos.y += normY * speed * dt;
 					}
 				}
 				else // reached
 					++currTargetIdx;
 			}
 		}
-		else  // Move towards the Target Entity after reaching target node
+		else  // Move towards the Target srcEntity after reaching target node
 		{
-			float dirX = targetEntity.position.x - entity.position.x;
-			float dirY = targetEntity.position.y - entity.position.y;
+			float dirX = targetsrcEntity->pos.x - srcEntity->pos.x;
+			float dirY = targetsrcEntity->pos.y - srcEntity->pos.y;
 
-			float dist2targetEntity = sqrt(Calc_Dist_P2P(entity.position.x, entity.position.y, targetEntity.position.x, targetEntity.position.y));
+			float dist2targetsrcEntity = sqrt(Calc_Dist_P2P(srcEntity->pos.x, srcEntity->pos.y, targetsrcEntity->pos.x, targetsrcEntity->pos.y));
 
-			if (dist2targetEntity > entity.radius)
-				if (dist2targetEntity > dist2escape)
+			if (dist2targetsrcEntity > srcEntity->radius)
+				if (dist2targetsrcEntity > dist2escape)
 				{
 					if (currTargetIdx > 0)
 						--currTargetIdx; // goes back to prev node
 				}
 				else
-					if (dist2targetEntity > 0) // move to player
+					if (dist2targetsrcEntity > 0) // move to player
 					{
 						if (squaredDistChaser2node < chaser2farThreshold)
 						{
-							float normX = dirX / dist2targetEntity;
-							float normY = dirY / dist2targetEntity;
+							float normX = dirX / dist2targetsrcEntity;
+							float normY = dirY / dist2targetsrcEntity;
 
-							entity.position.x += normX * speed * dt;
-							entity.position.y += normY * speed * dt;
+							srcEntity->pos.x += normX * speed * dt;
+							srcEntity->pos.y += normY * speed * dt;
 						}
 						else
 						{
@@ -526,11 +527,11 @@ public:
 
 	// to start pathfinding just calll this func 
 	// ret nth -- it does all the pathfinding stuff
-	void Chaser2Runner(Player& chaser, Player& runner, bool enable, s8& font, f32 dt)
+	void Chaser2Runner(Entity* chaser, Entity* runner, bool enable, s8& font, f32 dt)
 	{
-		std::pair<int, f32> chaserID = link_Entity(chaser.position, enable, font);
-		std::pair<int, f32> runnerID = link_Entity(runner.position, enable, font);
-		
+		std::pair<int, f32> runnerID = link_Entity(runner->pos, enable, font);
+		std::pair<int, f32> chaserID = link_Entity(chaser->pos, enable, font);
+
 		if (node_num > 0)
 			AStar(chaserID, runnerID, chaser, dt, runner);
 	}
