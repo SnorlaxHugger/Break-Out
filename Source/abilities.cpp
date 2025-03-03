@@ -1,25 +1,28 @@
 #include "pch.h"
 
-void UseVent(Player& player, Vent& vent, Ability_Item& item, bool& screwdriver_state)
+//Entity* player
+//player -> pos.x
+void UseVent(Entity* player, Vent& vent, Ability_Item& item, bool& screwdriver_state)
 {
-	UNREFERENCED_PARAMETER(vent);
+	UNREFERENCED_PARAMETER(vent); 
+	AEVec2 Player_XY = {player->pos.x, player->pos.y};
 	AEVec2 Vent1_XY = { vent.position1.x, vent.position1.y };
 	AEVec2 Vent2_XY = { vent.position2.x, vent.position2.y };
 	AEVec2 Screw_XY = { item.position.x, item.position.y };
 
 	if (screwdriver_state == true)
 	{
-		if (AETestRectToRect(&Player_XY, player.radius, player.radius, &Vent2_XY, vent.scale, vent.scale))
+		if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Vent2_XY, vent.scale, vent.scale))
 		{
-			player.position.x = vent.position1.x;
-			player.position.y = vent.position1.y;
+			player->pos.x = vent.position1.x;
+			player->pos.y = vent.position1.y;
 		}
 	}
 
-		else if (AETestRectToRect(&Player_XY, player.radius, player.radius, &Vent1_XY, vent.scale, vent.scale))
+		else if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Vent1_XY, vent.scale, vent.scale))
 		{
-			player.position.x = vent.position2.x;
-			player.position.y = vent.position2.y;
+			player->pos.x = vent.position2.x;
+			player->pos.y = vent.position2.y;
 		}
 	}
 
@@ -32,17 +35,17 @@ void UseVent(Player& player, Vent& vent, Ability_Item& item, bool& screwdriver_s
 
 
 //void hiding(Player& player, AEVec2 Box, bool& box_state)
-void hiding(Player& player, AEVec2 BoxXY, int box_scale, bool& box_state)
+void hiding(Entity* player, AEVec2 Box, int box_scale, bool& box_state)
 {
-	AEVec2 Player_XY = { player.position.x, player.position.y };
-	if (AETestRectToRect(&Player_XY, player.radius, player.radius, &BoxXY, (f32)box_scale, (f32)box_scale))
+	AEVec2 Player_XY = { player->pos.x, player->pos.y };
+	if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Box, (f32)box_scale, (f32)box_scale))
 	{
 		if (box_state == false)
 		{
 			box_state = true;				//box is now in use
-			player.radius = 0.f;			//player goes "inside box"
-			player.position.x = BoxXY.x;	//player is inside box
-			player.position.y = BoxXY.y;	//player is inside box
+			player->radius = 0.f;			//player goes "inside box"
+			player->pos.x = Box.x;	//player is inside box
+			player->pos.x = Box.y;	//player is inside box
 			return;
 		}
 
@@ -51,9 +54,9 @@ void hiding(Player& player, AEVec2 BoxXY, int box_scale, bool& box_state)
 	if (box_state == true)
 	{
 		box_state = false;						 //box can be used again
-		player.radius = 25.f;					 //give back original size (how to get it from player.radius)
-		player.position.x = BoxXY.x;			 //return player to infront of the box
-		player.position.y = BoxXY.y - box_scale; //return player to infront of the box
+		player->radius = 25.f;					 //give back original size (how to get it from player.radius)
+		player->pos.x = Box.x;			 //return player to infront of the box
+		player->pos.y = Box.y - box_scale; //return player to infront of the box
 		return;
 	}
 

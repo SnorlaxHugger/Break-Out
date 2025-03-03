@@ -12,5 +12,7 @@ struct Ability_Item {
 	bool status;	   // if status = true, item is in used, if status = false, item is not in use
 };
 
-void UseVent(Player& player, Vent& vent, Ability_Item& item1, bool& screwdriver_state);
-void hiding(Player& player, AEVec2 BoxXY, int box_scale, bool& box_state);
+
+
+void UseVent(Entity* player, Vent& vent, Ability_Item& item1, bool& screwdriver_state);
+void hiding(Entity* player, AEVec2 BoxXY, int box_scale, bool& box_state);
