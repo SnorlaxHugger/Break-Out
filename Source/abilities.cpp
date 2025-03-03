@@ -9,6 +9,7 @@ Ability_Item Towel = {};
 
 void UseVent(Player& player, Vent& vent , Ability_Item& item1 ,bool& screwdriver_state)
 {
+	UNREFERENCED_PARAMETER(vent);
 	AEVec2 Player_XY = { player.position.x, player.position.y };
 	AEVec2 Vent1_XY = { vent_pair1.position1.x, vent_pair1.position1.y };
 	AEVec2 Vent2_XY = { vent_pair1.position2.x, vent_pair1.position2.y };

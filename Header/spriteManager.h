@@ -150,6 +150,21 @@ public:
 
 	}
 
+	void handlePlayer(f64 dt)
+	{
+		if (AEInputCheckCurr(AEVK_W))
+			play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, UP);
+		else if (AEInputCheckCurr(AEVK_A))
+			play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, LEFT);
+		else if (AEInputCheckCurr(AEVK_S))
+			play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, DOWN);
+		else if (AEInputCheckCurr(AEVK_D))
+			play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, RIGHT);
+		else // play idle
+			play("playerIdle", dt, player->radius, player->radius, player->pos.x, player->pos.y, IDLE);
+
+	}
+
 
 	/*  list of sprite names XD cos i have goldfish memory
 	* 

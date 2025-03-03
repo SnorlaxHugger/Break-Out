@@ -7,26 +7,24 @@
 //==================================================//
 
 
+	// Definition of pointer and inventory message
+	Item* inventoryItem = nullptr;						// The starting inventory is empty
+	std::string inventoryMessage = "Inventory: Empty";  // Default inventory message displayed on screen
 
-// Definition of pointer and inventory message
-Item* inventoryItem = nullptr;						// The starting inventory is empty
-std::string inventoryMessage = "Inventory: Empty";  // Default inventory message displayed on screen
 
+	// Definitions and deafult init of the item struct for keys
+	Item redKey = { "Red Key", false, ITEM_RED_KEY };
+	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY };
+	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY };
+	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER };
+	Item towel = { "Towel", false ,ITEM_TOWEL };
 
-// Definitions and deafult init of the item struct for keys
-Item redKey = { "Red Key", false, ITEM_RED_KEY };
-Item greenKey = { "Green Key", false, ITEM_GREEN_KEY };
-Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY };
-Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER};
-Item towel = { "Towel", false ,ITEM_TOWEL};
-
-// definitions of other variable
-f32 screwdriver_scale = 50.f;
-f32 towel_scale = 50.f;
-f32 redkey_scale = 50.f;
-f32 greenkey_scale = 50.f;
-f32 bluekey_scale = 50.f;
-
+	// definitions of other variable
+	f32 screwdriver_scale = 50.f;
+	f32 towel_scale = 50.f;
+	f32 redkey_scale = 50.f;
+	f32 greenkey_scale = 50.f;
+	f32 bluekey_scale = 50.f;
 
 //==================================================//
 //Functions Definition for things relating to items//
@@ -50,8 +48,6 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale) {
 		inventoryMessage = "You are already holding an item!";
 	}
 }
-
-
 
 // Drop item from inventory
 void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player) {

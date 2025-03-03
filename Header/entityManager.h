@@ -23,8 +23,16 @@ public:
 	int id; // 1 to 100+ ( 0 is used as null )
 	bool isPlayer; // true means is player, false is enemy
 	f32 visionDirection; // entity facing direction
+	bool exposed;
 
-	Entity(int id = 0, bool isPlayer = false, AEVec2 pos = { 0,0 }, f32 radius = 8.f, f32 visionDirection = 0.f) : pos{ pos }, radius{ radius }, id{ id }, isPlayer{ isPlayer }, visionDirection{ visionDirection } {};
+	Entity(
+		int id = 0, bool isPlayer = false,
+		AEVec2 pos = { 0,0 }, f32 radius = 8.f, f32 visionDirection = 0.f) 
+		: 
+		pos{ pos }, radius{ radius },
+		id{ id }, isPlayer{ isPlayer },
+		visionDirection{ visionDirection },
+		exposed{ false } {};
 
 	f32 diameter()
 	{
@@ -32,18 +40,32 @@ public:
 	}
 };
 
+enum deadEntityType {VENT, BOX, KEY, DOOR, MISC};
+
+class deadEntity {
+public:
+	std::string strID;
+	AEVec2 pos; // XY pos ( 0,0 ) being center
+	bool exposed;
+	deadEntityType type;
+
+	deadEntity(std::string strID, AEVec2 pos, bool exposed, deadEntityType type) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type } {};
+};
+
 class Entity_Manager {
 public:
 	std::vector<Entity*> entities; // not stored by index & unsorted/unordered
 	std::vector<int> valid_ids; // not stored by index & unsorted/unordered
-
+	std::vector<deadEntity*> dead_entities; // to store items and other blocks/walls also not stored by index & unsorted/unordered
+	
 	// no ctor
 	~Entity_Manager() // dtor
 	{
 		for (Entity* e : entities)
-		{
 			delete e;
-		}
+
+		for (deadEntity* de : dead_entities)
+			delete de;
 	}
 
 	int sizeOfIds()
@@ -73,6 +95,16 @@ public:
 	int getIdByEntity(Entity* en)
 	{
 		return en->id;
+	}
+
+	void add_deadEntity(std::string strID, f32 x, f32 y, deadEntityType type)
+	{
+		for (deadEntity* e: dead_entities)
+			if (e->strID == strID) // means alr exist
+				return;
+
+		deadEntity* newDeadEntity = new deadEntity(strID, { x,y }, false, type);
+		dead_entities.push_back(newDeadEntity);
 	}
 
 	// adds an entity returns id of entity created
@@ -121,7 +153,7 @@ public:
 
 	void saveToFile() 
 	{
-		std::ofstream file{ "entityALL.txt" };
+		std::ofstream file{ "Assets/entityALL.txt" };
 		if (!file)
 		{
 			//std::cerr << "Error writing file" << std::endl;
@@ -143,7 +175,7 @@ public:
 	void readFromFile()
 	{
 		clean();
-		std::ifstream file("entityALL.txt" );
+		std::ifstream file("Assets/entityALL.txt" );
 		if (!file)
 		{
 			//std::cerr << "Error reading file" << std::endl;

@@ -24,6 +24,7 @@ namespace{
 
 	Graph* graph;
 	Entity_Manager* entity_manager;
+	spriteManager* sprite_manager;
 
 //// player for testing ////
 	AEMtx33 circleTransforms[3] = { 0 };
@@ -40,12 +41,17 @@ void EditInit()
 
 	graph = new Graph();
 	graph->visible = true;
+	graph->readFromFile();
 
 	entity_manager = new Entity_Manager();
 	entity_manager->readFromFile();
 
 	InitPlayer(entity_manager);
 	InitEnemy(entity_manager, "");
+
+	sprite_manager = new spriteManager();
+	sprite_manager->load("Assets/Sprites/player_running.png", "playerRun", 1, 6, 6);
+	sprite_manager->load("Assets/Sprites/player_idle.png", "playerIdle", 1, 6, 6);
 
 	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 	nodeTex = AEGfxTextureLoad("Assets/Textures/node.png");
@@ -99,8 +105,7 @@ void EditUpdate()
 
 	////////////// pause menu ////////////////
 	if (pause_menu) // games paused
-	{              // idk how make game paused with translucent overlay .-. so heres a normal pause menu
-
+	{    
 		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 		AEMtx33 pause_scale = { 0 };
 		AEMtx33Scale(&pause_scale, (game_width * 0.5f), (game_height * 0.30f));
@@ -136,9 +141,9 @@ void EditUpdate()
 		// exit button 
 		std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
 		if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
-			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+			AEGfxPrint(Font, "Back to Game", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
 		else
-			AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+			AEGfxPrint(Font, "Back to Game", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 
 		if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
@@ -154,7 +159,7 @@ void EditUpdate()
 			// todo - add how to play  prob a gif?
 
 		if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
-			ChangeState(MenuInit, MenuUpdate, MenuExit);
+			ChangeState(GameInit, GameUpdate, GameExit);
 
 #else
 
@@ -241,33 +246,28 @@ void EditUpdate()
 		if (AEInputCheckTriggered(AEVK_O)) // to hide UI
 			draw_UI = !draw_UI;
 
+		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+		//DrawPlayerPosition(circleMesh, circleTransforms);
+		PlayerControl();
+		DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+		sprite_manager->handlePlayer(dt);
 
-	////////////////// Player Test //////////////////
-		if(draw_playerLink)
+		for (Entity* guard : entity_manager->entities)
 		{
-			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			DrawPlayerPosition(circleMesh, circleTransforms);
-			PlayerControl();
-			DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
-
-			for (Entity* guard : entity_manager->entities)
+			if (!guard->isPlayer)
 			{
-				if (!guard->isPlayer)
-				{
-					graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
-				}
+				graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
 			}
 		}
-		
 
 		if (AEInputCheckTriggered(AEVK_L)) // to hide player link thingy
 			draw_playerLink = !draw_playerLink;
-	/////////////// End of Player Test ///////////////
+
 
 	if(draw_UI)
 	{
 		// tutorial text XD
-			//AEGfxPrint(Font, "Auto Saves on Exit!", -0.1f, -0.95f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		//AEGfxPrint(Font, "Auto Saves on Exit!", -0.1f, -0.95f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		AEGfxPrint(Font, "<+> to Add Node", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		AEGfxPrint(Font, "<-> to Remove Node", -0.95f, -0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		AEGfxPrint(Font, "<L Click> to Drag n Drop Nodes", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
@@ -279,13 +279,17 @@ void EditUpdate()
 	}
 
 
-	////////////////// Entity Manager Test //////////////////
-	int eID = 0;
-	if (AEInputCheckTriggered(AEVK_H))
-		eID = entity_manager->add();
+	////////////////// Entity Manager Demo //////////////////
+	if (AEInputCheckTriggered(AEVK_H) && entity_manager->numOfEntities() > 0)
+	{
+		int lastEID = entity_manager->valid_ids.back();
+		if(entity_manager->getEntityById(lastEID)->isPlayer == false)
+			entity_manager->kill(lastEID);
+	}
 	if (AEInputCheckTriggered(AEVK_G))
-		entity_manager->kill(eID);
-	/////////////// End of Entity Manager Test ///////////////
+		entity_manager->add();
+
+	/////////////// End of Entity Manager Demo ///////////////
 
 		if (AEInputCheckTriggered(AEVK_ESCAPE)) {
 			pause_menu = !pause_menu;
@@ -305,6 +309,8 @@ void EditExit()
 		entity_manager->kill(entities->id);
 	}
 	delete entity_manager;
+
+	delete sprite_manager;
 
 	pause_menu = false;
 

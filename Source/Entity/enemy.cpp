@@ -96,7 +96,8 @@ void InitTestMode(Entity_Manager* entity_manager, int numGuards) {
 
 void DrawEnemyPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms, Entity_Manager* entity_manager) {
 	for (Entity* guard : entity_manager->entities) {
-		if (!guard->isPlayer) {
+		if (!guard->isPlayer && guard->exposed) {
+			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			AEGfxSetColorToMultiply(1.f, 0.016f, 0.016f, 1.f); // Red Color
 
 			AEMtx33 scale, tran, rot;
@@ -177,6 +178,7 @@ void UpdateGuards(Entity_Manager* entity_manager, const std::vector<std::vector<
 void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager) {
 	for (Entity* guard : entity_manager->entities) {
 		if (!guard->isPlayer) {
+			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			float rotation = guard->visionDirection;
 
 			// Set the position and radius of the vision cone
@@ -211,7 +213,8 @@ float GetRotationAngle(f32 enemyDirection) {
 
 void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager) {
 	for (Entity* guard : entity_manager->entities) {
-		if (!guard->isPlayer) {
+		if (!guard->isPlayer && guard->exposed) {
+			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			// Calculate the current rotation angle
 			f32 rotation = GetRotationAngle(guard->visionDirection);
 

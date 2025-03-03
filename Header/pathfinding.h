@@ -139,7 +139,7 @@ public:
 	{
 		clearNodes();
 
-		std::ifstream file("navMesh.txt");
+		std::ifstream file("Assets/navMesh.txt");
 		if (!file) 
 		{
 			//std::cerr << "Error reading file" << std::endl;
