@@ -5,11 +5,21 @@ namespace {
 	Player old_player;
 	spriteManager* sprite_manager;
 	Timer* timer;
-	Vent vent;
-	Ability_Item ability_item;
 	//Player player;
 	Entity_Manager* entity_manager;
 	//Entity* player;
+
+	// to add: Vent name_here { X-axis, Y-axis, scale , X-axis of 2nd vent, Y-axis of 2nd vent}
+	Vent vent_pair1 = { 400.f, -75.f, 100.f , -400.f, -75.f };
+
+
+	// to add: Ability_Item name_here { X-axis, Y-axis, scale,status}
+	Ability_Item screwdriver = { 0.f,50.f,50.f,false };
+	Ability_Item towel = {};
+
+	// to add: Object name_here { X-axis, Y-axis, scale}
+	Object box1 = { 0.f,250.f,100.f,false };
+
 	
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
 	AEGfxVertexList* rect_mesh = nullptr;
@@ -36,22 +46,6 @@ namespace {
 	AEVec2 spotlightXY = { 0, 0 };
 
 	///////////////////////////////// Abilities + items var init ////////////////////////////////
-	// Rachel pls make a struct/class for ur ability var
-	// pls make neat :D 
-	f32 vent1_scale = 100.f;
-	f32 vent1_tranx = 400.f;
-	f32 vent1_trany = -75.f;
-	f32 vent2_scale = 100.f;
-	f32 vent2_tranx = -400.f;
-	f32 vent2_trany = -75.f;
-	f32 box_scale = 100.f;
-	f32 box_tranx = 0.f;
-	f32 box_trany = 250.f;
-	//f32 screwdriver_scale = 50.f;
-	f32 screwdriver_tranx = 0.f;
-	f32 screwdriver_trany = 50.f;
-	f32 towel_tranx = 0.f;
-	f32 towel_trany = 50.f;
 
 	//keys var
 	//f32 redkey_scale = 50.f;
@@ -88,18 +82,12 @@ namespace {
 	f32 trans_x = -400.0f;
 	f32 trans_y = -100.0f;
 
-	AEVec2 PlayerXY = { old_player.position.x, old_player.position.y };
-	AEVec2 screwdriverXY = { screwdriver_tranx, screwdriver_trany };
-	AEVec2 towelXY = { towel_tranx,towel_trany };
-	
-
-	//Vents
-	//AEVec2 PlayerXY;
-	AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
-	AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
-
-	//Object to hide in
-	AEVec2 BoxXY = { box_tranx, box_trany };
+	//XY coords
+	AEVec2 screwdriverXY = { screwdriver.position.x, screwdriver.position.y };
+	AEVec2 towelXY = { 0.f,0.f };
+	AEVec2 Vent1XY = { vent_pair1.position1.x, vent_pair1.position1.y };
+	AEVec2 Vent2XY = { vent_pair1.position2.x, vent_pair1.position2.y };
+	AEVec2 BoxXY = { box1.position.x, box1.position.y };
 
 	//keys
 	AEVec2 redKeyXY = { redkey_tranx, redkey_trany };
@@ -476,8 +464,8 @@ void GameUpdate()
 							//vent 1 mesh
 							AEMtx33 scale, translate, transform;
 							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, vent1_scale, vent1_scale);
-							AEMtx33Trans(&translate, vent1_tranx, vent1_trany);
+							AEMtx33Scale(&scale, vent_pair1.scale, vent_pair1.scale);
+							AEMtx33Trans(&translate, vent_pair1.position1.x, vent_pair1.position1.y);
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 							//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
@@ -489,8 +477,8 @@ void GameUpdate()
 							//vent 2 mesh
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
 							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, vent2_scale, vent2_scale);
-							AEMtx33Trans(&translate, vent2_tranx, vent2_trany);
+							AEMtx33Scale(&scale, vent_pair1.scale, vent_pair1.scale);
+							AEMtx33Trans(&translate, vent_pair1.position2.x, vent_pair1.position2.y);
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 							//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
@@ -504,8 +492,8 @@ void GameUpdate()
 						//box mesh
 						AEMtx33 scale, translate, transform; //to store the resultant matrices
 						AEMtx33Identity(&transform);
-						AEMtx33Scale(&scale, box_scale, box_scale);
-						AEMtx33Trans(&translate, box_tranx, box_trany);
+						AEMtx33Scale(&scale, box1.scale, box1.scale);
+						AEMtx33Trans(&translate, box1.position.x, box1.position.y);
 						AEMtx33Concat(&transform, &translate, &scale);
 						AEGfxSetTransform(transform.m);
 						//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
@@ -650,9 +638,10 @@ void GameUpdate()
 		// Abilities: Venting
 		//if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 		// if u press E and its touching the screwdriver, u got the key
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver.scale, screwdriver.scale) && inventoryItem == nullptr)
 		{
-			PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale);
+			PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver.scale);
+			screwdriver.status = true;
 		}
 
 		//if press E, check for the other color keys (RED)
@@ -680,6 +669,7 @@ void GameUpdate()
 		if (AEInputCheckTriggered(AEVK_G))
 		{
 			DropItem(towelXY, screwdriverXY, redKeyXY, greenKeyXY, blueKeyXY, old_player);
+			screwdriver.status = false;
 			// old_player
 		}
 
@@ -706,26 +696,26 @@ void GameUpdate()
 
 
 		// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
-		if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent2XY, vent2_scale, vent2_scale))
-		{
-			player->pos.x = 400.f; // name it vent 2 next time
-			player->pos.y = -75.f;
-		}
+		//if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent2XY, vent2_scale, vent2_scale))
+		//{
+		//	player->pos.x = 400.f; // name it vent 2 next time
+		//	player->pos.y = -75.f;
+		//}
 
-		//for vent 2 
-		if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent1XY, vent1_scale, vent1_scale))
-		{
-			player->pos.x = -400.f; // name it vent 1 next time
-			player->pos.y = -75.f;
-		}
+		////for vent 2 
+		//if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent1XY, vent1_scale, vent1_scale))
+		//{
+		//	player->pos.x = -400.f; // name it vent 1 next time
+		//	player->pos.y = -75.f;
+		//}
 
 
 
 		//new hiding system 
 		if (AEInputCheckReleased(AEVK_E))
 		{
-			//UseVent(player, vent, ability_item, screwdriver_state); STILL A WOKE IN PROGRESS
-			hiding(old_player, BoxXY, (int)box_scale, box_state);
+			UseVent(player, vent_pair1, screwdriver, screwdriver.status); //STILL A WOKE IN PROGRESS
+			hiding(player, BoxXY, box1.scale, box1.status);
 		}
 		/* Notes for myself: - make all item into a enum, then make a struct for its XY,scale and anything else.
 		*					 - make all pick up item into a a single function (for loop of item?)
