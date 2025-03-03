@@ -17,6 +17,6 @@ class Entity;
 
 void InitPlayer(Entity_Manager* entity_manager);
 void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms);
-void PlayerControl(Player* player, const Map* map);
+void PlayerControl(const Map* map);
 
 extern Entity* player; // Declare the global player pointer

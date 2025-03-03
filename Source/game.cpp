@@ -1,8 +1,6 @@
 #include "pch.h"
 
 
-// Declare the currentMap pointer as extern
-extern Map* currentMap;  // Declaring the currentMap variable that is defined in map.cpp
 
 int LEVELFLAG = 0;
 
@@ -13,9 +11,7 @@ namespace {
 	Timer* timer;
 	Vent vent;
 	Ability_Item ability_item;
-	//Player player;
 	Entity_Manager* entity_manager;
-	//Entity* player;
 	
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
 	AEGfxVertexList* rect_mesh = nullptr;
@@ -746,11 +742,10 @@ void GameUpdate()
 		//player and enemy 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		//EnemyAutoMovement();
-		PlayerControl(PlayerControl(&player,currentMap););
+		PlayerControl(currentMap);
 		//DrawPlayerPosition(circleMesh, circleTransforms, &player);  // sticking sprite to player instead of drawing player
 
 		//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		//PlayerControl(&player);
 		//DrawOtherMesh(); // to store any other mesh 
 		//DrawPlayerPosition(circleMesh, circleTransforms, &player);
 		//DrawItemAbovePlayer();// to draw any item that needs to be ontop of player
@@ -772,7 +767,6 @@ void GameUpdate()
 		// }
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		//PlayerControl();
 		std::vector<std::vector<char>> mockMap = {
 			{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
 			{'#', '0', '0', '0', '0', '0', '0', '0', '0', '0'},
@@ -790,7 +784,6 @@ void GameUpdate()
 
 		//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
 
-		//PlayerControl();
 		//// Calculate the distance between the player and the spotlight center aka mouse for now
 		//f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player->radius);
 		//// only when in "spotlight" it renders
@@ -829,11 +822,6 @@ void GameExit()
 	delete sprite_manager;
 	delete timer;
 
-	// Clean up the current map
-	if (currentMap) {
-		delete currentMap;
-		currentMap = nullptr; // Set to nullptr after deletion
-	}
 
 	// Unload textures and free the mesh
 	UnloadTextures();

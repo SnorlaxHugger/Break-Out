@@ -63,9 +63,9 @@ double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.0;
 
 
 // Check if the player can move without colliding with walls or obstacles
-bool CanMove(const Player& player, const Map* map, float deltaX, float deltaY) {
-    float newPosX = static_cast<float>(player.position.x) - static_cast<float>(offsetX) + deltaX;
-    float newPosY = static_cast<float>(player.position.y) - static_cast<float>(offsetY) + deltaY;
+bool CanMove(const Map* map, float deltaX, float deltaY) {
+    float newPosX = static_cast<float>(player->pos.x) - static_cast<float>(offsetX) + deltaX;
+    float newPosY = static_cast<float>(player->pos.y) - static_cast<float>(offsetY) + deltaY;
 
     int playerTileX = static_cast<int>(newPosX / TILE_SIZE);
     int playerTileY = static_cast<int>(newPosY / TILE_SIZE);
