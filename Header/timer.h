@@ -25,11 +25,11 @@ public:
 		time_elapsed += dt;
 	}
 
-	void printTimer(s8& font)
+	void printTimer(s8 font)
 	{
 		char time[32];
 		sprintf_s(time, "%.2f", time_elapsed);
-		AEGfxPrint(font, time, -0.1f, -0.95f, 1.f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(font, time, -0.06f, 0.94f, 0.5f, 1.f, 1.f, 1.f, 1.f);
 	}
 
 	// to be called every frame

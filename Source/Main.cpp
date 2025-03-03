@@ -25,16 +25,27 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     _CrtMemState sNew;
     _CrtMemState sDiff;
     _CrtMemCheckpoint(&sOld); //take a snapshot
+
+    // Initialize the engine
+    AESysInit(hInstance, nCmdShow, 1600, 900, 1, 60, false, NULL);
+    AESysSetWindowTitle("BREAK OUT");
+    const char* iconFile("Assets/Icon/icon.ico");
+    AESysSetWindowIcon(iconFile, 32, 32);
+
+#else // release mode 
+    AESysInit(hInstance, nCmdShow, 1600, 900, 0, 60, false, NULL);
+    AESysSetWindowTitle("BREAK OUT");
+    const char* iconFile("Assets/Icon/icon.ico");
+    AESysSetWindowIcon(iconFile, 32, 32);
+
 #endif
+
 
     gGameRunning = 1;
 
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
 
-    // Initialize the engine
-    AESysInit(hInstance, nCmdShow, 1600, 900, 1, 60, false, NULL);
-    AESysSetWindowTitle("CSD1451-SEP");
 
     GameStateManagerInit();
 

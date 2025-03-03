@@ -403,6 +403,7 @@ void GameInit()
 
 void GameUpdate()
 {
+	AEInputShowCursor(0);
 	AEInputGetCursorPosition(&mouseX, &mouseY);
 	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 	timer->printTimer(Font);
@@ -410,7 +411,7 @@ void GameUpdate()
 ////////////// pause menu ////////////////
 	if (pause_menu) // games paused
 	{              // idk how make game paused with translucent overlay .-. so heres a normal pause menu
-
+		AEInputShowCursor(1);
 		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 		AEMtx33 pause_scale = { 0 };
 		AEMtx33Scale(&pause_scale, (game_width * 0.5f), (game_height * 0.30f));

@@ -218,7 +218,7 @@ public:
 		{
 			if (visible) // render graph
 			{
-				Node* curr_node = nodes[id - 1];
+				Node* curr_node = get_node(id);
 
 				if (curr_node->deleted)
 					continue;

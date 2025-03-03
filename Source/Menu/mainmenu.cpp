@@ -73,18 +73,18 @@ void MenuUpdate()
         AEGfxPrint(Font, "Options", -0.14f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
     // Quit button 
-    std::pair<AEVec2, AEVec2> quit_button = Normalised_to_WorldCoordinate(-0.19f, -0.40f, 0.7f);
+    std::pair<AEVec2, AEVec2> quit_button = Normalised_to_WorldCoordinate(-0.18f, -0.40f, 0.7f);
     if (IsAreaHovered_TopLeft(quit_button, mouseX, mouseY))
-        AEGfxPrint(Font, "Quit Game", -0.2f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+        AEGfxPrint(Font, "Quit Game", -0.19f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
     else
-        AEGfxPrint(Font, "Quit Game", -0.19f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+        AEGfxPrint(Font, "Quit Game", -0.18f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
     // Credits button 
-    std::pair<AEVec2, AEVec2> credit_button = Normalised_to_WorldCoordinate(-0.85f, -0.80f, 0.7f);
+    std::pair<AEVec2, AEVec2> credit_button = Normalised_to_WorldCoordinate(-0.90f, -0.85f, 0.7f);
     if (IsAreaHovered_TopLeft(credit_button, mouseX, mouseY))
-        AEGfxPrint(Font, "Credits", -0.86f, -0.84f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+        AEGfxPrint(Font, "Credits", -0.89f, -0.84f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
     else
-        AEGfxPrint(Font, "Credits", -0.85f, -0.85f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+        AEGfxPrint(Font, "Credits", -0.90f, -0.85f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 
     if (IsAreaClicked_TopLeft(start_button, mouseX, mouseY))
