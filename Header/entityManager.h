@@ -63,9 +63,11 @@ public:
 
 	Entity* getEntityById(int id)
 	{
-		for (Entity* e : entities)
+		for (Entity* e : entities) {
 			if (e->id == id)
 				return e;
+		}
+		return nullptr;
 	}
 
 	int getIdByEntity(Entity* en)

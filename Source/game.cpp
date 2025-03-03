@@ -37,8 +37,8 @@ namespace {
 	AEGfxTexture* ventTex = nullptr;
 	AEGfxTexture* cobbleWallTex = nullptr;
 
-	AEMtx33 circleTransforms[3] = { 0 };
-	AEMtx33 visionConeTransforms[3] = { 0 };
+	AEMtx33 circleTransforms[5] = { 0 };
+	AEMtx33 visionConeTransforms[5] = { 0 };
 
 	s8 Font = 0;
 
@@ -388,9 +388,7 @@ void GameInit()
 	entity_manager = new Entity_Manager();
 
 	InitPlayer(entity_manager);
-	InitEnemy();
-
-	//entity_manager->readFromFile();
+	InitEnemy(entity_manager, "");
 
 
 	RenderCircle();
@@ -821,11 +819,24 @@ void GameUpdate()
 			}
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			EnemyAutoMovement();
-			PlayerControl();			
+			PlayerControl();	
+			std::vector<std::vector<char>> mockMap = {
+				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+				{'#', '0', '0', '0', '0', '0', '0', '0', '0', '0'},
+				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
+			};
+			//UpdateGuards(entity_manager, mockMap);
 			DrawPlayerPosition(circleMesh, circleTransforms);
-			DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms);
-			DrawEnemyPosition(circleMesh, circleTransforms);
+			//DrawStaticVisionCone(visionConeMesh, visionConeTransforms, entity_manager);	
+			DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
+			DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
 		}
 		else
 		{
@@ -878,6 +889,9 @@ void GameExit()
 	AEGfxTextureUnload(ventTex);
 	AEGfxDestroyFont(Font);
 
+	for (Entity* entities : entity_manager->entities) {
+		entity_manager->kill(entities->id);
+	}
 	entity_manager->saveToFile();
 	delete entity_manager;
 }
