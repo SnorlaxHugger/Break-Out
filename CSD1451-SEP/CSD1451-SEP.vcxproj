@@ -16,19 +16,24 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\Source\abilities.cpp" />
+    <ClCompile Include="..\Source\collision.cpp" />
     <ClCompile Include="..\Source\Entity\enemy.cpp" />
     <ClCompile Include="..\Source\Entity\player.cpp" />
     <ClCompile Include="..\Source\game.cpp" />
     <ClCompile Include="..\Source\items.cpp" />
     <ClCompile Include="..\Source\Main.cpp" />
+    <ClCompile Include="..\Source\map.cpp" />
     <ClCompile Include="..\Source\Menu\edit.cpp" />
     <ClCompile Include="..\Source\Menu\mainmenu.cpp" />
+    <ClCompile Include="..\Source\Menu\splashScreen.cpp" />
     <ClCompile Include="..\Source\Utils\gsm.cpp" />
     <ClCompile Include="..\Source\Utils\utils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\Header\collision.h" />
     <ClInclude Include="..\Header\edit.h" />
     <ClInclude Include="..\Header\enemy.h" />
+    <ClInclude Include="..\Header\map.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Header\abilities.h" />
@@ -40,6 +45,7 @@
     <ClInclude Include="..\Header\pathfinding.h" />
     <ClInclude Include="..\Header\pch.h" />
     <ClInclude Include="..\Header\player.h" />
+    <ClInclude Include="..\Header\splashScreen.h" />
     <ClInclude Include="..\Header\spriteManager.h" />
     <ClInclude Include="..\Header\timer.h" />
     <ClInclude Include="..\Header\utils.h" />

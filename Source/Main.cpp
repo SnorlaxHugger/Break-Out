@@ -41,6 +41,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 #endif
 
 
+    // Declare the currentMap pointer as extern
+    extern Map* currentMap;  // Declaring the currentMap variable that is defined in map.cpp
     gGameRunning = 1;
 
     UNREFERENCED_PARAMETER(hPrevInstance);
@@ -61,6 +63,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
         AESysFrameEnd();
     }
     //////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    // Clean up the current map
+    if (currentMap) {
+        delete currentMap;
+        currentMap = nullptr; // Set to nullptr after deletion
+    }
 
     GameStateManagerShutdown();
     AESysExit();

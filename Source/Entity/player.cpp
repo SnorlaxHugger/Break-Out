@@ -32,14 +32,30 @@ void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms) 
 }
 
 
-void PlayerControl() {
+void PlayerControl(const Map* map) {
 	f32 speedDelta = 200.f;
 	f32 dt = (f32)AEFrameRateControllerGetFrameTime();
+	// Calculate potential movement in each direction
+	f32 deltaX = 0.f;
+	f32 deltaY = 0.f;
+
 	if (player->isPlayer) {
 		if (AEInputCheckCurr(AEVK_W)) { player->pos.y += speedDelta * dt; }
 		if (AEInputCheckCurr(AEVK_A)) { player->pos.x -= speedDelta * dt; }
 		if (AEInputCheckCurr(AEVK_S)) { player->pos.y -= speedDelta * dt; }
 		if (AEInputCheckCurr(AEVK_D)) { player->pos.x += speedDelta * dt; }
 	}
-	
+
+	// Check for collisions before moving
+    if (CanMove(map, deltaX, deltaY)) {
+        // No collision, update player position
+        player->pos.x += deltaX;
+        player->pos.y += deltaY;
+
+        // Debug: Print the player's new position
+        std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
+    }
+    else {
+        std::cout << "Collision detected, movement blocked" << std::endl;
+    }
 }

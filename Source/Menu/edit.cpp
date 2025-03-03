@@ -3,11 +3,16 @@
 namespace{
 	s8 Font = 0;
 	s32 mouseX, mouseY;
+	f32 spotlight_radius = 200.f;
+	AEVec2 spotlightXY = { 0, 0 };
 
 	AEGfxVertexList* rect_mesh = nullptr;
+	AEGfxVertexList* visionConeMesh = 0;
+	AEGfxVertexList* circleMesh = 0;
 
 	AEGfxTexture* cobbleWallTex = nullptr;
 	AEGfxTexture* nodeTex = nullptr;
+	AEGfxTexture* spotlightTex = nullptr;
 
 	f32 dt;
 	float game_width = 0.f;
@@ -26,10 +31,8 @@ namespace{
 	Entity_Manager* entity_manager;
 	spriteManager* sprite_manager;
 
-//// player for testing ////
 	AEMtx33 circleTransforms[3] = { 0 };
-	AEGfxVertexList* circleMesh = 0;
-////////////////////////////
+	AEMtx33 visionConeTransforms[5] = { 0 };
 }
 void EditInit()
 {
@@ -55,6 +58,7 @@ void EditInit()
 
 	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 	nodeTex = AEGfxTextureLoad("Assets/Textures/node.png");
+	spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight_smaller.png");
 
     Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 
@@ -71,7 +75,6 @@ void EditInit()
 	rect_mesh = AEGfxMeshEnd();
 
 
-//// drawing player for testing ////
 	AEGfxMeshStart();
 	const int numSegments = 50; // Number of triangles to approximate the circle
 	const f32 radius = 0.5f; // Radius of the circle
@@ -94,12 +97,43 @@ void EditInit()
 			x2, y2, color, (x2 + 0.5f) / 1.0f, (y2 + 0.5f) / 1.0f);
 	}
 	circleMesh = AEGfxMeshEnd();
-////////////////////////////////////
+
+
+	AEGfxMeshStart();
+	const int VnumSegments = 50; // Number of triangles to approximate the circle
+	const f32 Vradius = 0.5f; // Radius of the circle
+	const uint32_t Vcolor = 0xFFFFFFFF; // Color of the vertices
+
+	for (int i = 0; i < VnumSegments; ++i) {
+		// Calculate angle for vertices
+		const f32 coneAngle = 0.3f * 3.1415926f; // Vision cone angle/size
+		f32 theta1 = -(coneAngle / 2) + coneAngle * f32(i) / f32(VnumSegments); // Set direction as UP
+		f32 theta2 = -(coneAngle / 2) + coneAngle * f32(i + 1) / f32(VnumSegments);
+
+		// X and Y coordinate of the vertices
+		f32 x1 = Vradius * cosf(theta1);
+		f32 y1 = Vradius * sinf(theta1);
+		f32 x2 = Vradius * cosf(theta2);
+		f32 y2 = Vradius * sinf(theta2);
+
+		AEGfxTriAdd(
+			0.0f, 0.0f, Vcolor, 0.5f, 0.5f, // Center of the circle
+			x1, y1, Vcolor, (x1 + 0.5f) / 1.0f, (y1 + 0.5f) / 1.0f,
+			x2, y2, Vcolor, (x2 + 0.5f) / 1.0f, (y2 + 0.5f) / 1.0f);
+	}
+	visionConeMesh = AEGfxMeshEnd();
+
+	////////////// MAP ///////////////////
+// Load the first map
+	LoadNewMap("Assets/Maps/map1.txt");
 }
 
 void EditUpdate()
 {
 	AEInputGetCursorPosition(&mouseX, &mouseY);
+	spotlightXY.x = player->pos.x;
+	spotlightXY.y = player->pos.y;
+
 	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f);
 
 
@@ -213,8 +247,8 @@ void EditUpdate()
 	else
 	{
 ////////////////// Game Loop //////////////////
-		AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
-
+		//AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
+		RenderMap();
 		
 		graph->handle_all(rect_mesh, nodeTex, Font, draggedNode, link_src_node, isDragging, isLinking, draw_weight, mouseX, mouseY);
 		
@@ -248,8 +282,32 @@ void EditUpdate()
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		//DrawPlayerPosition(circleMesh, circleTransforms);
-		PlayerControl();
+		PlayerControl(currentMap);
+
+		renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
+		for (Entity* e : entity_manager->entities)
+		{
+			if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+				e->exposed = true;
+			else
+				e->exposed = false;
+		}
+
+		for (deadEntity* e : entity_manager->dead_entities)
+		{
+			if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+				e->exposed = true;
+			else
+				e->exposed = false;
+		}
+
+		if (player->exposed)  // player
+			sprite_manager->handlePlayer(dt);
+
+		DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 		DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+
+
 		sprite_manager->handlePlayer(dt);
 
 		for (Entity* guard : entity_manager->entities)
@@ -294,7 +352,9 @@ void EditUpdate()
 		if (AEInputCheckTriggered(AEVK_ESCAPE)) {
 			pause_menu = !pause_menu;
 		}
-	} ;
+	}
+
+	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 /////////////// End of Game Loop ///////////////
 }
 
@@ -317,6 +377,8 @@ void EditExit()
     AEGfxDestroyFont(Font);
 	AEGfxMeshFree(rect_mesh);
 	AEGfxMeshFree(circleMesh);
+	AEGfxMeshFree(visionConeMesh);
 	AEGfxTextureUnload(cobbleWallTex);
 	AEGfxTextureUnload(nodeTex);
+	AEGfxTextureUnload(spotlightTex);
 }

@@ -22,6 +22,7 @@
 #include "../Header/game.h"
 #include "../Header/mainmenu.h"
 #include "../Header/edit.h"
+#include "../Header/splashScreen.h"
 #include "../Header/player.h"
 #include "../Header/enemy.h"
 #include "../Header/utils.h"
@@ -31,5 +32,7 @@
 #include "../Header/spriteManager.h"
 #include "../Header/timer.h"
 #include "../Header/items.h"
+#include "../Header/map.h"
+#include "../Header/collision.h"
 
 #endif //PCH_H

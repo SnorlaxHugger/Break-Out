@@ -1,0 +1,9 @@
+#ifndef COLLISION_H
+#define COLLISION_H
+
+#include "pch.h"
+
+//bool CheckCollision(const Player* player, const Map* map, float deltaX, float deltaY);
+bool CanMove(const Map* map, float deltaX, float deltaY);
+
+#endif // COLLISION_H

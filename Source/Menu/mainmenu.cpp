@@ -94,7 +94,7 @@ void MenuUpdate()
         // todo - add how to play  prob a gif?
 
     //if (IsAreaClicked_TopLeft(option_button, mouseX, mouseY))
-        // todo - add options idk put wat
+        // todo - add options idk put wat ( prob audio slider? )
 
     if (IsAreaClicked_TopLeft(quit_button, mouseX, mouseY))
             TerminateEngine();

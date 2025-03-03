@@ -34,6 +34,15 @@
     <ClCompile Include="..\Header\pch.cpp">
       <Filter>header</Filter>
     </ClCompile>
+    <ClCompile Include="..\Source\Menu\splashScreen.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\collision.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Source\map.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Header\abilities.h">
@@ -77,6 +86,15 @@
     </ClInclude>
     <ClInclude Include="..\Header\utils.h">
       <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\splashScreen.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\collision.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\map.h">
+      <Filter>Headers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
