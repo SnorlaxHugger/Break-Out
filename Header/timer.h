@@ -4,11 +4,12 @@ class Timer {
 public:
 	f64 time_elapsed;
 	f64 target_time;
+	bool times_up;
 
 	// Ctor
 	Timer(f64 time_elapsed = 0.f, f64 target_time = 0.f)
 		: time_elapsed{ time_elapsed },
-		target_time{ target_time } {};
+		target_time{ target_time }, times_up{ false } {};
 
 	~Timer() {};
 
@@ -34,14 +35,18 @@ public:
 
 	// to be called every frame
 	// skip this func call if no wan stopwatch style
-	bool isTimesUp()
+	void check()
 	{
-		if (target_time != 0.f && time_elapsed >= target_time)
+		if (time_elapsed >= target_time)
 		{
+			times_up = true;
 			time_elapsed = 0.f;
-			target_time = 0.f;
-			return true;
+			target_time = -1.f;
 		}
-		return false;
+	}
+
+	void reset()
+	{
+		times_up = false;
 	}
 };

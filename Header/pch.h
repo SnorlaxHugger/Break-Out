@@ -22,6 +22,7 @@
 #include "../Header/game.h"
 #include "../Header/mainmenu.h"
 #include "../Header/edit.h"
+#include "../Header/splashScreen.h"
 #include "../Header/player.h"
 #include "../Header/enemy.h"
 #include "../Header/utils.h"

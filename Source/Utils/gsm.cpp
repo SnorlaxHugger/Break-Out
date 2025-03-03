@@ -23,7 +23,8 @@ void ChangeState(void (*init)(), void (*update)(), void (*exit)())
 void GameStateManagerInit() 
 {
     // this determines the first state on launch of game
-    ChangeState(MenuInit, MenuUpdate, MenuExit);
+    //ChangeState(MenuInit, MenuUpdate, MenuExit);
+    ChangeState(SplashScreenInit, SplashScreenUpdate, SplashScreenExit);
 }
 
 void GameStateManagerUpdate() 

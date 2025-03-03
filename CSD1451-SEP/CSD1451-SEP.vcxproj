@@ -23,6 +23,7 @@
     <ClCompile Include="..\Source\Main.cpp" />
     <ClCompile Include="..\Source\Menu\edit.cpp" />
     <ClCompile Include="..\Source\Menu\mainmenu.cpp" />
+    <ClCompile Include="..\Source\Menu\splashScreen.cpp" />
     <ClCompile Include="..\Source\Utils\gsm.cpp" />
     <ClCompile Include="..\Source\Utils\utils.cpp" />
   </ItemGroup>
@@ -40,6 +41,7 @@
     <ClInclude Include="..\Header\pathfinding.h" />
     <ClInclude Include="..\Header\pch.h" />
     <ClInclude Include="..\Header\player.h" />
+    <ClInclude Include="..\Header\splashScreen.h" />
     <ClInclude Include="..\Header\spriteManager.h" />
     <ClInclude Include="..\Header\timer.h" />
     <ClInclude Include="..\Header\utils.h" />

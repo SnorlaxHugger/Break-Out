@@ -34,6 +34,9 @@
     <ClCompile Include="..\Header\pch.cpp">
       <Filter>header</Filter>
     </ClCompile>
+    <ClCompile Include="..\Source\Menu\splashScreen.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Header\abilities.h">
@@ -76,6 +79,9 @@
       <Filter>header</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\utils.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\splashScreen.h">
       <Filter>header</Filter>
     </ClInclude>
   </ItemGroup>
