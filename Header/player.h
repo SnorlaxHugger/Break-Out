@@ -1,5 +1,6 @@
 #pragma once
-
+#include "pch.h"
+#include "map.h"
 
 struct Player {
 	AEVec2 position;
@@ -11,6 +12,8 @@ struct Player {
 	}
 };
 
+
+
 void InitPlayer(Player* player);
 void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms, Player* player);
-void PlayerControl(Player* player);
+void PlayerControl(Player* player, const Map* map);

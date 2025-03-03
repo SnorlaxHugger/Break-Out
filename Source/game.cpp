@@ -1,5 +1,11 @@
 #include "pch.h"
 
+
+// Declare the currentMap pointer as extern
+extern Map* currentMap;  // Declaring the currentMap variable that is defined in map.cpp
+
+int LEVELFLAG = 0;
+
 namespace {
 	///////////////////////////////// Struct/Class Init /////////////////////////////////////////
 	Player player;
@@ -32,7 +38,6 @@ namespace {
 	AEGfxTexture* spotlightTex = nullptr;
 	AEGfxTexture* boxTex = nullptr;
 	AEGfxTexture* keyTex = nullptr;
-	AEGfxTexture* ventTex = nullptr;
 	AEGfxTexture* cobbleWallTex = nullptr;
 
 	AEMtx33 circleTransforms[3] = { 0 };
@@ -387,6 +392,12 @@ void GameInit()
 	RenderCircle();
 	RenderVisionCone();
 
+	////////////// MAP ///////////////////
+	// Load the first map
+	LoadNewMap("Assets/Maps/map1.txt");
+	//Initialize Mesh
+	//InitializeMesh();
+
 	Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 
 	// gif mesh
@@ -407,11 +418,9 @@ void GameInit()
 
 	////////////////////////////////////// Textures ////////////////////////////////////////////////
 	
-	//spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight.png");
 	spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight_smaller.png");
 	boxTex = AEGfxTextureLoad("Assets/Textures/box.png");
 	keyTex = AEGfxTextureLoad("Assets/Textures/key_grey.png");
-	ventTex = AEGfxTextureLoad("Assets/Textures/vent.png");
 	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 
 	////////////////////////////////////// Meshes ////////////////////////////////////////////////
@@ -454,6 +463,7 @@ void GameInit()
 		0.5f, 0.5f, 0xFF000000, 1.0f, 0.0f,
 		-0.5f, 0.5f, 0xFF000000, 0.0f, 0.0f);
 	 ItemMesh = AEGfxMeshEnd();
+	 
 }
 
 void GameUpdate()
@@ -543,6 +553,9 @@ void GameUpdate()
 
 		// constantly reupdates vec playerXY with new player pos
 		PlayerXY = { player.position.x, player.position.y };
+
+		///////////////////////// MAP RENDER ////////////////////////////
+		RenderMap();  // render the full map
 
 		// testing button for swapping spotlight anchor
 		if (AEInputCheckTriggered(AEVK_O))
@@ -813,7 +826,7 @@ void GameUpdate()
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			EnemyAutoMovement();
-			PlayerControl(&player);
+			PlayerControl(&player,currentMap);
 			DrawPlayerPosition(circleMesh, circleTransforms, &player);
 			DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
 			DrawEnemyPosition(circleMesh, circleTransforms);
@@ -822,7 +835,7 @@ void GameUpdate()
 		{
 			renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
 
-			PlayerControl(&player);
+			PlayerControl(&player, currentMap);
 			// Calculate the distance between the player and the spotlight center aka mouse for now
 			f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player.radius);
 			// only when in "spotlight" it renders
@@ -849,23 +862,36 @@ void GameUpdate()
 		pause_menu = !pause_menu;
 		//ChangeState(MenuInit, MenuUpdate, MenuExit);
 	}
+
 }
 
 
-void GameExit() 
-{
+void GameExit() {
 	pause_menu = false;
-	AEGfxMeshFree(oMesh);
-	//AEGfxMeshFree(pMesh); // used for sprite testing
-	//AEGfxTextureUnload(pTex); // used for sprite testing
-	AEGfxMeshFree(rect_mesh);
-	AEGfxMeshFree(circleMesh);
-	AEGfxMeshFree(visionConeMesh);
-	AEGfxMeshFree(ItemMesh);
+
+	// Clean up the current map
+	if (currentMap) {
+		delete currentMap;
+		currentMap = nullptr; // Set to nullptr after deletion
+	}
+
+	// Unload textures and free the mesh
+	UnloadTextures();
+	FreeMesh();
+
+	// Unload additional textures
 	AEGfxTextureUnload(spotlightTex);
 	AEGfxTextureUnload(cobbleWallTex);
 	AEGfxTextureUnload(boxTex);
 	AEGfxTextureUnload(keyTex);
-	AEGfxTextureUnload(ventTex);
+
+	// Free additional meshes
+	AEGfxMeshFree(oMesh);
+	AEGfxMeshFree(rect_mesh);
+	AEGfxMeshFree(circleMesh);
+	AEGfxMeshFree(visionConeMesh);
+	AEGfxMeshFree(ItemMesh);
+
+	// Destroy the font
 	AEGfxDestroyFont(Font);
 }

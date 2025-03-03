@@ -28,5 +28,7 @@
 #include "../Header/abilities.h"
 #include "../Header/pathfinding.h"
 #include "../Header/entityManager.h"
+#include "../Header/map.h"
+#include "../Header/collision.h"
 
 #endif //PCH_H

@@ -203,7 +203,7 @@ void EditUpdate()
 		{
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			DrawPlayerPosition(circleMesh, circleTransforms, &player);
-			PlayerControl(&player);
+			PlayerControl(&player,currentMap);
 			DrawPlayerPosition(circleMesh, circleTransforms, &enemy);
 		}
 		
