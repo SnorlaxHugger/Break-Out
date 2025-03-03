@@ -1,42 +1,32 @@
 #include "pch.h"
 
-bool IsPlayerInVisionCone(Player player, Enemy visionCone, Direction dir, float angleOfCone) {
+bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange) {
+	
+	f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
+	if (distanceToPlayer > visionRange - player->radius) return false;
 
-	float deltaX = player.position.x - visionCone.position.x;
-	float deltaY = player.position.y - visionCone.position.y;
-	float angle = abs(atan2f(deltaY, deltaX));
+	// Normalize direction vectors
+	AEVec2 dirToPlayer = { player->pos.x - guardPos.x, player->pos.y - guardPos.y };
+	AEVec2Normalize(&dirToPlayer, &dirToPlayer);
+	AEVec2 guardDirection = { cos(visionDirection), sin(visionDirection) };
 
-	// default check is right
-	if (dir == LEFT)
-	{
-		deltaX = -deltaX;
-		deltaY = -deltaY;
+	// Calculate the dot product
+	f32 dotProduct = AEVec2DotProduct(&dirToPlayer, &guardDirection);
+
+	// Check if the player is within the 45-degree cone (cos(45 degrees) = 0.707)
+	return dotProduct > 0.707f;
+}
+
+void SetVisionConeColor(bool isPlayerInCone) {
+
+	AEGfxSetBlendMode(AE_GFX_BM_BLEND); // Enable blending
+
+	if (isPlayerInCone) { // Player inside vision cone
+		AEGfxSetColorToMultiply(1.f, 0.016f, 0.016f, 0.5f); // Red Color
 	}
-	else if (dir == UP)
-	{
-		angle = abs(atan2f(deltaX, deltaY));
+	else {
+		AEGfxSetColorToMultiply(1.0f, 0.9f, 0.3f, 0.5f); // Translucent Yellowish Light Color
 	}
-	else if (dir == DOWN)
-	{
-		deltaX = -deltaX;
-		deltaY = -deltaY;
-		angle = abs(atan2f(deltaX, deltaY));
-	}
-	// this check is static, shd change to dynamic check in future
-
-	// check radius (aka front check)
-	float distance = AECalcDistCircleToCircle(&player.position, player.radius, &visionCone.position, visionCone.radius);
-
-
-	if (distance < 0) { // Player inside radius
-		// aka side check
-		if (angle < (angleOfCone * 2))
-		{
-			return true;
-		}
-	}
-
-	return false;
 }
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY)

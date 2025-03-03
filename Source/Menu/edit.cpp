@@ -90,8 +90,8 @@ void EditInit()
 	}
 	circleMesh = AEGfxMeshEnd();
 
-	InitPlayer(&player);
-	InitPlayer(&enemy);
+	InitPlayer(entity_manager);
+	//InitPlayer(&enemy);
 ////////////////////////////////////
 }
 
@@ -250,12 +250,15 @@ void EditUpdate()
 		if(draw_playerLink)
 		{
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			DrawPlayerPosition(circleMesh, circleTransforms, &player);
-			PlayerControl(&player);
-			DrawPlayerPosition(circleMesh, circleTransforms, &enemy);
+			DrawPlayerPosition(circleMesh, circleTransforms);
+			PlayerControl();
+			//DrawPlayerPosition(circleMesh, circleTransforms, &enemy);
+			DrawPlayerPosition(circleMesh, circleTransforms);
 		}
 		
-		graph->Chaser2Runner(enemy, player, draw_playerLink, Font, dt);
+		//ADD BACK LINE 211
+		//graph->Chaser2Runner(enemy, player, draw_playerLink, Font, dt);
+		
 		//graph->threadPath(enemy, path, dt, player);
 
 		if (AEInputCheckTriggered(AEVK_L)) // to hide player link thingy
