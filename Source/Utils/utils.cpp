@@ -41,7 +41,7 @@ void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh
 	AEGfxSetTransform(spot_transform.m);
 
 	AEGfxTextureSet(spotlightTex, 0.0f, 0.0f);
-	AEGfxSetTransparency(0.5f);
+	AEGfxSetTransparency(0.3f);
 	AEGfxMeshDraw(fullScreenMesh, AE_GFX_MDM_TRIANGLES);
 
 	AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f);
@@ -73,7 +73,8 @@ void handleSpotlight(AEGfxVertexList* mesh, AEGfxTexture* tex, AEVec2 spotlightX
 		return;
 	}
 
-	if (Calc_Dist_P2P(posX, posY, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+	//if (Calc_Dist_P2P(posX, posY, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+	if (abs(posX - spotlightXY.x) + abs(posY - spotlightXY.y) < spotlight_radius)
 	{
 		// Set up transformations (position and scale)
 		AEMtx33 scale, tran, transform;

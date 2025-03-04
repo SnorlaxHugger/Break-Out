@@ -3,7 +3,7 @@
 namespace{
 	s8 Font = 0;
 	s32 mouseX, mouseY;
-	f32 spotlight_radius = 100.f;
+	f32 spotlight_radius = 120.f;
 	AEVec2 spotlightXY = { 0, 0 };
 
 	AEGfxVertexList* rect_mesh = nullptr;
@@ -250,6 +250,7 @@ void EditUpdate()
 ////////////////// Game Loop //////////////////
 		//AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
 		RenderMap(spotlightXY, spotlight_radius);
+		//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius + 10.f, spotlightXY);
 
 		if (disable_spotlight)
 		{
@@ -282,8 +283,6 @@ void EditUpdate()
 			if (player->exposed)  // player
 				sprite_manager->handlePlayer(dt);
 		}
-
-		renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
 		
 		graph->handle_all(rect_mesh, nodeTex, Font, draggedNode, link_src_node, isDragging, isLinking, draw_weight, mouseX, mouseY);
 		

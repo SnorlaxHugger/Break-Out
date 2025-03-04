@@ -33,7 +33,7 @@ namespace {
 	///////////////////////////////// Spotlight var Init ////////////////////////////////////////
 	s32 mouseX, mouseY;
 
-	f32 spotlight_radius = 100.f;
+	f32 spotlight_radius = 120.f;
 	AEVec2 spotlightXY = { 0, 0 };
 
 	///////////////////////////////// Abilities + items var init ////////////////////////////////
@@ -433,10 +433,10 @@ void GameUpdate()
 			spotlightXY.y = -(mouseY - 450.f);
 		}
 #endif
-		renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
 
 		///////////////////////// MAP RENDER ////////////////////////////
 		RenderMap(spotlightXY, spotlight_radius);  // render the full map
+		//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius + 10.f, spotlightXY);
 
 		for (Entity* e : entity_manager->entities)
 		{
