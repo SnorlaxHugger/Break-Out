@@ -121,7 +121,6 @@ public:
 				if (Sprite->animation_timer >= Sprite->animation_duration_per_frame) {
 					// When the time is up go to the next sprite.
 
-					// Reset the timer.
 					Sprite->animation_timer = 0;
 
 					// Calculate the next sprite UV
@@ -162,7 +161,21 @@ public:
 			play("playerRun", dt, player->radius, player->radius, player->pos.x, player->pos.y, RIGHT);
 		else // play idle
 			play("playerIdle", dt, player->radius, player->radius, player->pos.x, player->pos.y, IDLE);
+	}
 
+	void handleEnemy(Entity* e, f64 dt)
+	{
+		f32 dx = player->pos.x - e->pos.x;
+		f32 dy = player->pos.y - e->pos.y;
+		
+		Dir enemyDir;
+		if (fabs(dx) > fabs(dy))
+			enemyDir = (dx > 0) ? RIGHT : LEFT;
+		else
+			enemyDir = (dy > 0) ? UP : DOWN;
+
+		play("enemyRun", dt, e->radius, e->radius, e->pos.x, e->pos.y, enemyDir);
+		//play("enemyIdle", dt, e->radius, e->radius, e->pos.x, e->pos.y, IDLE);
 	}
 
 
@@ -171,6 +184,8 @@ public:
 	*	kurukuru  <---- testing sprite
 	*	playerRun <---- player running sprite
 	*	playerIdle <--- player idle sprite
+	*	enemyRun <---- enemy running sprite
+	*	enemyIdle <--- enemy idle sprite
 	* 
 	*/
 

@@ -217,6 +217,8 @@ void GameInit()
 	sprite_manager->load("Assets/Sprites/kuru-kuru.png", "kurukuru", 1, 4, 4);
 	sprite_manager->load("Assets/Sprites/player_running.png", "playerRun", 1, 6, 6);
 	sprite_manager->load("Assets/Sprites/player_idle.png", "playerIdle", 1, 6, 6);
+	sprite_manager->load("Assets/Sprites/warden_running.png", "enemyRun", 1, 6, 6);
+	sprite_manager->load("Assets/Sprites/warden_idle.png", "enemyIdle", 1, 6, 6);
 
 	timer = new Timer();
 	dt = AEFrameRateControllerGetFrameTime();
@@ -457,8 +459,19 @@ void GameUpdate()
 		if (player->exposed)  // player
 			sprite_manager->handlePlayer(dt);
 
-		DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
-		DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+		for (Entity* guard : entity_manager->entities)
+		{
+			if (!guard->isPlayer && guard->exposed)
+			{
+				sprite_manager->handleEnemy(guard, dt); // this draws the enemy instead
+				DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
+				//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+				//graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
+			}
+		}
+
+
+
 
 		//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);

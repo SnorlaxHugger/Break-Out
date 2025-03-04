@@ -56,6 +56,8 @@ void EditInit()
 	sprite_manager = new spriteManager();
 	sprite_manager->load("Assets/Sprites/player_running.png", "playerRun", 1, 6, 6);
 	sprite_manager->load("Assets/Sprites/player_idle.png", "playerIdle", 1, 6, 6);
+	sprite_manager->load("Assets/Sprites/warden_running.png", "enemyRun", 1, 6, 6);
+	sprite_manager->load("Assets/Sprites/warden_idle.png", "enemyIdle", 1, 6, 6);
 
 	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 	nodeTex = AEGfxTextureLoad("Assets/Textures/node.png");
@@ -279,9 +281,6 @@ void EditUpdate()
 				else
 					e->exposed = false;
 			}
-
-			if (player->exposed)  // player
-				sprite_manager->handlePlayer(dt);
 		}
 		
 		graph->handle_all(rect_mesh, nodeTex, Font, draggedNode, link_src_node, isDragging, isLinking, draw_weight, mouseX, mouseY);
@@ -322,15 +321,18 @@ void EditUpdate()
 		PlayerControl(currentMap);
 
 		//DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
-		DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
-
+		//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
 
 		sprite_manager->handlePlayer(dt);
 
 		for (Entity* guard : entity_manager->entities)
 		{
-			if (!guard->isPlayer)
+			if (!guard->isPlayer && guard->exposed)
 			{
+				sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+				//DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
+				//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+
 				graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
 			}
 		}
