@@ -22,15 +22,17 @@ public:
 	f32 radius; // fixed radius
 	int id; // 1 to 100+ ( 0 is used as null )
 	bool isPlayer; // true means is player, false is enemy
+	bool isCCTV; // true means is cctv, false is guards
 	f32 visionDirection; // entity facing direction
 	bool exposed;
 
 	Entity(
-		int id = 0, bool isPlayer = false,
+		int id = 0, bool isPlayer = false, bool isCCTV = false,
 		AEVec2 pos = { 0,0 }, f32 radius = 8.f, f32 visionDirection = 0.f) 
 		: 
 		pos{ pos }, radius{ radius },
 		id{ id }, isPlayer{ isPlayer },
+		isCCTV { isCCTV },
 		visionDirection{ visionDirection },
 		exposed{ false } {};
 
@@ -108,13 +110,13 @@ public:
 	}
 
 	// adds an entity returns id of entity created
-	int add(int id = 1, bool isPlayer = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 25.f, f32 visionDirection = 0.f)
+	int add(int id = 1, bool isPlayer = false, bool isCCTV = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 25.f, f32 visionDirection = 0.f)
 	{
 		int id2use = id;
 		while (std::find(valid_ids.begin(), valid_ids.end(), id2use) != valid_ids.end() && id2use != 0) // gives you a valid id that isnt used
 			++id2use;
 
-		Entity* newEntity = new Entity(id2use, isPlayer, pos, radius, visionDirection);
+		Entity* newEntity = new Entity(id2use, isPlayer, isCCTV, pos, radius, visionDirection);
 		entities.push_back(newEntity);
 		valid_ids.push_back(id2use); 
 		return id2use;
@@ -167,6 +169,7 @@ public:
 			file << "pos=" << e->pos.x << "," << e->pos.y << " ";
 			file << "size=" << e->radius << " ";
 			file << "playable=" << e->isPlayer << " ";
+			file << "cctv=" << e->isCCTV << " ";
 			file << "direction=" << e->visionDirection << "\n";
 		}
 		file.close();
@@ -191,6 +194,7 @@ public:
 			f32 radius = 0.f; 
 			int id = 0; 
 			bool isPlayer = false;
+			bool isCCTV = false;
 			f32 visionDirection = 0.f;
 
 			while (iss >> token)
@@ -203,11 +207,13 @@ public:
 					sscanf_s(token.c_str(), "size=%f", &radius);
 				else if (token.find("playable=") == 0)
 					isPlayer = (token.substr(9) == "1");
+				else if (token.find("playable=") == 0)
+					isCCTV = (token.substr(9) == "0");
 				else if (token.find("direction=") == 0)
 					sscanf_s(token.c_str(), "size=%f", &visionDirection);;
 			}
 
-			Entity* newEntity = new Entity(id, isPlayer, pos, radius, visionDirection);
+			Entity* newEntity = new Entity(id, isPlayer, isCCTV, pos, radius, visionDirection);
 			entities.push_back(newEntity);
 			valid_ids.push_back(id);
 
