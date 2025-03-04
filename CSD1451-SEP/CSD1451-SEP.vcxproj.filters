@@ -38,10 +38,10 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="..\Source\collision.cpp">
-      <Filter>Source</Filter>
+      <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="..\Source\map.cpp">
-      <Filter>Source</Filter>
+      <Filter>src</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -91,10 +91,10 @@
       <Filter>header</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\collision.h">
-      <Filter>Headers</Filter>
+      <Filter>header</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\map.h">
-      <Filter>Headers</Filter>
+      <Filter>header</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -42,7 +42,7 @@ extern Map* currentMap;
 // Function declarations
 void LoadTextures();
 void InitializeMesh();
-void RenderMap();
+void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius);
 void LoadNewMap(const std::string& mapFilename);
 
 void UnloadTextures();

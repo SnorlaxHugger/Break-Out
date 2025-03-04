@@ -3,7 +3,7 @@
 namespace{
 	s8 Font = 0;
 	s32 mouseX, mouseY;
-	f32 spotlight_radius = 200.f;
+	f32 spotlight_radius = 100.f;
 	AEVec2 spotlightXY = { 0, 0 };
 
 	AEGfxVertexList* rect_mesh = nullptr;
@@ -18,6 +18,7 @@ namespace{
 	float game_width = 0.f;
 	float game_height = 0.f;
 
+	bool disable_spotlight = true;
 	bool draw_playerLink = true;
 	bool draw_weight = true;
 	bool draw_UI = true;
@@ -248,7 +249,41 @@ void EditUpdate()
 	{
 ////////////////// Game Loop //////////////////
 		//AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
-		RenderMap();
+		RenderMap(spotlightXY, spotlight_radius);
+
+		if (disable_spotlight)
+		{
+			spotlight_radius = -1.f;
+			for (Entity* e : entity_manager->entities)
+				e->exposed = true;
+
+			for (deadEntity* e : entity_manager->dead_entities)
+				e->exposed = true;
+		}
+		else
+		{
+			spotlight_radius = 100.f;
+			for (Entity* e : entity_manager->entities)
+			{
+				if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+					e->exposed = true;
+				else
+					e->exposed = false;
+			}
+
+			for (deadEntity* e : entity_manager->dead_entities)
+			{
+				if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+					e->exposed = true;
+				else
+					e->exposed = false;
+			}
+
+			if (player->exposed)  // player
+				sprite_manager->handlePlayer(dt);
+		}
+
+		renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
 		
 		graph->handle_all(rect_mesh, nodeTex, Font, draggedNode, link_src_node, isDragging, isLinking, draw_weight, mouseX, mouseY);
 		
@@ -278,33 +313,16 @@ void EditUpdate()
 		if (AEInputCheckTriggered(AEVK_P)) // for drawing weight ...
 			draw_weight = !draw_weight;
 		if (AEInputCheckTriggered(AEVK_O)) // to hide UI
+		{
 			draw_UI = !draw_UI;
+			disable_spotlight = !disable_spotlight;
+		}
 
 		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		//DrawPlayerPosition(circleMesh, circleTransforms);
 		PlayerControl(currentMap);
 
-		renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
-		for (Entity* e : entity_manager->entities)
-		{
-			if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
-				e->exposed = true;
-			else
-				e->exposed = false;
-		}
-
-		for (deadEntity* e : entity_manager->dead_entities)
-		{
-			if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
-				e->exposed = true;
-			else
-				e->exposed = false;
-		}
-
-		if (player->exposed)  // player
-			sprite_manager->handlePlayer(dt);
-
-		DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
+		//DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 		DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
 
 

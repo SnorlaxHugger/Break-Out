@@ -51,6 +51,49 @@ void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh
 }
 
 
+// to handle the spotlight effect rendering or not 
+void handleSpotlight(AEGfxVertexList* mesh, AEGfxTexture* tex, AEVec2 spotlightXY, f32 spotlight_radius, f32 posX, f32 posY)
+{
+	if (spotlight_radius < 0.f) // if i set less than 0.f means i wan disable it #dont remove this
+	{
+		// Set up transformations (position and scale)
+		AEMtx33 scale, tran, transform;
+		AEMtx33Scale(&scale, TILE_SIZE, TILE_SIZE);  // Scale the tile
+		AEMtx33Trans(&tran, posX, posY);             // Translate the tile to the correct position
+		AEMtx33Concat(&transform, &tran, &scale);    // Combine translation and scaling
+
+		// Apply the transformation matrix
+		AEGfxSetTransform(transform.m);
+
+		// Bind the texture for drawing
+		AEGfxTextureSet(tex, 0, 0);
+
+		// Render the tile mesh
+		AEGfxMeshDraw(mesh, AE_GFX_MDM_TRIANGLES);
+		return;
+	}
+
+	if (Calc_Dist_P2P(posX, posY, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+	{
+		// Set up transformations (position and scale)
+		AEMtx33 scale, tran, transform;
+		AEMtx33Scale(&scale, TILE_SIZE, TILE_SIZE);  // Scale the tile
+		AEMtx33Trans(&tran, posX, posY);             // Translate the tile to the correct position
+		AEMtx33Concat(&transform, &tran, &scale);    // Combine translation and scaling
+
+		// Apply the transformation matrix
+		AEGfxSetTransform(transform.m);
+
+		// Bind the texture for drawing
+		AEGfxTextureSet(tex, 0, 0);
+
+		// Render the tile mesh
+		AEGfxMeshDraw(mesh, AE_GFX_MDM_TRIANGLES);
+		return;
+	}
+}
+
+
 bool IsAreaHovered(float area_center_x, float area_center_y, float area_width, float area_height, s32 click_x, s32 click_y)
 {
 	AEVec2 top_left = { area_center_x - area_width * 0.5f, area_center_y - area_height * 0.5f };
@@ -137,4 +180,3 @@ AEVec2 Calc_MidPoint(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y)
 {
 	return { (p2_x + p1_x) / 2.f, (p2_y + p1_y) / 2.f };
 }
-

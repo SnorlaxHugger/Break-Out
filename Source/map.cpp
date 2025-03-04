@@ -122,7 +122,7 @@ void FreeMesh() {
 }
 
 // Render the map with textures
-void RenderMap() {
+void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
     // Calculate the offset to render from the bottom left corner
     double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.06;
     double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.11;
@@ -157,20 +157,24 @@ void RenderMap() {
                 continue;  // Skip rendering this tile
             }
 
-            // Set up transformations (position and scale)
-            AEMtx33 scale, tran, transform;
-            AEMtx33Scale(&scale, TILE_SIZE, TILE_SIZE);  // Scale the tile
-            AEMtx33Trans(&tran, posX, posY);             // Translate the tile to the correct position
-            AEMtx33Concat(&transform, &tran, &scale);    // Combine translation and scaling
+            // this for Clem's spotlight effect
+            handleSpotlight(texMesh, texToDraw, spotlightXY, spotlight_radius, posX, posY);
 
-            // Apply the transformation matrix
-            AEGfxSetTransform(transform.m);
+            // my above func replaces these comments code below brian <3
+            //// Set up transformations (position and scale)
+            //AEMtx33 scale, tran, transform;
+            //AEMtx33Scale(&scale, TILE_SIZE, TILE_SIZE);  // Scale the tile
+            //AEMtx33Trans(&tran, posX, posY);             // Translate the tile to the correct position
+            //AEMtx33Concat(&transform, &tran, &scale);    // Combine translation and scaling
 
-            // Bind the texture for drawing
-            AEGfxTextureSet(texToDraw, 0, 0);
+            //// Apply the transformation matrix
+            //AEGfxSetTransform(transform.m);
 
-            // Render the tile mesh
-            AEGfxMeshDraw(texMesh, AE_GFX_MDM_TRIANGLES);
+            //// Bind the texture for drawing
+            //AEGfxTextureSet(texToDraw, 0, 0);
+
+            //// Render the tile mesh
+            //AEGfxMeshDraw(texMesh, AE_GFX_MDM_TRIANGLES);
         }
     }
 }
