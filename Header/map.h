@@ -28,7 +28,7 @@ public:
 
     // Constructor
     Map(const std::string& mapFilename);
-
+    
     // Load the map from a file
     void loadMap(const std::string& filename);
 

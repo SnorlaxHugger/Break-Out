@@ -32,4 +32,5 @@ void DrawEnemyPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms, E
 void UpdateGuards(Entity_Manager* entity_manager, const std::vector<std::vector<char>>& map);
 void SetVisionConeColor(bool isInside);
 void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager);
+float GetRotationAngle(f32 enemyDirection);
 void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager);

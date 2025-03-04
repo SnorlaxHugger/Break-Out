@@ -20,6 +20,7 @@ namespace{
 
 	bool disable_spotlight = true;
 	bool draw_playerLink = true;
+	bool enable_aggro = true;
 	bool draw_weight = true;
 	bool draw_UI = true;
 	bool pause_menu = false;
@@ -34,6 +35,8 @@ namespace{
 
 	AEMtx33 circleTransforms[3] = { 0 };
 	AEMtx33 visionConeTransforms[5] = { 0 };
+
+	int currentLevel = 1;
 }
 void EditInit()
 {
@@ -45,7 +48,7 @@ void EditInit()
 
 	graph = new Graph();
 	graph->visible = true;
-	graph->readFromFile();
+	graph->readFromFile(currentLevel);
 
 	entity_manager = new Entity_Manager();
 	entity_manager->readFromFile();
@@ -189,6 +192,12 @@ void EditUpdate()
 		if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
 		{
 			pause_menu = !pause_menu;
+
+			graph->saveToFile(currentLevel);
+			LoadNewMap("Assets/Maps/map1.txt");
+			currentLevel = 1;
+			graph->readFromFile(currentLevel);
+
 			RestartState(EditInit, EditUpdate, EditExit);
 		}
 
@@ -235,8 +244,14 @@ void EditUpdate()
 		if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
 		{
 			pause_menu = !pause_menu;
+
+			graph->saveToFile(currentLevel);
+			LoadNewMap("Assets/Maps/map1.txt");
+			currentLevel = 1;
+			graph->readFromFile(currentLevel);
+
 			RestartState(EditInit, EditUpdate, EditExit);
-		}
+	}
 
 		//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
 			// todo - add how to play  prob a gif?
@@ -249,8 +264,8 @@ void EditUpdate()
 	}
 	else
 	{
-////////////////// Game Loop //////////////////
-		//AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
+		////////////////// Game Loop //////////////////
+				//AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // placeholder for generating the Game Map
 		RenderMap(spotlightXY, spotlight_radius);
 		//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius + 10.f, spotlightXY);
 
@@ -282,9 +297,9 @@ void EditUpdate()
 					e->exposed = false;
 			}
 		}
-		
+
 		graph->handle_all(rect_mesh, nodeTex, Font, draggedNode, link_src_node, isDragging, isLinking, draw_weight, mouseX, mouseY);
-		
+
 		if (draw_UI)
 		{
 			// clear button
@@ -305,9 +320,9 @@ void EditUpdate()
 				AEGfxPrint(Font, "SAVE", 0.87f, -0.95f, 0.4f, 1.f, 1.f, 1.f, 1.f);
 
 			if (IsAreaClicked_TopLeft(save_button, mouseX, mouseY))
-				graph->saveToFile();
+				graph->saveToFile(currentLevel);
 		}
-		
+
 		if (AEInputCheckTriggered(AEVK_P)) // for drawing weight ...
 			draw_weight = !draw_weight;
 		if (AEInputCheckTriggered(AEVK_O)) // to hide UI
@@ -325,21 +340,52 @@ void EditUpdate()
 
 		sprite_manager->handlePlayer(dt);
 
-		for (Entity* guard : entity_manager->entities)
+		if (enable_aggro)
 		{
-			if (!guard->isPlayer && guard->exposed)
-			{
-				sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-				//DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
-				//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
-
-				graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
-			}
+			for (Entity* guard : entity_manager->entities)
+				if (!guard->isPlayer && guard->exposed)
+				{
+					DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
+					//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+					if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
+					{
+						graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
+						sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+					}
+					else
+						sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+				}
 		}
+		else
+			for (Entity* guard : entity_manager->entities)
+				if (!guard->isPlayer && guard->exposed)
+				{
+					graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
+					sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+				}
+
 
 		if (AEInputCheckTriggered(AEVK_L)) // to hide player link thingy
 			draw_playerLink = !draw_playerLink;
 
+		if (AEInputCheckTriggered(AEVK_K)) // to Force Enemy to always Aggro
+			enable_aggro = !enable_aggro;
+
+		if (AEInputCheckTriggered(AEVK_1))
+		{
+			graph->saveToFile(currentLevel);
+			LoadNewMap("Assets/Maps/map1.txt");
+			currentLevel = 1;
+			graph->readFromFile(currentLevel);
+		}
+
+		if (AEInputCheckTriggered(AEVK_2))
+		{
+			graph->saveToFile(currentLevel);
+			LoadNewMap("Assets/Maps/map2.txt");
+			currentLevel = 2;
+			graph->readFromFile(currentLevel);
+		}
 
 	if(draw_UI)
 	{
@@ -353,6 +399,9 @@ void EditUpdate()
 		AEGfxPrint(Font, "<O> to Disable UI", -0.95f, 0.95f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		AEGfxPrint(Font, "<P> to Disable Link Weight", -0.95f, 0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		AEGfxPrint(Font, "<L> to Disable Player Link", -0.95f, 0.85f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<K> to Force Enemy to always Aggro", -0.95f, 0.80f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<1> to Open Level 1", -0.95f, 0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		AEGfxPrint(Font, "<2> to Open Level 2", -0.95f, 0.70f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 	}
 
 
@@ -379,7 +428,7 @@ void EditUpdate()
 
 void EditExit()
 {
-	graph->saveToFile();
+	graph->saveToFile(currentLevel);
 	graph->visible = false;
 	delete graph;
 

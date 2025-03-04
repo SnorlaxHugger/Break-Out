@@ -178,6 +178,11 @@ public:
 		//play("enemyIdle", dt, e->radius, e->radius, e->pos.x, e->pos.y, IDLE);
 	}
 
+	void afkEnemy(Entity* e, f64 dt)
+	{
+		play("enemyIdle", dt, e->radius, e->radius, e->pos.x, e->pos.y, IDLE);
+	}
+
 
 	/*  list of sprite names XD cos i have goldfish memory
 	* 

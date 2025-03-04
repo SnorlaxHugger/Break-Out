@@ -463,10 +463,15 @@ void GameUpdate()
 		{
 			if (!guard->isPlayer && guard->exposed)
 			{
-				sprite_manager->handleEnemy(guard, dt); // this draws the enemy instead
 				DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 				//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
-				//graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
+				if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
+				{
+					//graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
+					sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+				}
+				else
+					sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
 			}
 		}
 
