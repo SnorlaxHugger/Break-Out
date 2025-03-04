@@ -1,6 +1,8 @@
 #pragma once
 
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange);
+void SetVisionConeColor(bool isInside);
+float GetRotationAngle(f32 enemyDirection);
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY);
 

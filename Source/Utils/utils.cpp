@@ -29,6 +29,14 @@ void SetVisionConeColor(bool isPlayerInCone) {
 	}
 }
 
+float GetRotationAngle(f32 enemyDirection) {
+	using namespace std::chrono;
+	auto now = steady_clock::now().time_since_epoch();
+	f32 seconds = duration_cast<duration<float>>(now).count();
+	// Calculate a rotation angle that oscillates between -45 and +45 degrees
+	return enemyDirection + std::sin(seconds * 0.5f) * 0.785392f; // 0.785392f is pi/2 (45 degrees in radians)
+}
+
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY)
 {
 	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);

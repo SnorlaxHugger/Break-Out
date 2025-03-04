@@ -50,7 +50,7 @@ void EditInit()
 	entity_manager->readFromFile();
 
 	InitPlayer(entity_manager);
-	InitEnemy(entity_manager, "");
+	InitEnemy(entity_manager);
 
 	sprite_manager = new spriteManager();
 	sprite_manager->load("Assets/Sprites/player_running.png", "playerRun", 1, 6, 6);
@@ -304,9 +304,9 @@ void EditUpdate()
 		if (player->exposed)  // player
 			sprite_manager->handlePlayer(dt);
 
-		DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
-		DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
-
+		//DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
+		//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+		DrawAllEnemies(visionConeMesh, circleMesh, visionConeTransforms, circleTransforms, entity_manager, 1);
 
 		sprite_manager->handlePlayer(dt);
 
