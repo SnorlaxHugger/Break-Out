@@ -43,6 +43,9 @@
     <ClCompile Include="..\Source\map.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\Source\Menu\credits.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Header\abilities.h">
@@ -94,6 +97,9 @@
       <Filter>header</Filter>
     </ClInclude>
     <ClInclude Include="..\Header\map.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Header\credits.h">
       <Filter>header</Filter>
     </ClInclude>
   </ItemGroup>

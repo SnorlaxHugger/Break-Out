@@ -99,8 +99,8 @@ void MenuUpdate()
     if (IsAreaClicked_TopLeft(quit_button, mouseX, mouseY))
             TerminateEngine();
 
-    //if (IsAreaClicked_TopLeft(credit_button, mouseX, mouseY))
-        // todo - add credits
+    if (IsAreaClicked_TopLeft(credit_button, mouseX, mouseY))
+        ChangeState(CreditsInit, CreditsUpdate, CreditsExit);
 
 }
 
