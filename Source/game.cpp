@@ -69,17 +69,17 @@ namespace {
 
 
 	//Doors var
-	f32 redDoor_scale = 100.f;
+	f32 redDoor_scale = 50.f;
 	f32 redDoor_tranx = 800.f - redDoor_scale / 2.f;
 	f32 redDoor_trany = 175.f;
 
 	//greendoor
-	f32 greenDoor_scale = 100.f;
-	f32 greenDoor_tranx = 800.f - greenDoor_scale / 2.f;
-	f32 greenDoor_trany = -175.f;
+	f32 greenDoor_scale = 50.f;
+	f32 greenDoor_tranx = -476.f;//800.f - greenDoor_scale / 2.f;
+	f32 greenDoor_trany = 323.f;
 
 	//bluedoor
-	f32 blueDoor_scale = 100.f;
+	f32 blueDoor_scale = 50.f;
 	f32 blueDoor_tranx = 800.f - blueDoor_scale / 2.f;
 	f32 blueDoor_trany = 0.f;
 
@@ -619,7 +619,7 @@ void GameUpdate()
 
 							AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
 
-							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+							AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
 							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
@@ -636,7 +636,7 @@ void GameUpdate()
 
 							AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 
-							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+							AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
 							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
@@ -653,7 +653,7 @@ void GameUpdate()
 
 							AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
 
-							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+							AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
 							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
