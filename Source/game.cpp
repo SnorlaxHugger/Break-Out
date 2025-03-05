@@ -56,32 +56,32 @@ namespace {
 
 	//keys var
 	//f32 redkey_scale = 50.f;
-	f32 redkey_tranx = 100.f;
-	f32 redkey_trany = 50.f;
+	//f32 redkey_tranx = 100.f;
+	//f32 redkey_trany = 50.f;
 
 	//f32 greenkey_scale = 50.f;
-	f32 greenkey_tranx = 173.f;
-	f32 greenkey_trany = 373.f;
+	//f32 greenkey_tranx = 173.f;
+	//f32 greenkey_trany = 373.f;
 
 	//f32 bluekey_scale = 50.f;
-	f32 bluekey_tranx = -200.f;
-	f32 bluekey_trany = 50.f;
+	//f32 bluekey_tranx = -200.f;
+	//f32 bluekey_trany = 50.f;
 
 
 	//Doors var
-	f32 redDoor_scale = 50.f;
-	f32 redDoor_tranx = 800.f - redDoor_scale / 2.f;
-	f32 redDoor_trany = 175.f;
+	//f32 redDoor_scale = 50.f;
+	//f32 redDoor_tranx = 800.f - redDoor_scale / 2.f;
+	//f32 redDoor_trany = 175.f;
 
 	//greendoor
-	f32 greenDoor_scale = 50.f;
-	f32 greenDoor_tranx = -476.f;//800.f - greenDoor_scale / 2.f;
-	f32 greenDoor_trany = 323.f;
+	//f32 greenDoor_scale = 50.f;
+	//f32 greenDoor_tranx = -476.f;//800.f - greenDoor_scale / 2.f;
+	//f32 greenDoor_trany = 323.f;
 
 	//bluedoor
-	f32 blueDoor_scale = 50.f;
-	f32 blueDoor_tranx = 800.f - blueDoor_scale / 2.f;
-	f32 blueDoor_trany = 0.f;
+	//f32 blueDoor_scale = 50.f;
+	//f32 blueDoor_tranx = 800.f - blueDoor_scale / 2.f;
+	//f32 blueDoor_trany = 0.f;
 
 
 	f32 scale_x = 50.0f;
@@ -103,15 +103,15 @@ namespace {
 	AEVec2 BoxXY = { box_tranx, box_trany };
 
 	//keys
-	AEVec2 redKeyXY = { redkey_tranx, redkey_trany };
-	AEVec2 greenKeyXY = { greenkey_tranx, greenkey_trany };
-	AEVec2 blueKeyXY = { bluekey_tranx, bluekey_trany };
+	//AEVec2 redKeyXY = { redkey_tranx, redkey_trany };
+	//AEVec2 greenKeyXY = { greenKey.pos.x, greenKey.pos.y};
+	//AEVec2 blueKeyXY = { bluekey_tranx, bluekey_trany };
 
 	//doors
-	AEVec2 redDoorXY = { redDoor_tranx, redDoor_trany };
-	AEVec2 greenDoorXY = { greenDoor_tranx, greenDoor_trany };
+	//AEVec2 redDoorXY = { redDoor_tranx, redDoor_trany };
+	//AEVec2 greenDoorXY = { greenDoor_tranx, greenDoor_trany };
 	//bluedoor
-	AEVec2 blueDoorXY = { blueDoor_tranx, blueDoor_trany };
+	//AEVec2 blueDoorXY = { blueDoor_tranx, blueDoor_trany };
 
 
 	//Items 
@@ -119,9 +119,6 @@ namespace {
 	bool box_state = false;
 	bool towel_state = false;
 
-	Door redDoor = { "Red Door", false, DOOR_RED };
-	Door greenDoor = { "Green Door", false, DOOR_GREEN };
-	Door blueDoor = { "Blue Door", false, DOOR_BLUE };
 
 	////////////////////////////////////// Other Vars //////////////////////////////////////////
 	bool pause_menu = false;
@@ -130,6 +127,8 @@ namespace {
 	float game_height = 0.f;
 
 	f64 dt = 0.f;
+
+	f32 doorDetectionArea = 15.0f;
 
 	////////////////////////////////////// for testing //////////////////////////////////////////
 	bool testingswap = true;
@@ -281,12 +280,12 @@ void GameInit()
 	entity_manager->add_deadEntity("vent2", vent2_tranx, vent2_trany, VENT);
 	entity_manager->add_deadEntity("box", box_tranx, box_trany, BOX);
 	entity_manager->add_deadEntity("screwdriver", screwdriverXY.x, screwdriverXY.y, MISC);
-	entity_manager->add_deadEntity("redkey", redKeyXY.x, redKeyXY.y, KEY);
-	entity_manager->add_deadEntity("greenkey", greenKeyXY.x, greenKeyXY.y, KEY);
-	entity_manager->add_deadEntity("bluekey", blueKeyXY.x, blueKeyXY.y, KEY);
-	entity_manager->add_deadEntity("reddoor", redDoor_tranx, redDoor_trany, DOOR);
-	entity_manager->add_deadEntity("greendoor", greenDoor_tranx, greenDoor_trany, DOOR);
-	entity_manager->add_deadEntity("bluedoor", blueDoor_tranx, blueDoor_trany, DOOR);
+	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY);
+	entity_manager->add_deadEntity("greenkey", greenKey.pos.x, greenKey.pos.y, KEY);
+	entity_manager->add_deadEntity("bluekey", blueKey.pos.x, blueKey.pos.y, KEY);
+	entity_manager->add_deadEntity("reddoor", redDoor.pos.x, redDoor.pos.y, DOOR);
+	entity_manager->add_deadEntity("greendoor", greenDoor.pos.x, greenDoor.pos.y, DOOR);
+	entity_manager->add_deadEntity("bluedoor", blueDoor.pos.x, blueDoor.pos.y, DOOR);
 }
 
 void GameUpdate()
@@ -557,8 +556,8 @@ void GameUpdate()
 							//red Key mesh
 							AEMtx33 scale, translate, transform;
 							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, redkey_scale, redkey_scale);
-							AEMtx33Trans(&translate, redKeyXY.x, redKeyXY.y);
+							AEMtx33Scale(&scale, redKey.scale, redKey.scale);
+							AEMtx33Trans(&translate, redKey.pos.x, redKey.pos.y);
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 
@@ -574,8 +573,8 @@ void GameUpdate()
 							//green key mesh
 							AEMtx33 scale, translate, transform;
 							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, greenkey_scale, greenkey_scale);
-							AEMtx33Trans(&translate, greenKeyXY.x, greenKeyXY.y);
+							AEMtx33Scale(&scale, greenKey.scale, greenKey.scale);
+							AEMtx33Trans(&translate, greenKey.pos.x, greenKey.pos.y);
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 
@@ -591,8 +590,8 @@ void GameUpdate()
 							//blue key mesh
 							AEMtx33 scale, translate, transform;
 							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, bluekey_scale, bluekey_scale);
-							AEMtx33Trans(&translate, blueKeyXY.x, blueKeyXY.y);
+							AEMtx33Scale(&scale, blueKey.scale, blueKey.scale);
+							AEMtx33Trans(&translate, blueKey.pos.x, blueKey.pos.y);
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 
@@ -612,8 +611,8 @@ void GameUpdate()
 							//red door mesh
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
 							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, redDoor_scale, redDoor_scale);
-							AEMtx33Trans(&translate, redDoor_tranx, redDoor_trany);
+							AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
+							AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 
@@ -629,8 +628,8 @@ void GameUpdate()
 							//green door mesh
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
 							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, greenDoor_scale, greenDoor_scale);
-							AEMtx33Trans(&translate, greenDoor_tranx, greenDoor_trany);
+							AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
+							AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 
@@ -646,8 +645,8 @@ void GameUpdate()
 							//blue door mesh
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
 							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, blueDoor_scale, blueDoor_scale);
-							AEMtx33Trans(&translate, blueDoor_tranx, blueDoor_trany);
+							AEMtx33Scale(&scale, blueDoor.scale, blueDoor.scale);
+							AEMtx33Trans(&translate, blueDoor.pos.x, blueDoor.pos.y);
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 
@@ -676,52 +675,54 @@ void GameUpdate()
 		}
 
 		//if press E, check for the other color keys (RED)
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKeyXY, redkey_scale, redkey_scale) && inventoryItem == nullptr)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
 		{
-			PickUpItem(redKey, redKeyXY.x, redKeyXY.y, redkey_scale);
+			PickUpItem(redKey, redKey.pos.x, redKey.pos.y, redKey.scale);
 
 		}
 
 		//if press E, check for other color keys (GREEN)
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKeyXY, greenkey_scale, greenkey_scale) && inventoryItem == nullptr)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKey.pos, greenKey.scale, greenKey.scale) && inventoryItem == nullptr)
 		{
-			PickUpItem(greenKey, greenKeyXY.x, greenKeyXY.y, greenkey_scale);
+			PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale);
 
 		}
 
 		//if press E, check for other color keys (BLUE)
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKeyXY, bluekey_scale, bluekey_scale) && inventoryItem == nullptr)
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKey.pos, blueKey.scale, blueKey.scale) && inventoryItem == nullptr)
 		{
-			PickUpItem(blueKey, blueKeyXY.x, blueKeyXY.y, bluekey_scale);
+			PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale);
 
 		}
 
 		// if you have the key and press G, you drop the key at ur feet
 		if (AEInputCheckTriggered(AEVK_G))
 		{
-			DropItem(towelXY, screwdriverXY, redKeyXY, greenKeyXY, blueKeyXY);
+			DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
 			// old_player
 		}
 
 		//Check interaction with door (RED)
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redDoorXY, redDoor_scale, redDoor_scale) && inventoryItem != nullptr) {
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &redDoor.pos, redDoor.scale, redDoor.scale) && inventoryItem != nullptr) {
 
 			UnlockDoor(*inventoryItem, redDoor);
 		}
 
 		//Check interaction with door (GREEN)
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenDoorXY, greenDoor_scale, greenDoor_scale) && inventoryItem != nullptr) {
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &greenDoor.pos, greenDoor.scale, greenDoor.scale) && inventoryItem != nullptr) {
 
 			UnlockDoor(*inventoryItem, greenDoor);
+
+
 		}
 
 		//Check interaction with door (BLUE)
-		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueDoorXY, blueDoor_scale, blueDoor_scale) && inventoryItem != nullptr) {
+		if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &blueDoor.pos, blueDoor.scale, blueDoor.scale) && inventoryItem != nullptr) {
 
 			UnlockDoor(*inventoryItem, blueDoor);
 		}
 
-		//Check all doors have been unlocked, then move on to next level
+		//Check all doors have been unlocked, then move on to next level (ignore)
 		//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
 
 
@@ -813,6 +814,8 @@ void GameUpdate()
 
 		//UI for inventory to display text of the current item inside inventory
 		AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
+		//Door message
+		AEGfxPrint(Font, DoorMessage.c_str(), 0.5f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
 
 		//AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		//AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
