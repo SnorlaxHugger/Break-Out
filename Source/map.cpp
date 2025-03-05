@@ -159,8 +159,9 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
 
             // this for Clem's spotlight effect
             handleSpotlight(texMesh, texToDraw, spotlightXY, spotlight_radius, posX, posY);
-
+            //
             // my above func replaces these comments code below brian <3
+
             //// Set up transformations (position and scale)
             //AEMtx33 scale, tran, transform;
             //AEMtx33Scale(&scale, TILE_SIZE, TILE_SIZE);  // Scale the tile

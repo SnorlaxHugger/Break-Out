@@ -42,7 +42,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 
     // Declare the currentMap pointer as extern
-    extern Map* currentMap;  // Declaring the currentMap variable that is defined in map.cpp
+    //extern Map* currentMap;  // Declaring the currentMap variable that is defined in map.cpp
     gGameRunning = 1;
 
     UNREFERENCED_PARAMETER(hPrevInstance);

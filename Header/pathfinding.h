@@ -113,7 +113,7 @@ public:
 		node_num = 0;
 	}
 
-	void saveToFile(int currentLevel) 
+	void saveToFile() 
 	{
 		const char* filename = "Assets/navMesh1.txt";
 		if(currentLevel == 1)
@@ -141,7 +141,7 @@ public:
 		file.close();
 	}
 
-	void readFromFile(int currentLevel)
+	void readFromFile()
 	{
 		clearNodes();
 
@@ -360,6 +360,22 @@ public:
 		}
 	}
 
+	// func that call everything!!! ...just feed it wat it wants its hungry asf
+	// no draw, add, delete, drag & drop, link
+	void handle_all_client()
+	{
+		for (Node* n : nodes)
+		{
+			if (n->deleted)
+				continue;
+
+			for (std::pair<int, float>& pair : edges[n->id]) // update weight dynamically
+			{
+				pair.second = Calc_Dist_P2P(get_node(pair.first)->pos.x, get_node(pair.first)->pos.y, n->pos.x, n->pos.y);
+			}
+		}
+	}
+
 	// eats start(src) and end(dst) ids and Player& of chaser and runner with dt
 	void AStar(std::pair<int, f32> src, std::pair<int, f32> dst, Entity* srcEntity, f32 dt, Entity* targetsrcEntity) 
 	{   
@@ -543,6 +559,16 @@ public:
 	{
 		std::pair<int, f32> runnerID = link_Entity(runner->pos, enable, font);
 		std::pair<int, f32> chaserID = link_Entity(chaser->pos, enable, font);
+
+		if (node_num > 0)
+			AStar(chaserID, runnerID, chaser, dt, runner);
+	}
+
+	void Chaser2Runner_client(Entity* chaser, Entity* runner, f32 dt)
+	{
+		s8 tmp = 0;
+		std::pair<int, f32> runnerID = link_Entity(runner->pos, false, tmp);
+		std::pair<int, f32> chaserID = link_Entity(chaser->pos, false, tmp);
 
 		if (node_num > 0)
 			AStar(chaserID, runnerID, chaser, dt, runner);

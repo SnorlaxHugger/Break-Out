@@ -1,0 +1,5 @@
+id=1 pos=100,100 size=25 playable=1 direction=0
+id=2 pos=319,-378 size=25 playable=0 direction=0
+id=3 pos=-174,377 size=25 playable=0 direction=0
+id=4 pos=722,375 size=25 playable=0 direction=0
+id=5 pos=-22,-169 size=25 playable=0 direction=0

@@ -80,6 +80,7 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
 
     if (map->map[playerTileY][playerTileX] == 'E') {
         LoadNewMap("Assets/Maps/map2.txt");
+        currentLevel = 2;
 
         /*Generics& lvl = Generics::GetInstance();
         lvl.LEVELFLAG;*/

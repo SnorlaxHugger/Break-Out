@@ -5,8 +5,8 @@ Entity* player;
 void InitPlayer(Entity_Manager* entity_manager) {
 	//entity_manager->readFromFile();
 
-	// Check if there is an entity with ID 1
-	Entity* existingPlayer = entity_manager->getEntityById(1);
+	// Check if player exist
+	Entity* existingPlayer = entity_manager->getplayer();
 	if (existingPlayer != nullptr && existingPlayer->isPlayer) {
 		player = existingPlayer;
 	}
@@ -53,9 +53,9 @@ void PlayerControl(const Map* map) {
         player->pos.y += deltaY;
 
         // Debug: Print the player's new position
-        std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
+        //std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
     }
     else {
-        std::cout << "Collision detected, movement blocked" << std::endl;
+        //std::cout << "Collision detected, movement blocked" << std::endl;
     }
 }

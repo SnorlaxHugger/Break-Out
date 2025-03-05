@@ -1,5 +1,7 @@
 #include "pch.h"
 
+int currentLevel = 1;
+
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange) {
 	
 	f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
