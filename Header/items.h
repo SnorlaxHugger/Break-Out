@@ -76,7 +76,7 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale);
 // Brief:
 // Drops item if inventory is not empty (etc. inventoryItem == &redKey)
 // Visually displays dropped item and inventory message on game screen
-void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player);
+void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY);
 
 // Brief:
 // Checks if current item ID in inventory matches door ID

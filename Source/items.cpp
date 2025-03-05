@@ -50,7 +50,7 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale) {
 }
 
 // Drop item from inventory
-void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player) {
+void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY) {
 	if (inventoryItem != nullptr) {  // Check if holding an item, if there is item in the inventory
 
 		//display message on screen
@@ -62,33 +62,33 @@ void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& 
 		// Drop item at player's feet
 		if (inventoryItem == &screwDriver) {
 			screwdriver_scale = 50.f;
-			screwdriverXY.x = player.position.x;
-			screwdriverXY.y = player.position.y - 25.f;
+			screwdriverXY.x = player->pos.x; //using playe entity
+			screwdriverXY.y = player->pos.y - 25.f;
 		}
 
 		if (inventoryItem == &towel) {
 			towel_scale = 50.f;
-			towelXY.x = player.position.x;
-			towelXY.y = player.position.y - 25.f;
+			towelXY.x = player->pos.x;
+			towelXY.y = player->pos.y - 25.f;
 		}
 		
 		//Other keys
 		if (inventoryItem == &redKey) {
 			redkey_scale = 50.f;
-			redKeyXY.x = player.position.x;
-			redKeyXY.y = player.position.y - 25.f;
+			redKeyXY.x = player->pos.x;
+			redKeyXY.y = player->pos.y - 25.f;
 		}
 
 		if (inventoryItem == &greenKey) {
 			greenkey_scale = 50.f;
-			greenKeyXY.x = player.position.x;
-			greenKeyXY.y = player.position.y - 25.f;
+			greenKeyXY.x = player->pos.x;
+			greenKeyXY.y = player->pos.y - 25.f;
 		}
 
 		if (inventoryItem == &blueKey) {
 			bluekey_scale = 50.f;
-			blueKeyXY.x = player.position.x;
-			blueKeyXY.y = player.position.y - 25.f;
+			blueKeyXY.x = player->pos.x;
+			blueKeyXY.y = player->pos.y - 25.f;
 		}
 
 

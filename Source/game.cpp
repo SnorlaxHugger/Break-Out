@@ -49,8 +49,8 @@ namespace {
 	f32 box_tranx = 0.f;
 	f32 box_trany = 250.f;
 	//f32 screwdriver_scale = 50.f;
-	f32 screwdriver_tranx = 0.f;
-	f32 screwdriver_trany = 50.f;
+	f32 screwdriver_tranx = -577.f;
+	f32 screwdriver_trany = -226.f;
 	f32 towel_tranx = 0.f;
 	f32 towel_trany = 50.f;
 
@@ -60,8 +60,8 @@ namespace {
 	f32 redkey_trany = 50.f;
 
 	//f32 greenkey_scale = 50.f;
-	f32 greenkey_tranx = -100.f;
-	f32 greenkey_trany = 50.f;
+	f32 greenkey_tranx = 173.f;
+	f32 greenkey_trany = 373.f;
 
 	//f32 bluekey_scale = 50.f;
 	f32 bluekey_tranx = -200.f;
@@ -699,7 +699,7 @@ void GameUpdate()
 		// if you have the key and press G, you drop the key at ur feet
 		if (AEInputCheckTriggered(AEVK_G))
 		{
-			DropItem(towelXY, screwdriverXY, redKeyXY, greenKeyXY, blueKeyXY, old_player);
+			DropItem(towelXY, screwdriverXY, redKeyXY, greenKeyXY, blueKeyXY);
 			// old_player
 		}
 
