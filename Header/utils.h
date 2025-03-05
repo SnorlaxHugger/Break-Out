@@ -5,6 +5,7 @@ void SetVisionConeColor(bool isInside);
 float GetRotationAngle(f32 enemyDirection);
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY);
+void handleSpotlight(AEGfxVertexList* texMesh, AEGfxTexture* texToDraw, AEVec2 spotlightXY, f32 spotlight_radius, f32 posX, f32 posY);
 
 bool IsAreaHovered(float area_center_x, float area_center_y, float area_width, float area_height, s32 click_x, s32 click_y);
 bool IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, s32 click_x, s32 click_y);

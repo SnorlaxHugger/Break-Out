@@ -44,7 +44,7 @@ public:
 
 enum deadEntityType {VENT, BOX, KEY, DOOR, MISC};
 
-class deadEntity {
+class deadEntity {  // might remove
 public:
 	std::string strID;
 	AEVec2 pos; // XY pos ( 0,0 ) being center
@@ -56,10 +56,11 @@ public:
 
 class Entity_Manager {
 public:
-	std::vector<Entity*> entities; // not stored by index & unsorted/unordered
-	std::vector<int> valid_ids; // not stored by index & unsorted/unordered
-	std::vector<deadEntity*> dead_entities; // to store items and other blocks/walls also not stored by index & unsorted/unordered
-	
+	// all below are not stored by index & unsorted/unordered
+	std::vector<Entity*> entities; 
+	std::vector<int> valid_ids; 
+	std::vector<deadEntity*> dead_entities; // to store items and key installations (doors vents) 
+
 	// no ctor
 	~Entity_Manager() // dtor
 	{

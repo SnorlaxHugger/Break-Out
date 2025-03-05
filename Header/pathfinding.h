@@ -113,9 +113,15 @@ public:
 		node_num = 0;
 	}
 
-	void saveToFile() 
+	void saveToFile(int currentLevel) 
 	{
-		std::ofstream file { "navMesh.txt" };
+		const char* filename = "Assets/navMesh1.txt";
+		if(currentLevel == 1)
+			filename = "Assets/navMesh1.txt";
+		else if (currentLevel == 2)
+			filename =  "Assets/navMesh2.txt";
+
+		std::ofstream file(filename);
 		if (!file) 
 		{
 			//std::cerr << "Error writing file" << std::endl;
@@ -135,11 +141,17 @@ public:
 		file.close();
 	}
 
-	void readFromFile() 
+	void readFromFile(int currentLevel)
 	{
 		clearNodes();
 
-		std::ifstream file("Assets/navMesh.txt");
+		const char* filename = "Assets/navMesh1.txt";
+		if (currentLevel == 1)
+			filename = "Assets/navMesh1.txt";
+		else if (currentLevel == 2)
+			filename = "Assets/navMesh2.txt";
+
+		std::ifstream file(filename);
 		if (!file) 
 		{
 			//std::cerr << "Error reading file" << std::endl;
