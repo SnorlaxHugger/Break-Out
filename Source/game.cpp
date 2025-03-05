@@ -45,7 +45,7 @@ namespace {
 	///////////////////////////////// Spotlight var Init ////////////////////////////////////////
 	s32 mouseX, mouseY;
 
-	f32 spotlight_radius = 200.f;
+	f32 spotlight_radius = 120.f;
 	AEVec2 spotlightXY = { 0, 0 };
 
 	///////////////////////////////// Abilities + items var init ////////////////////////////////
@@ -123,8 +123,7 @@ namespace {
 	f64 dt = 0.f;
 
 	////////////////////////////////////// for testing //////////////////////////////////////////
-	//bool testingswitch = true;
-	bool testingswap = false;
+	bool testingswap = true;
 
 	/////////////////////////////////////////////////////////////////////////////////////////////
 }
@@ -209,6 +208,8 @@ void GameInit()
 	sprite_manager->load("Assets/Sprites/kuru-kuru.png", "kurukuru", 1, 4, 4);
 	sprite_manager->load("Assets/Sprites/player_running.png", "playerRun", 1, 6, 6);
 	sprite_manager->load("Assets/Sprites/player_idle.png", "playerIdle", 1, 6, 6);
+	sprite_manager->load("Assets/Sprites/warden_running.png", "enemyRun", 1, 6, 6);
+	sprite_manager->load("Assets/Sprites/warden_idle.png", "enemyIdle", 1, 6, 6);
 
 	timer = new Timer();
 	dt = AEFrameRateControllerGetFrameTime();
@@ -410,29 +411,25 @@ void GameUpdate()
 
 		AEVec2 PlayerXY = { player->pos.x, player->pos.y };
 
-		///////////////////////// MAP RENDER ////////////////////////////
-		RenderMap();  // render the full map
-
 		// testing button for swapping spotlight anchor
-		if (AEInputCheckTriggered(AEVK_O))
-			testingswap = !testingswap;
-
-		//// for testing on off switch
-		//if (AEInputCheckTriggered(AEVK_P))
-		//	testingswitch = !testingswitch;
+		if (AEInputCheckTriggered(AEVK_O)) testingswap = !testingswap;
 
 		if (testingswap)
 		{
 			spotlightXY.x = player->pos.x;
 			spotlightXY.y = player->pos.y;
 		}
+#ifdef _DEBUG
 		else
 		{
 			spotlightXY.x = mouseX - 800.f;
 			spotlightXY.y = -(mouseY - 450.f);
 		}
+#endif
 
-		renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
+		///////////////////////// MAP RENDER ////////////////////////////
+		RenderMap(spotlightXY, spotlight_radius);  // render the full map
+		//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius + 10.f, spotlightXY);
 
 		for (Entity* e : entity_manager->entities)
 		{
@@ -453,11 +450,29 @@ void GameUpdate()
 		if (player->exposed)  // player
 			sprite_manager->handlePlayer(dt);
 
-		DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
-		DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+		for (Entity* guard : entity_manager->entities)
+		{
+			if (!guard->isPlayer && guard->exposed)
+			{
+				DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
+				//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
+				if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
+				{
+					//graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
+					sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+				}
+				else
+					sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+			}
+		}
+
+
+
 
 		//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 		AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+
+
 
 		for (deadEntity* e : entity_manager->dead_entities)
 		{
@@ -792,11 +807,11 @@ void GameUpdate()
 		//UI for inventory to display text of the current item inside inventory
 		AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
 
-		AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		AEGfxPrint(Font, "<Esc> to pause", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		//AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		//AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		//AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		//AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+		//AEGfxPrint(Font, "<Esc> to pause", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 	}
 
 	if (AEInputCheckTriggered(AEVK_ESCAPE))
