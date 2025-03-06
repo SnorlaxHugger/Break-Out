@@ -15,7 +15,7 @@
 
 	// Definitions and deafult init of the item struct for keys
 	
-	//level 1 stuff
+	//level 1 stuff (level 1 uses greenDoor and redDoor)
 	Item redKey = { "Red Key", false, ITEM_RED_KEY, -626.f, -226.f, 50.f }; //change x and y here (pos of item (spawn))
 	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY, 173.f, 373.f, 50.f };
 	Door redDoor = { "Red Door", false, DOOR_RED, 623.f, -130.f, 50.f };
@@ -23,7 +23,7 @@
 
 
 
-	//level 2 stuff
+	//level 2 stuff (blueDoor, 
 	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY, -175.f, 122.f, 50.f };
 	Door blueDoor = { "Blue Door", false, DOOR_BLUE, 225.f, 270.f, 50.f };
 

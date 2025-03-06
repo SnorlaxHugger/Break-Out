@@ -676,6 +676,7 @@ void GameUpdate()
 						else if (e->strID == "greenkey" && currentLevel == 1)
 						{
 							//green key mesh
+
 							AEMtx33 scale, translate, transform;
 							AEMtx33Identity(&transform);
 							AEMtx33Scale(&scale, greenKey.scale, greenKey.scale);
@@ -716,36 +717,75 @@ void GameUpdate()
 						if (e->strID == "reddoor" && currentLevel == 1)
 						{
 							//red door mesh
-							AEMtx33 scale, translate, transform; //to store the resultant matrices
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
-							AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
+							if (redDoor.isOpen == true) {
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
+								AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
 
-							AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+								//AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 
-							AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+								AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
-							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+
+							if (redDoor.isOpen == false) {
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
+								AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+
+								AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							
 						}
 						else if (e->strID == "greendoor" && currentLevel == 1)
 						{
 							//green door mesh
-							AEMtx33 scale, translate, transform; //to store the resultant matrices
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
-							AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
+							if (greenDoor.isOpen == true) {
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
+								AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
 
-							AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 
-							AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+								AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
-							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+
+							if (greenDoor.isOpen == false) {
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
+								AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+
+								AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							
 						}
 						else if (e->strID == "bluedoor" && currentLevel == 2)
 						{
