@@ -24,7 +24,7 @@
 
 
 	//level 2 stuff (blueDoor, 
-	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY, -175.f, 122.f, 50.f };
+	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY, 723.f, -74.f, 50.f };
 	Door blueDoor = { "Blue Door", false, DOOR_BLUE, 225.f, 270.f, 50.f };
 
 
