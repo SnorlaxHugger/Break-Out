@@ -656,7 +656,7 @@ void GameUpdate()
 					}
 					case KEY:
 					{
-						if (e->strID == "redkey")
+						if (e->strID == "redkey" && currentLevel == 1 )
 						{
 							//red Key mesh
 							AEMtx33 scale, translate, transform;
@@ -666,14 +666,14 @@ void GameUpdate()
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 
-							AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+							AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color (can remove color later if want)
 
 							AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
 							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 						}
-						else if (e->strID == "greenkey")
+						else if (e->strID == "greenkey" && currentLevel == 1)
 						{
 							//green key mesh
 							AEMtx33 scale, translate, transform;
@@ -690,9 +690,11 @@ void GameUpdate()
 
 							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 						}
-						else if (e->strID == "bluekey")
+						else if (e->strID == "bluekey" && currentLevel == 2)
 						{
 							//blue key mesh
+							//blueKey.pos.x = -175.f;
+							//blueKey.pos.y = 122.f;
 							AEMtx33 scale, translate, transform;
 							AEMtx33Identity(&transform);
 							AEMtx33Scale(&scale, blueKey.scale, blueKey.scale);
@@ -711,7 +713,7 @@ void GameUpdate()
 					}
 					case DOOR:
 					{
-						if (e->strID == "reddoor")
+						if (e->strID == "reddoor" && currentLevel == 1)
 						{
 							//red door mesh
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
@@ -728,7 +730,7 @@ void GameUpdate()
 
 							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 						}
-						else if (e->strID == "greendoor")
+						else if (e->strID == "greendoor" && currentLevel == 1)
 						{
 							//green door mesh
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
@@ -745,7 +747,7 @@ void GameUpdate()
 
 							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 						}
-						else if (e->strID == "bluedoor")
+						else if (e->strID == "bluedoor" && currentLevel == 2)
 						{
 							//blue door mesh
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
