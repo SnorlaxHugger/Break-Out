@@ -18,5 +18,5 @@ struct Object {
 	bool status;	   // if status = true, object is in used, if status = false, object is not in use
 };
 
-void UseVent(Entity* player, Vent& vent, Ability_Item& item1, bool& screwdriver_state);
-void hiding(Entity* player, Object& box);
+void UseVent(Vent& vent, Ability_Item& item1, bool& screwdriver_state);
+void hiding(Object& box);

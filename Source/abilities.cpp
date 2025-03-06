@@ -2,7 +2,7 @@
 
 //Entity* player
 //player -> pos.x
-void UseVent(Entity* player, Vent& vent, Ability_Item& item, bool& screwdriver_state)
+void UseVent(Vent& vent, Ability_Item& item, bool& screwdriver_state)
 {
 	UNREFERENCED_PARAMETER(vent); 
 	AEVec2 Player_XY = {player->pos.x, player->pos.y};
@@ -35,7 +35,7 @@ void UseVent(Entity* player, Vent& vent, Ability_Item& item, bool& screwdriver_s
 
 
 //void hiding(Player& player, AEVec2 Box, bool& box_state)
-void hiding(Entity* player, Object& box)
+void hiding(Object& box)
 {
 	AEVec2 Player_XY = { player->pos.x, player->pos.y };
 	AEVec2 Box_XY = {  box.position.x, box.position.y };
