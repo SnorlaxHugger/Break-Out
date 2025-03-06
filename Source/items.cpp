@@ -19,7 +19,7 @@
 	Item redKey = { "Red Key", false, ITEM_RED_KEY, -600.f, -250.f, 50.f }; //change x and y here (pos of item (spawn))
 	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY, 173.f, 373.f, 50.f };
 	Door redDoor = { "Red Door", false, DOOR_RED, 623.f, -130.f, 50.f };
-	Door greenDoor = { "Green Door", false, DOOR_GREEN, -476.f, 323.f, 50.f };
+	Door greenDoor = { "Green Door", false, DOOR_GREEN, -676.f, 319.f, 50.f };
 
 
 	//level 2 stuff
