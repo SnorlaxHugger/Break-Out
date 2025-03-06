@@ -29,6 +29,8 @@ struct Item {
 	std::string name;   // Name of the item (will be used to display in game message on screen)
 	bool isPickedUp;    // Whether the player is holding it
 	ItemID id;			// Unique item ID to check if it matches the door ID
+	AEVec2 pos;
+	f32 scale;
 };
 
 //struct to contain door members
@@ -36,6 +38,8 @@ struct Door {
 	std::string name; // Name of the door (Etc. "Red Door", will be used to display in game message on screen)
 	bool isOpen;	  // Status of the door, if it is current opened(true) or closed(false)
 	DoorID id;		  // Unique door ID to check if it matches with the item ID
+	AEVec2 pos;
+	f32 scale;
 };
 
 
@@ -47,6 +51,7 @@ struct Door {
 extern std::string inventoryMessage; //  string to contain the current status of the item in inventory (etc. Empty when inventoryItem == nullptr)
 									 //  Used to display in game message on screen
 extern Item* inventoryItem;			 //  Pointer to the item struct (The one item the player can hold at a time)
+extern std::string DoorMessage;
 
 //Keys
 extern Item redKey;					 //  Declaration of Item struct named redKey
@@ -55,11 +60,19 @@ extern Item blueKey;
 extern Item screwDriver;
 extern Item towel;
 
+
+//doors
+extern Door redDoor;
+extern Door greenDoor;
+extern Door blueDoor;
+
+
+
 extern f32 screwdriver_scale;		 //  Declaration of screwdriver_scale
 extern f32 towel_scale;
-extern f32 redkey_scale;
-extern f32 greenkey_scale;
-extern f32 bluekey_scale;
+//extern f32 redkey_scale;
+//extern f32 greenkey_scale;
+//extern f32 bluekey_scale;
 
 
 
@@ -76,7 +89,7 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale);
 // Brief:
 // Drops item if inventory is not empty (etc. inventoryItem == &redKey)
 // Visually displays dropped item and inventory message on game screen
-void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player);
+void DropItem(); //AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY
 
 // Brief:
 // Checks if current item ID in inventory matches door ID

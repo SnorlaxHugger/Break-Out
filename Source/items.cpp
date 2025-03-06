@@ -10,21 +10,29 @@
 	// Definition of pointer and inventory message
 	Item* inventoryItem = nullptr;						// The starting inventory is empty
 	std::string inventoryMessage = "Inventory: Empty";  // Default inventory message displayed on screen
+	std::string DoorMessage = "Door Status: Locked ";
 
 
 	// Definitions and deafult init of the item struct for keys
-	Item redKey = { "Red Key", false, ITEM_RED_KEY };
-	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY };
-	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY };
+	Item redKey = { "Red Key", false, ITEM_RED_KEY, 100.f, 50.f, 50.f }; //change x and y here (pos of item (spawn))
+	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY, 173.f, 373.f, 50.f };
+	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY, -200.f, 50.f, 50.f };
 	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER };
 	Item towel = { "Towel", false ,ITEM_TOWEL };
+
+
+	//for doors
+	Door redDoor = { "Red Door", false, DOOR_RED, 623.f, -130.f, 50.f };
+	Door greenDoor = { "Green Door", false, DOOR_GREEN, -476.f, 323.f, 50.f };
+	Door blueDoor = { "Blue Door", false, DOOR_BLUE, 375.f, 0.f, 50.f };
+
 
 	// definitions of other variable
 	f32 screwdriver_scale = 50.f;
 	f32 towel_scale = 50.f;
-	f32 redkey_scale = 50.f;
-	f32 greenkey_scale = 50.f;
-	f32 bluekey_scale = 50.f;
+	//f32 redkey_scale = 50.f;
+	//f32 greenkey_scale = 50.f;
+	//f32 bluekey_scale = 50.f;
 
 //==================================================//
 //Functions Definition for things relating to items//
@@ -50,7 +58,7 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale) {
 }
 
 // Drop item from inventory
-void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY, Player& player) {
+void DropItem() { //AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY
 	if (inventoryItem != nullptr) {  // Check if holding an item, if there is item in the inventory
 
 		//display message on screen
@@ -58,38 +66,44 @@ void DropItem(AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& 
 
 		// Reset item's pickup status
 		inventoryItem->isPickedUp = false;
+	
+
+		// Drop item at player's feet (note: towel and screwdriver need to be of type Item struct)
+		inventoryItem->scale = 50.f;
+		inventoryItem->pos.x = player->pos.x;
+		inventoryItem->pos.y = player->pos.y - 25.f;
 
 		// Drop item at player's feet
-		if (inventoryItem == &screwDriver) {
+		/*if (inventoryItem == &screwDriver) {
 			screwdriver_scale = 50.f;
-			screwdriverXY.x = player.position.x;
-			screwdriverXY.y = player.position.y - 25.f;
+			screwdriverXY.x = player->pos.x; //using playe entity
+			screwdriverXY.y = player->pos.y - 25.f;
 		}
 
 		if (inventoryItem == &towel) {
 			towel_scale = 50.f;
-			towelXY.x = player.position.x;
-			towelXY.y = player.position.y - 25.f;
+			towelXY.x = player->pos.x;
+			towelXY.y = player->pos.y - 25.f;
 		}
 		
 		//Other keys
 		if (inventoryItem == &redKey) {
 			redkey_scale = 50.f;
-			redKeyXY.x = player.position.x;
-			redKeyXY.y = player.position.y - 25.f;
+			redKeyXY.x = player->pos.x;
+			redKeyXY.y = player->pos.y - 25.f;
 		}
 
 		if (inventoryItem == &greenKey) {
 			greenkey_scale = 50.f;
-			greenKeyXY.x = player.position.x;
-			greenKeyXY.y = player.position.y - 25.f;
+			greenKeyXY.x = player->pos.x;
+			greenKeyXY.y = player->pos.y - 25.f;
 		}
 
 		if (inventoryItem == &blueKey) {
 			bluekey_scale = 50.f;
-			blueKeyXY.x = player.position.x;
-			blueKeyXY.y = player.position.y - 25.f;
-		}
+			blueKeyXY.x = player->pos.x;
+			blueKeyXY.y = player->pos.y - 25.f;
+		}*/
 
 
 		inventoryItem = nullptr;  // Empty inventory slot
@@ -106,6 +120,7 @@ void UnlockDoor(Item& item, Door& door) {
 
 	if (door.isOpen) {
 		//std::cout << door.name << " is already unlocked" << "\n"; //Can add on to display message on game screen
+		DoorMessage = door.name + " not locked!";
 		return;
 	}
 
@@ -114,19 +129,19 @@ void UnlockDoor(Item& item, Door& door) {
 		door.isOpen = true; //Set door status from "Closed" to "Open"
 
 		if (inventoryItem == &redKey) {
-			redkey_scale = 0.f; //visually disappear
+			redKey.scale = 0.f; //visually disappear
 			inventoryItem->isPickedUp = false; //reset that item status
 		}
 
 		//Green key
 		if (inventoryItem == &greenKey) {
-			greenkey_scale = 0.f; //visually disappear
+			greenKey.scale = 0.f; //visually disappear
 			inventoryItem->isPickedUp = false; //reset that item status
 		}
 
 		//Blue key
 		if (inventoryItem == &blueKey) {
-			bluekey_scale = 0.f; //visually disappear
+			blueKey.scale = 0.f; //visually disappear
 			inventoryItem->isPickedUp = false; //reset that item status
 		}
 
@@ -135,11 +150,33 @@ void UnlockDoor(Item& item, Door& door) {
 
 		//Can add on to display on game screen
 		//std::cout << door.name << " UNLOCKED" << "\n";
+		DoorMessage = door.name + " unlocked!";
 
 		inventoryItem = nullptr; //set the inventory back to empty, after the door "eats" the key
+
+
+		// Define teleport position (simulate like enter the door, assuming that you cant wall through door?)
+		float teleportOffset = 50.0f; // Move player slightly past the door
+		if (player->pos.y <= door.pos.y) {
+			player->pos.y = door.pos.y + teleportOffset; // Teleport to the top side
+		}
+		else if (player->pos.y >= door.pos.y) {
+			player->pos.y = door.pos.y - teleportOffset; // Teleport to the bottom side
+		}
+		else if (player->pos.x <= door.pos.x) {
+			player->pos.x = door.pos.x + teleportOffset; //to the right
+		}
+		else if (player->pos.x >= door.pos.x) {
+			player->pos.x = door.pos.x - teleportOffset; //to the left
+		}
 	}
+
+		
+
+
 	else {
 		//Can add on to display on game screen
 		//std::cout << "Invalid key, find the correct key for this door" << "\n";
+		DoorMessage = "Invalid key for " + door.name;
 	}
 }
