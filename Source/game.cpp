@@ -14,6 +14,7 @@ namespace {
 	Entity_Manager* entity_manager;
 	Graph* graph;
 	//Entity* player;
+	soundManager* sound_manager;
 
 	// to add: Vent name_here { X-axis, Y-axis, scale , X-axis of 2nd vent, Y-axis of 2nd vent}
 	Vent vent_pair1 = { 400.f, -75.f, 100.f , -400.f, -75.f };
@@ -206,6 +207,10 @@ void GameInit()
 
 	InitPlayer(entity_manager);
 	//InitEnemy(entity_manager, "");
+
+	sound_manager = new soundManager();
+	sound_manager->load("Assets/Audio/SND112595.wav", "gameBGM", 1, true);
+	sound_manager->play("gameBGM", -1);
 
 	RenderCircle();
 	RenderVisionCone();
@@ -910,4 +915,7 @@ void GameExit()
 
 	delete entity_manager;
 	delete graph;
+
+	AEAudioPauseGroup(sound_manager->getGrpbyID(1));
+	delete sound_manager;
 }

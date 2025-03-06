@@ -1,19 +1,21 @@
 #include "pch.h"
 
 namespace {
-	s8 Font = 0;
-	s32 mouseX, mouseY;
+    s8 Font = 0;
+    s32 mouseX, mouseY;
 
-	AEGfxVertexList* rect_mesh = nullptr;
+    AEGfxVertexList* rect_mesh = nullptr;
 
-	AEGfxTexture* cobbleWallTex = nullptr;
+    AEGfxTexture* cobbleWallTex = nullptr;
 
-	f32 dt;
-	float game_width = 0.f;
-	float game_height = 0.f;
+    soundManager* sound_manager;
+
+    f32 dt;
+    float game_width = 0.f;
+    float game_height = 0.f;
 }
 
-void MenuInit() 
+void MenuInit()
 {
     AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f);
 
@@ -21,6 +23,10 @@ void MenuInit()
     game_height = static_cast<float>(AEGfxGetWindowHeight());
 
     cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
+
+    sound_manager = new soundManager();
+    sound_manager->load("Assets/Audio/SND20284.wav", "mmBGM", 0, true);
+    sound_manager->play("mmBGM", -1);
 
     Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 
@@ -37,7 +43,7 @@ void MenuInit()
     rect_mesh = AEGfxMeshEnd();
 }
 
-void MenuUpdate() 
+void MenuUpdate()
 {
     AEInputGetCursorPosition(&mouseX, &mouseY);
 
@@ -97,16 +103,19 @@ void MenuUpdate()
         // todo - add options idk put wat ( prob audio slider? )
 
     if (IsAreaClicked_TopLeft(quit_button, mouseX, mouseY))
-            TerminateEngine();
+        TerminateEngine();
 
     if (IsAreaClicked_TopLeft(credit_button, mouseX, mouseY))
         ChangeState(CreditsInit, CreditsUpdate, CreditsExit);
 
 }
 
-void MenuExit() 
+void MenuExit()
 {
     AEGfxDestroyFont(Font);
     AEGfxMeshFree(rect_mesh);
     AEGfxTextureUnload(cobbleWallTex);
+
+    AEAudioPauseGroup(sound_manager->getGrpbyID(0));
+    delete sound_manager;
 }
