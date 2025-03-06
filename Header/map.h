@@ -6,12 +6,13 @@
 // Map dimensions
 const int MAP_WIDTH = 32;  // Adjust as needed
 const int MAP_HEIGHT = 18; // Adjust as needed
-const int TILE_SIZE = 50;  // Adjust as needed
+extern const int TILE_SIZE = 50;  // Adjust as needed
 
 // Texture variables (declare as extern so they can be used in other files)
 extern AEGfxTexture* wallTex;
 extern AEGfxTexture* floorTex;
-extern AEGfxTexture* chestTex;
+//extern AEGfxTexture* ochestTex;
+//extern AEGfxTexture* boxTex;
 extern AEGfxTexture* ventTex;
 extern AEGfxTexture* firstkeyTex;
 extern AEGfxTexture* seckeyTex;

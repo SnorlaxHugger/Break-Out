@@ -4,6 +4,7 @@ struct Vent {
 	AEVec2 position1;  // coords for the 1st vent
 	f32 scale;		   // scale of the vent
 	AEVec2 position2;  // coords for the 2nd vent 
+	bool status;
 };
 
 struct Ability_Item {
@@ -18,5 +19,5 @@ struct Object {
 	bool status;	   // if status = true, object is in used, if status = false, object is not in use
 };
 
-void UseVent(Entity* player, Vent& vent, Ability_Item& item1, bool& screwdriver_state);
-void hiding(Entity* player, Object& box);
+void UseVent(Entity* player, Vent& vent, Ability_Item& item);
+void hiding(Entity* player, Object& chest);
