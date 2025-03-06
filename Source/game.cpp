@@ -18,13 +18,13 @@ namespace {
 	Vent vent_pair1 = { 400.f, -75.f, 50.f , -400.f, -75.f ,false};
 
 
-	// to add: Ability_Item name_here { X-axis, Y-axis, scale,status}
+	// to add: Ability_Item name_here { X-axis, Y-axis, scale,in_use}
 	Ability_Item screwdriver = { 0.f,50.f,50.f, false};
 	Ability_Item towel = {};
 
-	// to add: Object name_here { X-axis, Y-axis, scale,status}
-	Object chest = { -800.f + 200.f - 50.f * 0.5f, 450.f-250.f + 50.f * 0.5f,50.f, false};
-	Object box = { TILE_SIZE * 5,TILE_SIZE * 3 ,50.f, false };
+	// to add: Object name_here { X-axis, Y-axis, scale,in_use}
+	Object chest = { TILE_SIZE * -12.f - TILE_SIZE/2.f ,TILE_SIZE * 4.f + TILE_SIZE/2.f ,50.f, false};
+	Object box = { TILE_SIZE * 0.f - TILE_SIZE / 2.f,TILE_SIZE * 5.f + TILE_SIZE/2.f ,50.f, false };
 
 
 	
@@ -558,12 +558,12 @@ void GameUpdate()
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 
-							if (vent_pair1.status == false)
+							if (vent_pair1.in_use == false)
 							{
 								AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
 							}
 
-							else if (vent_pair1.status == true)
+							else if (vent_pair1.in_use == true)
 							{
 								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 							}
@@ -585,12 +585,12 @@ void GameUpdate()
 							AEMtx33Concat(&transform, &translate, &scale);
 							AEGfxSetTransform(transform.m);
 							
-							if (vent_pair1.status == false)
+							if (vent_pair1.in_use == false)
 							{
 								AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
 							}
 
-							else if (vent_pair1.status == true)
+							else if (vent_pair1.in_use == true)
 							{
 								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 							}
@@ -619,7 +619,7 @@ void GameUpdate()
 					}
 					case CHEST:
 					{
-						if (chest.status == false)
+						if (chest.in_use == false)
 						{
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
 							AEMtx33Identity(&transform);
@@ -632,7 +632,7 @@ void GameUpdate()
 							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 						}
 
-						else if (chest.status == true)
+						else if (chest.in_use == true)
 						{
 							AEMtx33 scale, translate, transform; //to store the resultant matrices
 							AEMtx33Identity(&transform);
@@ -788,7 +788,7 @@ void GameUpdate()
 			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver.position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 			{
 				PickUpItem(screwDriver, screwdriver.position.x, screwdriver.position.y, screwdriver.scale);
-				screwdriver.status = true;
+				screwdriver.in_use = true;
 			}
 
 			//if press E, check for the other color keys (RED)
@@ -817,7 +817,7 @@ void GameUpdate()
 			{
 				DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
 
-				screwdriver.status = false;
+				screwdriver.in_use = false;
 				screwdriver.position.x = player->pos.x;
 				screwdriver.position.y = player->pos.y;
 				//ask kervin about this
@@ -869,7 +869,7 @@ void GameUpdate()
 			//player and enemy 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			//EnemyAutoMovement();
-			if (chest.status == false)
+			if (chest.in_use == false && box.in_use == false)
 			{
 				PlayerControl(currentMap);
 			}
