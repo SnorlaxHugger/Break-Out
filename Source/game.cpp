@@ -832,27 +832,11 @@ void GameUpdate()
 
 
 
-			// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
-			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent2XY, vent2_scale, vent2_scale))
-			{
-				player->pos.x = 400.f; // name it vent 2 next time
-				player->pos.y = -75.f;
-			}
-
-			//for vent 2 
-			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent1XY, vent1_scale, vent1_scale))
-			{
-				player->pos.x = -400.f; // name it vent 1 next time
-				player->pos.y = -75.f;
-			}
-
-
-
 			//new hiding system 
 			if (AEInputCheckReleased(AEVK_E))
 			{
-				//UseVent(player, vent, ability_item, screwdriver_state); STILL A WOKE IN PROGRESS
-				hiding(old_player, BoxXY, (int)box_scale, box_state);
+				UseVent(player, vent_pair1, screwdriver, screwdriver_state);
+				hiding(player, box1);
 			}
 			/* Notes for myself: - make all item into a enum, then make a struct for its XY,scale and anything else.
 			*					 - make all pick up item into a a single function (for loop of item?)

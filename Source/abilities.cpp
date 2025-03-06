@@ -46,7 +46,7 @@ void hiding(Entity* player, Object& box)
 			box.status = true;				//box is now in use
 			player->radius = 0.f;			//player goes "inside box"
 			player->pos.x = box.position.x;	//player is inside box
-			player->pos.x = box.position.y;	//player is inside box
+			player->pos.y = box.position.y;	//player is inside box
 			return;
 		}
 
