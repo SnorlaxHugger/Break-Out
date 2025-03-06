@@ -136,7 +136,7 @@ public:
 				// TRS
 				AEGfxTextureSet(Sprite->pTex, Sprite->current_sprite_uv_offset_x, Sprite->current_sprite_uv_offset_y);
 				AEMtx33 scale = { 0 };
-				AEMtx33Scale(&scale, width, height);
+				AEMtx33Scale(&scale, width * 2.f, height * 2.f);
 				AEMtx33 translate = { 0 };
 				AEMtx33Trans(&translate, x, y);
 				AEMtx33 transform = { 0 };

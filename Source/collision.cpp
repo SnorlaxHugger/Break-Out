@@ -75,7 +75,7 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
     }
 
     if (map->map[playerTileY][playerTileX] == '#' || map->map[playerTileY][playerTileX] == 'C' || map->map[playerTileY][playerTileX] == 'B') {
-        //return false; // Can't move into a wall
+        return false; // Can't move into a wall
     }
 
     if (map->map[playerTileY][playerTileX] == 'E') {

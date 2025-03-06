@@ -589,8 +589,7 @@ void GameUpdate()
 					if (!guard->isPlayer && guard->exposed)
 					{
 						DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
-						//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
-						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
+						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), player->diameter()))
 						{
 							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
 							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
@@ -604,7 +603,6 @@ void GameUpdate()
 					}
 				}
 
-				//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
 				for (deadEntity* e : entity_manager->dead_entities)
@@ -788,11 +786,7 @@ void GameUpdate()
 					}
 				}
 
-				//AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // greyish 
-
-
 				// Abilities: Venting
-				//if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 				// if u press E and its touching the screwdriver, u got the key
 				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 				{
@@ -847,50 +841,16 @@ void GameUpdate()
 					UnlockDoor(*inventoryItem, blueDoor);
 				}
 
-				//Check all doors have been unlocked, then move on to next level (ignore)
-				//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
-
-
-
 				//new hiding system 
 				if (AEInputCheckReleased(AEVK_E))
 				{
 					UseVent(vent_pair1, screwdriver, screwdriver_state);
 					hiding(box1);
 				}
-				/* Notes for myself: - make all item into a enum, then make a struct for its XY,scale and anything else.
-				*					 - make all pick up item into a a single function (for loop of item?)
-										- mall all unlock door into a single function
-										- remove all the hardcode and make them flexible
-										- last one: get towel sprite in and enable it to disable CCTV.
-				*/
 
-				//player and enemy 
 				AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-				//EnemyAutoMovement();
 				PlayerControl(currentMap);
-				//DrawPlayerPosition(circleMesh, circleTransforms, &player);  // sticking sprite to player instead of drawing player
 
-				//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-				//DrawOtherMesh(); // to store any other mesh 
-				//DrawPlayerPosition(circleMesh, circleTransforms, &player);
-				//DrawItemAbovePlayer();// to draw any item that needs to be ontop of player
-				//DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
-				//DrawEnemyPosition(circleMesh, circleTransforms);
-
-				//if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player->radius, player->radius, &BoxXY, box_scale, box_scale))
-				//{
-				//	box = 1;
-				//	player->radius = 0.0f;
-				//}
-
-				// else if (AEInputCheckTriggered(AEVK_E) && box == 1)
-				// {
-				// 	box = 0;
-				// 	player->radius = 25.f;
-				// 	player->pos.x = box_tranx;
-				// 	player->pos.y = box_trany - 100.f;
-				// }
 
 				AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 				std::vector<std::vector<char>> mockMap = {
@@ -905,32 +865,10 @@ void GameUpdate()
 					{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
 					{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
 				};
-				//UpdateGuards(entity_manager, mockMap);
-
-
-				//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
-
-				//// Calculate the distance between the player and the spotlight center aka mouse for now
-				//f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player->radius);
-				//// only when in "spotlight" it renders
-				//if (distance < 0)
-				//{
-				//	// everything inside
-				//	AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-				//	DrawPlayerPosition(circleMesh, circleTransforms);
-				//	//spriteRun(sprite_center_x, sprite_center_y);
-				//}
-
 
 				//UI for inventory to display text of the current item inside inventory
 				AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
 				AEGfxPrint(Font, DoorMessage.c_str(), 0.5f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
-
-				//AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-				//AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-				//AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-				//AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-				//AEGfxPrint(Font, "<Esc> to pause", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 			}
 		}
 		if (AEInputCheckTriggered(AEVK_ESCAPE))
@@ -970,10 +908,6 @@ void GameExit()
 	// Destroy the font
 	AEGfxDestroyFont(Font);
 
-	//entity_manager->saveToFile(1);
-	//for (Entity* entities : entity_manager->entities) {
-	//	entity_manager->kill(entities->id);
-	//}
 	delete entity_manager;
 	delete graph;
 }

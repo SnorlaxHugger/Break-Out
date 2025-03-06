@@ -507,10 +507,11 @@ void EditUpdate()
 
 			if (AEInputCheckTriggered(AEVK_P)) // for drawing weight ...
 				draw_weight = !draw_weight;
+
 			if (AEInputCheckTriggered(AEVK_O)) // to hide UI
 			{
 				draw_UI = !draw_UI;
-				disable_spotlight = !disable_spotlight;
+				//disable_spotlight = !disable_spotlight;
 			}
 
 			if (AEInputCheckTriggered(AEVK_G))
