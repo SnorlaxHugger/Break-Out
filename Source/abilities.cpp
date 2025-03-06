@@ -55,7 +55,7 @@ void hiding(Entity* player, Object& chest)
 		chest.in_use = false;						 //chest can be used again
 		player->radius = 25.f;					 //give back original size (how to get it from player.radius)
 		player->pos.x = chest.position.x;			 //return player to infront of the chest
-		player->pos.y = chest.position.y - chest.scale; //return player to infront of the chest
+		player->pos.y = chest.position.y + TILE_SIZE; //return player to infront of the chest
 		return;
 	}
 

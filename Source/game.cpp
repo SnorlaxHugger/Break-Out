@@ -15,16 +15,17 @@ namespace {
 	//Entity* player;
 	
 	// to add: Vent name_here { X-axis, Y-axis, scale , X-axis of 2nd vent, Y-axis of 2nd vent}
-	Vent vent_pair1 = { 400.f, -75.f, 50.f , -400.f, -75.f ,false};
-
+	Vent vent_pair1 = { TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -7 - TILE_SIZE / 2.f -2.f,  TILE_SIZE , TILE_SIZE * 2 - TILE_SIZE / 2.f -1.5f, TILE_SIZE * -7 - TILE_SIZE / 2.f -2.f ,false};
+	Vent vent_pair2 = { TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 3 - TILE_SIZE / 2.f - 2.f, TILE_SIZE ,TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 3 - TILE_SIZE / 2.f - 2.f ,false };
 
 	// to add: Ability_Item name_here { X-axis, Y-axis, scale,in_use}
-	Ability_Item screwdriver = { 0.f,50.f,50.f, false};
+	Ability_Item screwdriver = { TILE_SIZE * -3 - TILE_SIZE / 2.f , TILE_SIZE * -3 - TILE_SIZE / 2.f ,TILE_SIZE, false};
+	Ability_Item screwdriver2 = { TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 1 - TILE_SIZE / 2.f ,TILE_SIZE, false };
 	Ability_Item towel = {};
 
 	// to add: Object name_here { X-axis, Y-axis, scale,in_use}
-	Object chest = { TILE_SIZE * -12.f - TILE_SIZE/2.f ,TILE_SIZE * 4.f + TILE_SIZE/2.f ,50.f, false};
-	Object box = { TILE_SIZE * 0.f - TILE_SIZE / 2.f,TILE_SIZE * 5.f + TILE_SIZE/2.f ,50.f, false };
+	Object chest = { TILE_SIZE * 13.f - TILE_SIZE/2.f - 1.5f ,TILE_SIZE * 4.f + TILE_SIZE/2.f - 1.5f ,TILE_SIZE, false};
+	Object box = { TILE_SIZE * -6.f - TILE_SIZE / 2.f -1.5f ,TILE_SIZE * -3.f + TILE_SIZE/2.f -1.5f,TILE_SIZE, false };
 
 
 	
@@ -574,6 +575,28 @@ void GameUpdate()
 							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 
 
+							scale, translate, transform;
+							AEMtx33Identity(&transform);
+							AEMtx33Scale(&scale, vent_pair2.scale, vent_pair2.scale);
+							AEMtx33Trans(&translate, vent_pair2.position1.x, vent_pair2.position1.y);
+							AEMtx33Concat(&transform, &translate, &scale);
+							AEGfxSetTransform(transform.m);
+
+							if (vent_pair2.in_use == false)
+							{
+								AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+							}
+
+							else if (vent_pair2.in_use == true)
+							{
+								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+							}
+
+							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
 						}
 						else if (e->strID == "vent2")
 						{
@@ -591,6 +614,28 @@ void GameUpdate()
 							}
 
 							else if (vent_pair1.in_use == true)
+							{
+								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+							}
+
+							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+							scale, translate, transform; //to store the resultant matrices
+							AEMtx33Identity(&transform);
+							AEMtx33Scale(&scale, vent_pair2.scale, vent_pair2.scale);
+							AEMtx33Trans(&translate, vent_pair2.position2.x, vent_pair2.position2.y);
+							AEMtx33Concat(&transform, &translate, &scale);
+							AEGfxSetTransform(transform.m);
+
+							if (vent_pair2.in_use == false)
+							{
+								AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+							}
+
+							else if (vent_pair2.in_use == true)
 							{
 								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 							}
@@ -662,6 +707,18 @@ void GameUpdate()
 							//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
 							AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
 							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+							//screwdriver mesh
+							 scale, translate, transform;
+							AEMtx33Identity(&transform);
+							AEMtx33Scale(&scale, screwdriver_scale, screwdriver_scale);
+							AEMtx33Trans(&translate, screwdriver2.position.x, screwdriver2.position.y);
+							AEMtx33Concat(&transform, &translate, &scale);
+							AEGfxSetTransform(transform.m);
+							//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+							AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+						
 						}
 						break;
 					}
@@ -791,6 +848,13 @@ void GameUpdate()
 				screwdriver.in_use = true;
 			}
 
+			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver2.position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+			{
+				PickUpItem(screwDriver, screwdriver2.position.x, screwdriver2.position.y, screwdriver2.scale);
+				screwdriver2.in_use = true;
+			}
+
+
 			//if press E, check for the other color keys (RED)
 			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
 			{
@@ -816,10 +880,18 @@ void GameUpdate()
 			if (AEInputCheckTriggered(AEVK_G))
 			{
 				DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
-
-				screwdriver.in_use = false;
-				screwdriver.position.x = player->pos.x;
-				screwdriver.position.y = player->pos.y;
+				if (screwdriver.in_use == true)
+				{
+					screwdriver.in_use = false;
+					screwdriver.position.x = player->pos.x;
+					screwdriver.position.y = player->pos.y;
+				}
+				if (screwdriver2.in_use == true)
+				{
+					screwdriver2.in_use = false;
+					screwdriver2.position.x = player->pos.x;
+					screwdriver2.position.y = player->pos.y;
+				}
 				//ask kervin about this
 				
 				// old_player
@@ -855,6 +927,7 @@ void GameUpdate()
 			{
 				
 				UseVent(player, vent_pair1, screwdriver);
+				UseVent(player, vent_pair2, screwdriver2);
 				hiding(player, chest);
 				hiding(player, box);
 			}
