@@ -17,22 +17,22 @@
 	
 	//level 1 stuff (level 1 uses greenDoor and redDoor)
 	//greenDoor is the one 
-	Item redKey = { "Red Key", false, ITEM_RED_KEY, -626.f, -226.f, 50.f }; //change x and y here (pos of item (spawn))
-	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY, 173.f, 373.f, 50.f };
-	Door redDoor = { "Red Door", false, DOOR_RED, 623.f, -130.f, 50.f };
-	Door greenDoor = { "Green Door", false, DOOR_GREEN, -676.f, 319.f, 50.f };
+	Item redKey = { "Red Key", false, ITEM_RED_KEY, -626.f, 226.f, 50.f }; //change x and y here (pos of item (spawn))
+	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY, 173.f, -373.f, 50.f };
+	Door redDoor = { "Red Door", false, DOOR_RED, 623.f, 123.f, 50.f };
+	Door greenDoor = { "Green Door", false, DOOR_GREEN, -676.f, -329.f, 50.f };
 
 
 
 	//level 2 stuff (blueDoor, blueKey, orangeDoor, orangeKey, yellowDoor, yellowKey)
-	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY, 723.f, -74.f, 50.f }; //color can change in mesh if want
-	Door blueDoor = { "Blue Door", false, DOOR_BLUE, 225.f, 270.f, 50.f };
+	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY, 723.f, 72.f, 50.f }; //color can change in mesh if want
+	Door blueDoor = { "Blue Door", false, DOOR_BLUE, 225.f, -280.f, 50.f };
 
-	Item orangeKey = {"Orange Key", false, ITEM_ORANGE_KEY, 723.f, -378.f, 50.f};
-	Door orangeDoor = { "Orange Door", false, DOOR_ORANGE, 422.f, 17.f, 50.f };
+	Item orangeKey = {"Orange Key", false, ITEM_ORANGE_KEY, 723.f, 378.f, 50.f};
+	Door orangeDoor = { "Orange Door", false, DOOR_ORANGE, 422.f, -26.f, 50.f };
 
-	Item yellowKey = { "Yellow Key", false, ITEM_YELLOW_KEY, -727.f, -375.f, 50.f };
-	Door yellowDoor = { "Yellow Door", false, DOOR_YELLOW, 272.f, -382.f, 50.f };
+	Item yellowKey = { "Yellow Key", false, ITEM_YELLOW_KEY, -727.f, 375.f, 50.f };
+	Door yellowDoor = { "Yellow Door", false, DOOR_YELLOW, 272.f, 370.f, 50.f };
 
 
 
@@ -215,9 +215,6 @@ void UnlockDoor(Item& item, Door& door) {
 				player->pos.y = door.pos.y - teleportOffset; // Teleport up
 			}
 		}
-		
-		
-
 		
 	}
 	
