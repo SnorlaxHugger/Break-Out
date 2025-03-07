@@ -16,14 +16,32 @@ namespace {
 	//Entity* player;
 	soundManager* sound_manager;
 
-	// to add: Vent name_here { X-axis, Y-axis, scale , X-axis of 2nd vent, Y-axis of 2nd vent}
-	Vent vent_pair1 = { TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -7 - TILE_SIZE / 2.f -2.f,  TILE_SIZE , TILE_SIZE * 2 - TILE_SIZE / 2.f -1.5f, TILE_SIZE * -7 - TILE_SIZE / 2.f -2.f ,false};
-	Vent vent_pair2 = { TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 3 - TILE_SIZE / 2.f - 2.f, TILE_SIZE ,TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 3 - TILE_SIZE / 2.f - 2.f ,false };
+	//{ X-axis, Y-axis, scale , X-axis of 2nd vent, Y-axis of 2nd vent}
+	Vent vents[MAX_VENTS] = {
+		// Vent 1
+		{ {TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -7 - TILE_SIZE / 2.f - 2.f},
+		  TILE_SIZE,
+		  {TILE_SIZE * 2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -7 - TILE_SIZE / 2.f - 2.f},
+		  false },
 
-	// to add: Ability_Item name_here { X-axis, Y-axis, scale,in_use}
-	Ability_Item screwdriver = { TILE_SIZE * -3 - TILE_SIZE / 2.f , TILE_SIZE * -3 - TILE_SIZE / 2.f ,TILE_SIZE, false};
-	Ability_Item screwdriver2 = { TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 1 - TILE_SIZE / 2.f ,TILE_SIZE, false };
-	Ability_Item towel = {};
+		  // Vent 2
+		  { {TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 3 - TILE_SIZE / 2.f - 2.f},
+			TILE_SIZE,
+			{TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 3 - TILE_SIZE / 2.f - 2.f},
+			false }
+	};
+
+	//{ X-axis, Y-axis, scale,in_use}
+	Ability_Item screwdriver[MAX_OBJECT] = {
+		//screwdriver 1
+		{ TILE_SIZE * -3 - TILE_SIZE / 2.f , TILE_SIZE * -3 - TILE_SIZE / 2.f ,TILE_SIZE, false},
+
+		//screwdriver 2
+		{ TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 1 - TILE_SIZE / 2.f ,TILE_SIZE, false }
+
+	};
+
+	
 
 	// to add: Object name_here { X-axis, Y-axis, scale,in_use}
 	Object chest = { TILE_SIZE * 13.f - TILE_SIZE/2.f - 1.5f ,TILE_SIZE * 4.f + TILE_SIZE/2.f - 1.5f ,TILE_SIZE, false};
@@ -233,8 +251,8 @@ void GameInit()
 	ItemMesh = AEGfxMeshEnd();
 
 	// to rachel and kervin, add to this for every key/door/item u create
-	//entity_manager->add_deadEntity("vent1", vent_pair1.position1.x, vent_pair1.position1.y, VENT);
-	//entity_manager->add_deadEntity("vent2", vent_pair1.position2.x, vent_pair1.position2.y, VENT);
+	//entity_manager->add_deadEntity("vent1", vent_pair.position1.x, vent_pair.position1.y, VENT);
+	//entity_manager->add_deadEntity("vent2", vent_pair.position2.x, vent_pair.position2.y, VENT);
 	//entity_manager->add_deadEntity("box", box1.position.x, box1.position.y, BOX);
 	//entity_manager->add_deadEntity("screwdriver", screwdriverXY.x, screwdriverXY.y, MISC);
 	//entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY);
@@ -573,56 +591,67 @@ void GameUpdate()
 				//			{
 								//vent 1 mesh
 								AEMtx33 scale, translate, transform;
-								AEMtx33Identity(&transform);
-								AEMtx33Scale(&scale, vent_pair1.scale, vent_pair1.scale);
-								AEMtx33Trans(&translate, vent_pair1.position1.x, vent_pair1.position1.y);
-								AEMtx33Concat(&transform, &translate, &scale);
-								AEGfxSetTransform(transform.m);
 								
-								if (vent_pair1.in_use == false)
+								for (int i = 0; i < MAX_VENTS; i++)
 								{
-									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, vents[i].scale, vents[i].scale);
+									AEMtx33Trans(&translate, vents[i].position1.x, vents[i].position1.y);
+
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									if (vents[i].in_use == false)
+									{
+										AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									}
+
+									else if (vents[i].in_use == true)
+									{
+										AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+									}
+
+									AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
-
-								else if (vent_pair1.in_use == true)
-								{
-									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-								}
-
-								AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-
+								
+								//cheese
 				//			}
 				//			else if (e->strID == "vent2")
 				//			{
 								//vent 2 mesh
-								 scale, translate, transform; //to store the resultant matrices
+								scale, translate, transform; //to store the resultant matrices
 								AEMtx33Identity(&transform);
-								AEMtx33Scale(&scale, vent_pair1.scale, vent_pair1.scale);
-								AEMtx33Trans(&translate, vent_pair1.position2.x, vent_pair1.position2.y);
-								AEMtx33Concat(&transform, &translate, &scale);
-								AEGfxSetTransform(transform.m);
+								for (int i = 0; i < MAX_VENTS; i++)
+								{
+									scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, vents[i].scale, vents[i].scale);
+									AEMtx33Trans(&translate, vents[i].position2.x, vents[i].position2.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									if (vents[i].in_use == false)
+									{
+										AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									}
+
+									else if (vents[i].in_use == true)
+									{
+										AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+									}
+
+
+									AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
 								
-								if (vent_pair1.in_use == false)
-								{
-									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-								}
-
-								else if (vent_pair1.in_use == true)
-								{
-									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-								}
-
-
-								AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-
-
 								if (chest.in_use == false)
 								{
-									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
 									AEMtx33Scale(&scale, chest.scale, chest.scale);
 									AEMtx33Trans(&translate, chest.position.x, chest.position.y);
@@ -635,7 +664,7 @@ void GameUpdate()
 
 								else if (chest.in_use == true)
 								{
-									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
 									AEMtx33Scale(&scale, chest.scale, chest.scale);
 									AEMtx33Trans(&translate, chest.position.x, chest.position.y);
@@ -650,32 +679,41 @@ void GameUpdate()
 				//		}
 				//		case BOX:
 				//		{
-							//box mesh
-							scale, translate, transform; //to store the resultant matrices
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, box.scale, box.scale);
-							AEMtx33Trans(&translate, box.position.x, box.position.y);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-							//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
-							AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+								
+								//box mesh
+								scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, box.scale, box.scale);
+								AEMtx33Trans(&translate, box.position.x, box.position.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+								//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
+								AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+								
+
+
 				//			break;
 				//		}
 				//		case MISC:
 				//		{
 				//			if (e->strID == "screwdriver")
 				//			{
-								//screwdriver mesh
-								scale, translate, transform;
-								AEMtx33Identity(&transform);
-								AEMtx33Scale(&scale, screwdriver.scale, screwdriver.scale);
-								AEMtx33Trans(&translate, screwdriver.position.x, screwdriver.position.y);
-								AEMtx33Concat(&transform, &translate, &scale);
-								AEGfxSetTransform(transform.m);
-								//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
-								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+								for (int i = 0; i < MAX_OBJECT; i++)
+								{
+
+									//screwdriver mesh
+									scale, translate, transform;
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, screwdriver[i].scale, screwdriver[i].scale);
+									AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+									//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+								}
+
 				//			}
 				//			break;
 				//		}
@@ -797,18 +835,15 @@ void GameUpdate()
 			// Abilities: Venting
 			//if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 			// if u press E and its touching the screwdriver, u got the key
-				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver.position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+				for (int i = 0; i < MAX_OBJECT; ++i)
 				{
-					PickUpItem(screwDriver, screwdriver.position.x, screwdriver.position.y, screwdriver.scale);
-					screwdriver.in_use = true;
-				}
+					if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver[i].position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+					{
+						PickUpItem(screwDriver, screwdriver[i].position.x, screwdriver[i].position.y, screwdriver[i].scale);
+						screwdriver[i].in_use = true;
+					}
 
-				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver2.position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
-				{
-					PickUpItem(screwDriver, screwdriver2.position.x, screwdriver2.position.y, screwdriver2.scale);
-					screwdriver2.in_use = true;
 				}
-
 
 				//if press E, check for the other color keys (RED)
 				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
@@ -859,8 +894,8 @@ void GameUpdate()
 				//new hiding system 
 				if (AEInputCheckReleased(AEVK_E))
 				{
-					UseVent(player, vent_pair1, screwdriver);
-					UseVent(player, vent_pair2, screwdriver2);
+					UseVent(player, vents[0], screwdriver[0]);
+					UseVent(player, vents[1], screwdriver[1]);
 					hiding(player, chest);
 					hiding(player, box);
 				}
@@ -869,7 +904,8 @@ void GameUpdate()
 				if (AEInputCheckTriggered(AEVK_G))
 				{
 					DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
-					drop_ability_item(player, screwdriver);
+					drop_ability_item(player, screwdriver[0]);
+					drop_ability_item(player, screwdriver[1]);
 				}
 
 				//player and enemy 

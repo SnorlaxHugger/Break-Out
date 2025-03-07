@@ -19,6 +19,13 @@ struct Object {
 	bool in_use;	   // if status = true, object is in used, if status = false, object is not in use
 };
 
+//vent array
+const int MAX_VENTS = 4;  // 4 vent in game
+extern Vent add_vents[MAX_VENTS];    
+
+const int MAX_OBJECT = 4;  // 4 vent in game
+extern Ability_Item add_screw[MAX_OBJECT];
+
 void UseVent(Entity* player, Vent& vent, Ability_Item& item);
 void hiding(Entity* player, Object& chest);
 void drop_ability_item(Entity* player, Ability_Item& item);

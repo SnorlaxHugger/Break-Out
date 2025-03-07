@@ -1,5 +1,10 @@
 #include "pch.h"
 
+//vent array
+//const int MAX_VENTS = 8;  // 8 vent in game
+Vent add_vents[MAX_VENTS];
+Ability_Item add_screw[MAX_OBJECT];
+
 //Entity* player
 //player -> pos.x
 void UseVent(Entity* player, Vent& vent, Ability_Item& item)
