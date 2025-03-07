@@ -39,7 +39,7 @@ void Map::loadMap(const std::string& filename) {
         std::cout << "Line " << i << " (" << line.length() << " chars): " << line << std::endl;
 
         // Ensure the line has exactly MAP_WIDTH characters
-        if (line.length() < MAP_WIDTH) {
+        if (line.length() < MAP_WIDTH) {  
             std::cerr << "Warning: Line " << i << " is too short. Padding with spaces." << std::endl;
             line.append(MAP_WIDTH - line.length(), ' '); // Pad with spaces if the line is too short
         }
@@ -134,6 +134,7 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
             f32 posX = static_cast<f32>(x) * TILE_SIZE + static_cast<f32>(offsetX);  // Convert to pixel position with offset
             f32 posY = static_cast<f32>(y) * TILE_SIZE + static_cast<f32>(offsetY);
 
+           
             // Set rendering mode to texture
             AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
@@ -143,8 +144,8 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
             case '#': texToDraw = wallTex; break;  // Wall
             case 'C': texToDraw = camTex; break; // Camera
             case 'V': texToDraw = ventTex; break;  // Vent
-            case 'F': texToDraw = firstkeyTex; break; // First key
-            case 'S': texToDraw = seckeyTex; break; // Second key
+            case 'F': texToDraw = firstkeyTex; break; // Door key
+            case 'S': texToDraw = seckeyTex; break; // Screwdriver 
             case 'D': texToDraw = doorTex; break;  // Door
             case 'E': texToDraw = exitTex; break;  // Exit
             case 'B': texToDraw = chestTex; break;  // Chest
@@ -160,8 +161,9 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
 
             // this for Clem's spotlight effect
             handleSpotlight(texMesh, texToDraw, spotlightXY, spotlight_radius, posX, posY);
-
+            //
             // my above func replaces these comments code below brian <3
+
             //// Set up transformations (position and scale)
             //AEMtx33 scale, tran, transform;
             //AEMtx33Scale(&scale, TILE_SIZE, TILE_SIZE);  // Scale the tile

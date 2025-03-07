@@ -5,14 +5,14 @@ Entity* player;
 void InitPlayer(Entity_Manager* entity_manager) {
 	//entity_manager->readFromFile();
 
-	// Check if there is an entity with ID 1
-	Entity* existingPlayer = entity_manager->getEntityById(1);
+	// Check if player exist
+	Entity* existingPlayer = entity_manager->getplayer();
 	if (existingPlayer != nullptr && existingPlayer->isPlayer) {
 		player = existingPlayer;
 	}
 	else {
 		// If no player entity is found, add a new player entity
-		int playerID = entity_manager->add(1, true, { 100.f, 100.f }, 25.f, 0.f);
+		int playerID = entity_manager->add(1, true, { 100.f, 100.f }, 10.f, 0.f);
 		player = entity_manager->getEntityById(playerID);
 	}
 }
@@ -40,10 +40,10 @@ void PlayerControl(const Map* map) {
 	f32 deltaY = 0.f;
 
 	if (player->isPlayer) {
-		if (AEInputCheckCurr(AEVK_W)) { player->pos.y += speedDelta * dt; }
-		if (AEInputCheckCurr(AEVK_A)) { player->pos.x -= speedDelta * dt; }
-		if (AEInputCheckCurr(AEVK_S)) { player->pos.y -= speedDelta * dt; }
-		if (AEInputCheckCurr(AEVK_D)) { player->pos.x += speedDelta * dt; }
+		if (AEInputCheckCurr(AEVK_W)) { deltaY += speedDelta * dt; }
+		if (AEInputCheckCurr(AEVK_A)) { deltaX -= speedDelta * dt; }
+		if (AEInputCheckCurr(AEVK_S)) { deltaY -= speedDelta * dt; }
+		if (AEInputCheckCurr(AEVK_D)) { deltaX += speedDelta * dt; }
 	}
 
 	// Check for collisions before moving
@@ -56,6 +56,10 @@ void PlayerControl(const Map* map) {
         std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
     }
     else {
-        std::cout << "Collision detected, movement blocked" << std::endl;
+		// added these 2 for testing ( lets player wall thru walls )
+		player->pos.x += deltaX;
+		player->pos.y += deltaY;
+		
+        //std::cout << "Collision detected, movement blocked" << std::endl;
     }
 }

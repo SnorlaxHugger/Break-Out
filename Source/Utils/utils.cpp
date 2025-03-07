@@ -1,5 +1,7 @@
 #include "pch.h"
 
+int currentLevel = 1;
+
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange) {
 	
 	f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
@@ -188,4 +190,39 @@ f32 Calc_Dist_P2P(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y)
 AEVec2 Calc_MidPoint(f32 p1_x, f32 p1_y, f32 p2_x, f32 p2_y)
 {
 	return { (p2_x + p1_x) / 2.f, (p2_y + p1_y) / 2.f };
+}
+
+// Text x,y is 0,0 is center, top left is -1,-1
+void drawMessageBox(const char* text, float x, float y, AEGfxTexture* cobbleWallTex, AEGfxVertexList* rect_mesh, Timer* timerOFT, f64 dt, s8 Font)
+{
+	f32 game_width = static_cast<float>(AEGfxGetWindowWidth());
+	f32 game_height = static_cast<float>(AEGfxGetWindowHeight());
+	AEInputShowCursor(1);
+	AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+	AEMtx33 rect_scale = { 0 };
+	AEMtx33Scale(&rect_scale, (game_width * 0.5f), (game_height * 0.30f));
+	AEGfxSetTransform(rect_scale.m);
+
+	AEGfxTextureSet(cobbleWallTex, 0.0f, 0.0f);
+	AEGfxSetColorToMultiply(0.4f, 0.4f, 0.4f, 1.0f); // makes texture darker n nicer
+	AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
+	AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
+
+	AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+	AEMtx33 inner_scale = { 0 };
+	AEMtx33Scale(&inner_scale, (game_width * 0.22f), (game_height * 0.12f));
+	AEGfxSetTransform(inner_scale.m);
+
+	AEGfxSetColorToMultiply(0.0f, 0.0f, 0.0f, 1.0f); // black
+	AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
+	AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
+
+	timerOFT->set(3);
+	timerOFT->update(dt);
+	timerOFT->check();
+
+	AEGfxPrint(Font, text, x, y, 0.5f, 1.f, 1.f, 1.f, 1.f);
+
+	if (timerOFT->times_up == true)
+		ChangeState(MenuInit, MenuUpdate, MenuExit);
 }

@@ -27,6 +27,7 @@
 #include "../Header/edit.h"
 #include "../Header/credits.h"
 #include "../Header/splashScreen.h"
+#include "../Header/soundManager.h"
 #include "../Header/player.h"
 #include "../Header/enemy.h"
 #include "../Header/utils.h"
