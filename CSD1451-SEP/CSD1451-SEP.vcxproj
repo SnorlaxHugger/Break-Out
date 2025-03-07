@@ -47,6 +47,7 @@
     <ClInclude Include="..\Header\pathfinding.h" />
     <ClInclude Include="..\Header\pch.h" />
     <ClInclude Include="..\Header\player.h" />
+    <ClInclude Include="..\Header\soundManager.h" />
     <ClInclude Include="..\Header\splashScreen.h" />
     <ClInclude Include="..\Header\spriteManager.h" />
     <ClInclude Include="..\Header\timer.h" />
