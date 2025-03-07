@@ -221,8 +221,8 @@ public:
 					sscanf_s(token.c_str(), "size=%f", &radius);
 				else if (token.find("playable=") == 0)
 					isPlayer = (token.substr(9) == "1");
-				else if (token.find("playable=") == 0)
-					isCCTV = (token.substr(9) == "0");
+				else if (token.find("cctv=") == 0)
+					isCCTV = (token.substr(5) == "0");
 				else if (token.find("direction=") == 0)
 					sscanf_s(token.c_str(), "size=%f", &visionDirection);;
 			}
