@@ -78,6 +78,15 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
         return false; // Can't move into a wall
     }
 
+    if (map->map[playerTileY][playerTileX] == 'D' && redDoor.isOpen == false ||
+        map->map[playerTileY][playerTileX] == 'D' && greenDoor.isOpen == false ||
+        map->map[playerTileY][playerTileX] == 'D' && blueDoor.isOpen == false ||
+        map->map[playerTileY][playerTileX] == 'D' && orangeDoor.isOpen == false ||
+        map->map[playerTileY][playerTileX] == 'D' && yellowDoor.isOpen == false)
+    {
+        return false; //Can't move through door when door is closed
+    }
+
     if (map->map[playerTileY][playerTileX] == 'E') {
         LoadNewMap("Assets/Maps/map2.txt");
         currentLevel = 2;
