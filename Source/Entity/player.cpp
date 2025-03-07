@@ -3,7 +3,9 @@
 Entity* player;
 
 void InitPlayer(Entity_Manager* entity_manager) {
-	//entity_manager->readFromFile();
+	// Calculate the offset to render from the bottom left corner
+	double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.06;
+	double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.11;
 
 	// Check if player exist
 	Entity* existingPlayer = entity_manager->getplayer();
@@ -12,7 +14,7 @@ void InitPlayer(Entity_Manager* entity_manager) {
 	}
 	else {
 		// If no player entity is found, add a new player entity
-		int playerID = entity_manager->add(1, true, false, { 100.f, 100.f }, 10.f, 0.f);
+		int playerID = entity_manager->add(1, true, false, { (f32)TILE_SIZE + (f32)offsetX, (MAP_HEIGHT - 2) * (f32)TILE_SIZE + (f32)offsetY }, 10.f, 0.f);
 		player = entity_manager->getEntityById(playerID);
 	}
 }
