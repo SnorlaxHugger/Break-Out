@@ -40,24 +40,24 @@ public:
 	}
 };
 
-enum deadEntityType {VENT, BOX, KEY, DOOR, MISC};
-
-class deadEntity {  // might remove
-public:
-	std::string strID;
-	AEVec2 pos; // XY pos ( 0,0 ) being center
-	bool exposed;
-	deadEntityType type;
-
-	deadEntity(std::string const& strID, AEVec2 pos, bool exposed, deadEntityType type) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type } {};
-};
+//enum deadEntityType {VENT, BOX, KEY, DOOR, MISC};
+//
+//class deadEntity {  // might remove
+//public:
+//	std::string strID;
+//	AEVec2 pos; // XY pos ( 0,0 ) being center
+//	bool exposed;
+//	deadEntityType type;
+//
+//	deadEntity(std::string const& strID, AEVec2 pos, bool exposed, deadEntityType type) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type } {};
+//};
 
 class Entity_Manager {
 public:
 	// all below are not stored by index & unsorted/unordered
 	std::vector<Entity*> entities; 
 	std::vector<int> valid_ids; 
-	std::vector<deadEntity*> dead_entities; // to store items and key installations (doors vents) 
+	//std::vector<deadEntity*> dead_entities; // to store items and key installations (doors vents) 
 
 	// no ctor
 	~Entity_Manager() // dtor
@@ -65,8 +65,8 @@ public:
 		for (Entity* e : entities)
 			delete e;
 
-		for (deadEntity* de : dead_entities)
-			delete de;
+		//for (deadEntity* de : dead_entities)
+		//	delete de;
 	}
 
 	int sizeOfIds()
@@ -98,15 +98,15 @@ public:
 		return en->id;
 	}
 
-	void add_deadEntity(std::string strID, f32 x, f32 y, deadEntityType type)
-	{
-		for (deadEntity* e: dead_entities)
-			if (e->strID == strID) // means alr exist
-				return;
+	//void add_deadEntity(std::string strID, f32 x, f32 y, deadEntityType type)
+	//{
+	//	for (deadEntity* e: dead_entities)
+	//		if (e->strID == strID) // means alr exist
+	//			return;
 
-		deadEntity* newDeadEntity = new deadEntity(strID, { x,y }, false, type);
-		dead_entities.push_back(newDeadEntity);
-	}
+	//	deadEntity* newDeadEntity = new deadEntity(strID, { x,y }, false, type);
+	//	dead_entities.push_back(newDeadEntity);
+	//}
 
 	// adds an entity returns id of entity created
 	int add(int id = 1, bool isPlayer = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 10.f, f32 visionDirection = 0.f)

@@ -116,6 +116,6 @@ void MenuExit()
     AEGfxMeshFree(rect_mesh);
     AEGfxTextureUnload(cobbleWallTex);
 
-    AEAudioPauseGroup(sound_manager->getGrpbyID(0));
+    AEAudioPauseGroup(*(sound_manager->getGrpbyID(0)));
     delete sound_manager;
 }

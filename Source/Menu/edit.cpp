@@ -345,8 +345,8 @@ void EditUpdate()
 				for (Entity* e : entity_manager->entities)
 					e->exposed = true;
 
-				for (deadEntity* e : entity_manager->dead_entities)
-					e->exposed = true;
+				//for (deadEntity* e : entity_manager->dead_entities)
+				//	e->exposed = true;
 			}
 			else
 			{
@@ -359,13 +359,13 @@ void EditUpdate()
 						e->exposed = false;
 				}
 
-				for (deadEntity* e : entity_manager->dead_entities)
-				{
-					if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
-						e->exposed = true;
-					else
-						e->exposed = false;
-				}
+				//for (deadEntity* e : entity_manager->dead_entities)
+				//{
+				//	if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+				//		e->exposed = true;
+				//	else
+				//		e->exposed = false;
+				//}
 			}
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);

@@ -62,13 +62,14 @@ public:
 		}
 	}
 
-	AEAudioGroup& getGrpbyID(int groupID)
+	AEAudioGroup* getGrpbyID(int groupID)
 	{
 		for (sound*& s : audiolist)
 		{
 			if (s->grpID == groupID)
-				return s->group;
+				return &s->group;
 		}
+		return nullptr;
 	}
 
 	/*  list of sound names XD cos i have goldfish memory
