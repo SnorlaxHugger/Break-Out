@@ -742,12 +742,22 @@ void GameUpdate()
 				//	}
 				//}
 
-				// Abilities: Venting
-				// if u press E and its touching the screwdriver, u got the key
-				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+
+			// Abilities: Venting
+			//if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+			// if u press E and its touching the screwdriver, u got the key
+				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver.position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 				{
-					PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale);
+					PickUpItem(screwDriver, screwdriver.position.x, screwdriver.position.y, screwdriver.scale);
+					screwdriver.in_use = true;
 				}
+
+				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver2.position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+				{
+					PickUpItem(screwDriver, screwdriver2.position.x, screwdriver2.position.y, screwdriver2.scale);
+					screwdriver2.in_use = true;
+				}
+
 
 				//if press E, check for the other color keys (RED)
 				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
@@ -774,6 +784,20 @@ void GameUpdate()
 				if (AEInputCheckTriggered(AEVK_G))
 				{
 					DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
+					if (screwdriver.in_use == true)
+					{
+						screwdriver.in_use = false;
+						screwdriver.position.x = player->pos.x;
+						screwdriver.position.y = player->pos.y;
+					}
+					if (screwdriver2.in_use == true)
+					{
+						screwdriver2.in_use = false;
+						screwdriver2.position.x = player->pos.x;
+						screwdriver2.position.y = player->pos.y;
+					}
+					//ask kervin about this
+
 					// old_player
 				}
 
@@ -797,16 +821,57 @@ void GameUpdate()
 					UnlockDoor(*inventoryItem, blueDoor);
 				}
 
+				//Check all doors have been unlocked, then move on to next level (ignore)
+				//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
+
+
+
 				//new hiding system 
 				if (AEInputCheckReleased(AEVK_E))
 				{
-					UseVent(vent_pair1, screwdriver, screwdriver_state);
-					hiding(box1);
+					UseVent(player, vent_pair1, screwdriver);
+					UseVent(player, vent_pair2, screwdriver2);
+					hiding(player, chest);
+					hiding(player, box);
+				}
+				/* Notes for myself: - draw vent myself
+				*					 - chest animation
+				*					 - red for locked, green for open
+				*					 - 1 screwdriver per vent
+				*					 - bound them to the map when its done
+				*
+				*/
+
+				//player and enemy 
+				AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+				//EnemyAutoMovement();
+				if (chest.in_use == false && box.in_use == false)
+				{
+					PlayerControl(currentMap);
 				}
 
-				AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-				PlayerControl(currentMap);
+				//DrawPlayerPosition(circleMesh, circleTransforms, &player);  // sticking sprite to player instead of drawing player
 
+				//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+				//DrawOtherMesh(); // to store any other mesh 
+				//DrawPlayerPosition(circleMesh, circleTransforms, &player);
+				//DrawItemAbovePlayer();// to draw any item that needs to be ontop of player
+				//DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
+				//DrawEnemyPosition(circleMesh, circleTransforms);
+
+				//if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player->radius, player->radius, &BoxXY, box_scale, box_scale))
+				//{
+				//	box = 1;
+				//	player->radius = 0.0f;
+				//}
+
+				// else if (AEInputCheckTriggered(AEVK_E) && box == 1)
+				// {
+				// 	box = 0;
+				// 	player->radius = 25.f;
+				// 	player->pos.x = box_tranx;
+				// 	player->pos.y = box_trany - 100.f;
+				// }
 
 				AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 				std::vector<std::vector<char>> mockMap = {
@@ -821,193 +886,41 @@ void GameUpdate()
 					{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
 					{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
 				};
+				//UpdateGuards(entity_manager, mockMap);
+
+
+				//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
+
+				//// Calculate the distance between the player and the spotlight center aka mouse for now
+				//f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player->radius);
+				//// only when in "spotlight" it renders
+				//if (distance < 0)
+				//{
+				//	// everything inside
+				//	AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+				//	DrawPlayerPosition(circleMesh, circleTransforms);
+				//	//spriteRun(sprite_center_x, sprite_center_y);
+				//}
+
 
 				//UI for inventory to display text of the current item inside inventory
 				AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
 				AEGfxPrint(Font, DoorMessage.c_str(), 0.5f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
+
+				//AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+				//AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+				//AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+				//AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
+				//AEGfxPrint(Font, "<Esc> to pause", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 			}
-
-			//AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // greyish 
-
-
-			// Abilities: Venting
-			//if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
-			// if u press E and its touching the screwdriver, u got the key
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver.position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+			if (AEInputCheckTriggered(AEVK_ESCAPE))
 			{
-				PickUpItem(screwDriver, screwdriver.position.x, screwdriver.position.y, screwdriver.scale);
-				screwdriver.in_use = true;
+				pause_menu = !pause_menu;
 			}
-
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver2.position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
-			{
-				PickUpItem(screwDriver, screwdriver2.position.x, screwdriver2.position.y, screwdriver2.scale);
-				screwdriver2.in_use = true;
-			}
-
-
-			//if press E, check for the other color keys (RED)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
-			{
-				PickUpItem(redKey, redKey.pos.x, redKey.pos.y, redKey.scale);
-
-			}
-
-			//if press E, check for other color keys (GREEN)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKey.pos, greenKey.scale, greenKey.scale) && inventoryItem == nullptr)
-			{
-				PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale);
-
-			}
-
-			//if press E, check for other color keys (BLUE)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKey.pos, blueKey.scale, blueKey.scale) && inventoryItem == nullptr)
-			{
-				PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale);
-
-			}
-
-			// if you have the key and press G, you drop the key at ur feet
-			if (AEInputCheckTriggered(AEVK_G))
-			{
-				DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
-				if (screwdriver.in_use == true)
-				{
-					screwdriver.in_use = false;
-					screwdriver.position.x = player->pos.x;
-					screwdriver.position.y = player->pos.y;
-				}
-				if (screwdriver2.in_use == true)
-				{
-					screwdriver2.in_use = false;
-					screwdriver2.position.x = player->pos.x;
-					screwdriver2.position.y = player->pos.y;
-				}
-				//ask kervin about this
-				
-				// old_player
-			}
-
-			//Check interaction with door (RED)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &redDoor.pos, redDoor.scale, redDoor.scale) && inventoryItem != nullptr) {
-
-				UnlockDoor(*inventoryItem, redDoor);
-			}
-
-			//Check interaction with door (GREEN)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &greenDoor.pos, greenDoor.scale, greenDoor.scale) && inventoryItem != nullptr) {
-
-				UnlockDoor(*inventoryItem, greenDoor);
-
-
-			}
-
-			//Check interaction with door (BLUE)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &blueDoor.pos, blueDoor.scale, blueDoor.scale) && inventoryItem != nullptr) {
-
-				UnlockDoor(*inventoryItem, blueDoor);
-			}
-
-			//Check all doors have been unlocked, then move on to next level (ignore)
-			//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
-
-
-
-			//new hiding system 
-			if (AEInputCheckReleased(AEVK_E))
-			{
-				
-				UseVent(player, vent_pair1, screwdriver);
-				UseVent(player, vent_pair2, screwdriver2);
-				hiding(player, chest);
-				hiding(player, box);
-			}
-			/* Notes for myself: - draw vent myself
-			*					 - chest animation
-			*					 - red for locked, green for open
-			*					 - 1 screwdriver per vent
-			*					 - bound them to the map when its done
-			* 
-			*/
-
-			//player and enemy 
-			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			//EnemyAutoMovement();
-			if (chest.in_use == false && box.in_use == false)
-			{
-				PlayerControl(currentMap);
-			}
-
-			//DrawPlayerPosition(circleMesh, circleTransforms, &player);  // sticking sprite to player instead of drawing player
-
-			//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			//DrawOtherMesh(); // to store any other mesh 
-			//DrawPlayerPosition(circleMesh, circleTransforms, &player);
-			//DrawItemAbovePlayer();// to draw any item that needs to be ontop of player
-			//DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
-			//DrawEnemyPosition(circleMesh, circleTransforms);
-
-			//if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player->radius, player->radius, &BoxXY, box_scale, box_scale))
-			//{
-			//	box = 1;
-			//	player->radius = 0.0f;
-			//}
-
-			// else if (AEInputCheckTriggered(AEVK_E) && box == 1)
-			// {
-			// 	box = 0;
-			// 	player->radius = 25.f;
-			// 	player->pos.x = box_tranx;
-			// 	player->pos.y = box_trany - 100.f;
-			// }
-
-			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			std::vector<std::vector<char>> mockMap = {
-				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'#', '0', '0', '0', '0', '0', '0', '0', '0', '0'},
-				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
-			};
-			//UpdateGuards(entity_manager, mockMap);
-
-
-			//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
-
-			//// Calculate the distance between the player and the spotlight center aka mouse for now
-			//f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player->radius);
-			//// only when in "spotlight" it renders
-			//if (distance < 0)
-			//{
-			//	// everything inside
-			//	AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			//	DrawPlayerPosition(circleMesh, circleTransforms);
-			//	//spriteRun(sprite_center_x, sprite_center_y);
-			//}
-
-
-			//UI for inventory to display text of the current item inside inventory
-			AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
-			AEGfxPrint(Font, DoorMessage.c_str(), 0.5f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
-
-			//AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-			//AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-			//AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-			//AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-			//AEGfxPrint(Font, "<Esc> to pause", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
 		}
-		if (AEInputCheckTriggered(AEVK_ESCAPE))
-		{
-			pause_menu = !pause_menu;
-		}
+
+		AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 	}
-
-	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 }
 
 
