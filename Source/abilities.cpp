@@ -6,7 +6,7 @@ void UseVent(Entity* player, Vent& vent, Ability_Item& item)
 {
 	UNREFERENCED_PARAMETER(vent); 
 
-	if (item.in_use == true)
+	if (item.in_use == true || vent.in_use == true)
 	{
 		if (AETestRectToRect(&player->pos, player->radius, player->radius, &vent.position2, vent.scale, vent.scale))
 		{
@@ -58,6 +58,16 @@ void hiding(Entity* player, Object& chest)
 		player->pos.y = chest.position.y + TILE_SIZE; //return player to infront of the chest
 		return;
 	}
+}
 
-
+void drop_ability_item(Entity* player, Ability_Item& item)
+{
+	if (item.in_use == true)
+	{
+		item.in_use = false;
+		item.position.x = player->pos.x;
+		item.position.y = player->pos.y;
+		item.scale = TILE_SIZE;
+	}
+	
 }

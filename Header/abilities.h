@@ -21,3 +21,4 @@ struct Object {
 
 void UseVent(Entity* player, Vent& vent, Ability_Item& item);
 void hiding(Entity* player, Object& chest);
+void drop_ability_item(Entity* player, Ability_Item& item);
