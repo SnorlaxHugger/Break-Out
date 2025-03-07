@@ -515,7 +515,7 @@ void EditUpdate()
 			}
 
 			if (AEInputCheckTriggered(AEVK_G))
-				entity_manager->add(1, false, {mouseX - 800.f, -(mouseY - 450.f)});
+				entity_manager->add(1, false, false, {mouseX - 800.f, -(mouseY - 450.f)});
 
 
 

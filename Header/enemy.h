@@ -25,12 +25,9 @@ void InitEnemy(Entity_Manager* entity_manager, const std::string& mapFilePath);
 void ParseMapFile(std::ifstream& file, std::vector<std::pair<int, int>>& paths, std::vector<std::pair<int, int>>& cctvs);
 void InitGuards(Entity_Manager* entity_manager, const std::vector<std::pair<int, int>>& paths);
 void InitCCTVs(Entity_Manager* entity_manager, const std::vector<std::pair<int, int>>& cctvs);
-
-void InitTestMode(Entity_Manager* entity_manager, int numGuards);
-
 void DrawEnemyPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms, Entity_Manager* entity_manager);
 void UpdateGuards(Entity_Manager* entity_manager, const std::vector<std::vector<char>>& map);
 void SetVisionConeColor(bool isInside);
 void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager);
-float GetRotationAngle(f32 enemyDirection);
+//float GetRotationAngle(f32 enemyDirection);
 void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager);

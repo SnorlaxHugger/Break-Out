@@ -24,7 +24,6 @@ float SetRotation(Direction dir) {
 void InitEnemy(Entity_Manager* entity_manager, const std::string& mapFilePath) {
 	std::ifstream file(mapFilePath);
 	if (!file.is_open()) {
-		InitTestMode(entity_manager, 3); // Init 3 guards in test mode
 		return;
 	}
 	if (!enemyInitialized) {
@@ -69,9 +68,7 @@ void InitGuards(Entity_Manager* entity_manager, const std::vector<std::pair<int,
 		for (int i = 0; i < 3; ++i) { // Spawn 3 guards per row
 			AEVec2 pos = { (i * 100.f) + 100.f, row * 50.f }; // Example scaling and positioning
 			guardCount++;
-			int guardID = entity_manager->add(guardCount, false, pos, 25.f, SetRotation(RIGHT));
-			UNREFERENCED_PARAMETER(guardID);
-			//Entity* newGuard = entity_manager->getEntityById(guardID);
+			entity_manager->add(guardCount, false, false, pos, 25.f, SetRotation(RIGHT));
 		}
 	}	
 }
@@ -81,16 +78,7 @@ void InitCCTVs(Entity_Manager* entity_manager, const std::vector<std::pair<int, 
 	for (const auto& cctv : cctvs) {
 		AEVec2 pos = { cctv.second * 50.f, cctv.first * 50.f }; // Example scaling
 		entityCount++;
-		entity_manager->add(entityCount, false, pos, 25.f, SetRotation(DOWN)); // CCTV as non-playable entity
-	}
-}
-
-void InitTestMode(Entity_Manager* entity_manager, int numGuards) {
-	for (int i = 1; i < numGuards + 1; ++i) {
-		AEVec2 pos = { static_cast<float>(i * 100), 100.f }; // Example positions
-		int guardID = entity_manager->add(i + 1, false, pos, 25.f, SetRotation(RIGHT));
-		UNREFERENCED_PARAMETER(guardID);
-		//Entity* newGuard = entity_manager->getEntityById(guardID);
+		entity_manager->add(entityCount, false, true, pos, 25.f, SetRotation(DOWN)); // CCTV as non-playable entity
 	}
 }
 
@@ -203,13 +191,13 @@ void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTr
 	}
 }
 
-float GetRotationAngle(f32 enemyDirection) {
-	using namespace std::chrono;
-	auto now = steady_clock::now().time_since_epoch();
-	f32 seconds = duration_cast<duration<float>>(now).count();
-	// Calculate a rotation angle that oscillates between -45 and +45 degrees
-	return enemyDirection + std::sin(seconds * 0.5f) * 0.785392f; // 0.785392f is pi/2 (45 degrees in radians)
-}
+//float GetRotationAngle(f32 enemyDirection) {
+//	using namespace std::chrono;
+//	auto now = steady_clock::now().time_since_epoch();
+//	f32 seconds = duration_cast<duration<float>>(now).count();
+//	// Calculate a rotation angle that oscillates between -45 and +45 degrees
+//	return enemyDirection + std::sin(seconds * 0.5f) * 0.785392f; // 0.785392f is pi/2 (45 degrees in radians)
+//}
 
 void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager) {
 	for (Entity* guard : entity_manager->entities) {
