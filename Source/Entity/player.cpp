@@ -40,10 +40,11 @@ void PlayerControl(const Map* map) {
 	f32 deltaY = 0.f;
 
 	if (player->isPlayer) {
-		if (AEInputCheckCurr(AEVK_W)) { player->pos.y += speedDelta * dt; }
-		if (AEInputCheckCurr(AEVK_A)) { player->pos.x -= speedDelta * dt; }
-		if (AEInputCheckCurr(AEVK_S)) { player->pos.y -= speedDelta * dt; }
-		if (AEInputCheckCurr(AEVK_D)) { player->pos.x += speedDelta * dt; }
+		
+		if (AEInputCheckCurr(AEVK_W)) { deltaY += speedDelta * dt; }
+		if (AEInputCheckCurr(AEVK_A)) { deltaX -= speedDelta * dt; }
+		if (AEInputCheckCurr(AEVK_S)) { deltaY -= speedDelta * dt; }
+		if (AEInputCheckCurr(AEVK_D)) { deltaX += speedDelta * dt; }
 	}
 
 	// Check for collisions before moving
@@ -53,9 +54,9 @@ void PlayerControl(const Map* map) {
         player->pos.y += deltaY;
 
         // Debug: Print the player's new position
-        //std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
+        std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
     }
     else {
-        //std::cout << "Collision detected, movement blocked" << std::endl;
+        std::cout << "Collision detected, movement blocked" << std::endl;
     }
 }
