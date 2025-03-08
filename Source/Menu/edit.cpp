@@ -135,7 +135,10 @@ void EditInit()
 
 	////////////// MAP ///////////////////
 // Load the first map
-	LoadNewMap("Assets/Maps/map1.txt");
+	if(currentLevel == 1)
+		LoadNewMap("Assets/Maps/map1.txt");
+	else if (currentLevel == 2)
+			LoadNewMap("Assets/Maps/map2.txt");
 }
 
 void EditUpdate()
@@ -371,20 +374,24 @@ void EditUpdate()
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			PlayerControl(currentMap);
 			sprite_manager->handlePlayer(dt);
+			DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 
 			if (enable_aggro)
 			{
 				for (Entity* guard : entity_manager->entities)
 					if (!guard->isPlayer && guard->exposed)
 					{
-						DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
 						{
 							graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
 							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
 						}
 						else
-							sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+						{
+							sprite_manager->moveBwtNodes(guard, player, graph, 2, Font, static_cast<f32>(dt));
+							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+							//sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+						}
 					}
 			}
 			else

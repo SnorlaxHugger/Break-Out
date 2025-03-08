@@ -38,4 +38,30 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
     return true;
 }
 
+bool CanEnemyMove(const Map* map, float deltaX, float deltaY, Entity* enemy) {
+    float newPosX = static_cast<float>(enemy->pos.x) - static_cast<float>(offsetX) + deltaX;
+    float newPosY = static_cast<float>(enemy->pos.y) - static_cast<float>(offsetY) + deltaY;
 
+    int TileX = static_cast<int>(newPosX / TILE_SIZE);
+    // Invert the Y-coordinate to match the inverted rendering
+    int TileY = MAP_HEIGHT - 1 - static_cast<int>(newPosY / TILE_SIZE);
+
+    if (TileX < 0 || TileX >= MAP_WIDTH || TileY < 0 || TileY >= MAP_HEIGHT) {
+        return false; // Out of bounds
+    }
+
+    if (map->map[TileY][TileX] == '#' || map->map[TileY][TileX] == 'C' || map->map[TileY][TileX] == 'B') {
+        return false; // Can't move into a wall
+    }
+
+    if (map->map[TileY][TileX] == 'D' && redDoor.isOpen == false ||
+        map->map[TileY][TileX] == 'D' && greenDoor.isOpen == false ||
+        map->map[TileY][TileX] == 'D' && blueDoor.isOpen == false ||
+        map->map[TileY][TileX] == 'D' && orangeDoor.isOpen == false ||
+        map->map[TileY][TileX] == 'D' && yellowDoor.isOpen == false)
+    {
+        return false; //Can't move through door when door is closed
+    }
+
+    return true;
+}

@@ -157,7 +157,7 @@ void GameInit()
 	game_height = static_cast<float>(AEGfxGetWindowHeight());
 
 	graph = new Graph();
-	graph->visible = true;
+	graph->visible = false;
 	graph->readFromFile();
 
 	entity_manager = new Entity_Manager();
@@ -185,8 +185,11 @@ void GameInit()
 	dt = AEFrameRateControllerGetFrameTime();
 
 	////////////// MAP ///////////////////
-	// Load the first map
-	LoadNewMap("Assets/Maps/map1.txt");
+// Load the first map
+	if (currentLevel == 1)
+		LoadNewMap("Assets/Maps/map1.txt");
+	else if (currentLevel == 2)
+		LoadNewMap("Assets/Maps/map2.txt");
 
 	Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 
@@ -328,6 +331,9 @@ void GameUpdate()
 		timer->update(dt);
 
 		AEVec2 PlayerXY = { player->pos.x, player->pos.y };
+
+		spotlightXY.x = player->pos.x;
+		spotlightXY.y = player->pos.y;
 
 		// testing button for swapping spotlight anchor
 		if (AEInputCheckTriggered(AEVK_O)) testingswap = !testingswap;
@@ -492,21 +498,6 @@ void GameUpdate()
 				timer->update(dt);
 				PlayerXY = { player->pos.x, player->pos.y };
 
-				// testing button for swapping spotlight anchor
-				if (AEInputCheckTriggered(AEVK_O)) testingswap = !testingswap;
-
-				if (testingswap)
-				{
-					spotlightXY.x = player->pos.x;
-					spotlightXY.y = player->pos.y;
-				}
-#ifdef _DEBUG
-				else
-				{
-					spotlightXY.x = mouseX - 800.f;
-					spotlightXY.y = -(mouseY - 450.f);
-				}
-#endif
 
 				///////////////////////// MAP RENDER ////////////////////////////
 				RenderMap(spotlightXY, spotlight_radius);  // render the full map
@@ -550,23 +541,25 @@ void GameUpdate()
 
 				if (player->exposed)  // player
 					sprite_manager->handlePlayer(dt);
+				DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 
 				for (Entity* guard : entity_manager->entities)
 				{
 					if (!guard->isPlayer && guard->exposed)
 					{
-						DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
-						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), player->diameter()))
+						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
 						{
 							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
 							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
 							if (AETestCircleToCircle(&player->pos, player->radius, &guard->pos, guard->radius))
-							{
 								lose2touch = true;
-							}
 						}
 						else
+						{
+							//sprite_manager->moveBwtNodes(guard, player, graph, 2, Font, static_cast<f32>(dt));
+							//sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
 							sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+						}
 					}
 				}
 

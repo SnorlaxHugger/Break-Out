@@ -34,3 +34,5 @@ void SetVisionConeColor(bool isInside);
 void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager);
 float GetRotationAngle(f32 enemyDirection);
 void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager);
+
+void moveEnemy(Entity* e, f32 normX, f32 normY, f32 speed, f32 dt);
