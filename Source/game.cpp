@@ -9,11 +9,25 @@ namespace {
 	Player old_player;
 	spriteManager* sprite_manager;
 	Timer* timer;
-	Vent vent;
-	Ability_Item ability_item;
+	Timer* timerOFT;
+	//Player player;
 	Entity_Manager* entity_manager;
 	Graph* graph;
-	
+	//Entity* player;
+	soundManager* sound_manager;
+
+	// to add: Vent name_here { X-axis, Y-axis, scale , X-axis of 2nd vent, Y-axis of 2nd vent}
+	Vent vent_pair1 = { 400.f, -75.f, 100.f , -400.f, -75.f };
+
+
+	// to add: Ability_Item name_here { X-axis, Y-axis, scale,status}
+	Ability_Item screwdriver = { 0.f,50.f,50.f, false };
+	Ability_Item towel = {};
+
+	// to add: Object name_here { X-axis, Y-axis, scale,status}
+	Object box1 = { 0.f,250.f,100.f, false };
+
+
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
 	AEGfxVertexList* rect_mesh = nullptr;
 	AEGfxVertexList* oMesh = nullptr;
@@ -38,91 +52,25 @@ namespace {
 	AEVec2 spotlightXY = { 0, 0 };
 
 	///////////////////////////////// Abilities + items var init ////////////////////////////////
-	// Rachel pls make a struct/class for ur ability var
-	// pls make neat :D 
-	f32 vent1_scale = 100.f;
-	f32 vent1_tranx = 400.f;
-	f32 vent1_trany = -75.f;
-	f32 vent2_scale = 100.f;
-	f32 vent2_tranx = -400.f;
-	f32 vent2_trany = -75.f;
-	f32 box_scale = 100.f;
-	f32 box_tranx = 0.f;
-	f32 box_trany = 250.f;
-	//f32 screwdriver_scale = 50.f;
-	f32 screwdriver_tranx = 0.f;
-	f32 screwdriver_trany = 50.f;
-	f32 towel_tranx = 0.f;
-	f32 towel_trany = 50.f;
-
-	//keys var
-	//f32 redkey_scale = 50.f;
-	f32 redkey_tranx = 100.f;
-	f32 redkey_trany = 50.f;
-
-	//f32 greenkey_scale = 50.f;
-	f32 greenkey_tranx = -100.f;
-	f32 greenkey_trany = 50.f;
-
-	//f32 bluekey_scale = 50.f;
-	f32 bluekey_tranx = -200.f;
-	f32 bluekey_trany = 50.f;
-
-
-	//Doors var
-	f32 redDoor_scale = 100.f;
-	f32 redDoor_tranx = 800.f - redDoor_scale / 2.f;
-	f32 redDoor_trany = 175.f;
-
-	//greendoor
-	f32 greenDoor_scale = 100.f;
-	f32 greenDoor_tranx = 800.f - greenDoor_scale / 2.f;
-	f32 greenDoor_trany = -175.f;
-
-	//bluedoor
-	f32 blueDoor_scale = 100.f;
-	f32 blueDoor_tranx = 800.f - blueDoor_scale / 2.f;
-	f32 blueDoor_trany = 0.f;
-
 
 	f32 scale_x = 50.0f;
 	f32 scale_y = 50.0f;
 	f32 trans_x = -400.0f;
 	f32 trans_y = -100.0f;
 
-	AEVec2 PlayerXY = { old_player.position.x, old_player.position.y };
-	AEVec2 screwdriverXY = { screwdriver_tranx, screwdriver_trany };
-	AEVec2 towelXY = { towel_tranx,towel_trany };
-	
-
-	//Vents
-	//AEVec2 PlayerXY;
-	AEVec2 Vent1XY = { vent1_tranx, vent1_trany };
-	AEVec2 Vent2XY = { vent2_tranx, vent2_trany };
-
-	//Object to hide in
-	AEVec2 BoxXY = { box_tranx, box_trany };
-
-	//keys
-	AEVec2 redKeyXY = { redkey_tranx, redkey_trany };
-	AEVec2 greenKeyXY = { greenkey_tranx, greenkey_trany };
-	AEVec2 blueKeyXY = { bluekey_tranx, bluekey_trany };
-
-	//doors
-	AEVec2 redDoorXY = { redDoor_tranx, redDoor_trany };
-	AEVec2 greenDoorXY = { greenDoor_tranx, greenDoor_trany };
-	//bluedoor
-	AEVec2 blueDoorXY = { blueDoor_tranx, blueDoor_trany };
-
+	//XY coords
+	//AEVec2 PlayerXY = {player->pos.x, player->pos.y};
+	AEVec2 screwdriverXY = { screwdriver.position.x, screwdriver.position.y };
+	AEVec2 towelXY = { 0.f,0.f };
+	AEVec2 Vent1XY = { vent_pair1.position1.x, vent_pair1.position1.y };
+	AEVec2 Vent2XY = { vent_pair1.position2.x, vent_pair1.position2.y };
+	AEVec2 BoxXY = { box1.position.x, box1.position.y };
 
 	//Items 
 	bool screwdriver_state = false;
 	bool box_state = false;
 	bool towel_state = false;
 
-	Door redDoor = { "Red Door", false, DOOR_RED };
-	Door greenDoor = { "Green Door", false, DOOR_GREEN };
-	Door blueDoor = { "Blue Door", false, DOOR_BLUE };
 
 	////////////////////////////////////// Other Vars //////////////////////////////////////////
 	bool pause_menu = false;
@@ -132,9 +80,13 @@ namespace {
 
 	f64 dt = 0.f;
 
+	f32 doorDetectionArea = 15.0f;
+
+	////////////////////////////////////// for testing //////////////////////////////////////////
 	bool testingswap = true;
 	bool disable_spotlight = false;
 	bool areYouSure = false;
+	bool lose2touch = false;
 }
 
 // pls put into utils in future
@@ -214,6 +166,10 @@ void GameInit()
 	InitPlayer(entity_manager);
 	//InitEnemy(entity_manager, "");
 
+	sound_manager = new soundManager();
+	sound_manager->load("Assets/Audio/SND112595.wav", "gameBGM", 1, true);
+	sound_manager->play("gameBGM", -1);
+
 	RenderCircle();
 	RenderVisionCone();
 
@@ -225,6 +181,7 @@ void GameInit()
 	sprite_manager->load("Assets/Sprites/warden_idle.png", "enemyIdle", 1, 6, 6);
 
 	timer = new Timer();
+	timerOFT = new Timer();
 	dt = AEFrameRateControllerGetFrameTime();
 
 	////////////// MAP ///////////////////
@@ -232,6 +189,8 @@ void GameInit()
 	LoadNewMap("Assets/Maps/map1.txt");
 
 	Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
+
+	lose2touch = false;
 
 	////////////////////////////////////// Textures ////////////////////////////////////////////////
 	spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight_smaller.png");
@@ -280,17 +239,21 @@ void GameInit()
 		-0.5f, 0.5f, 0xFF000000, 0.0f, 0.0f);
 	ItemMesh = AEGfxMeshEnd();
 
-	// to rachel and kervin, add to this for every key/door/item u create
-	entity_manager->add_deadEntity("vent1", vent1_tranx, vent1_trany, VENT);
-	entity_manager->add_deadEntity("vent2", vent2_tranx, vent2_trany, VENT);
-	entity_manager->add_deadEntity("box", box_tranx, box_trany, BOX);
-	entity_manager->add_deadEntity("screwdriver", screwdriverXY.x, screwdriverXY.y, MISC);
-	entity_manager->add_deadEntity("redkey", redKeyXY.x, redKeyXY.y, KEY);
-	entity_manager->add_deadEntity("greenkey", greenKeyXY.x, greenKeyXY.y, KEY);
-	entity_manager->add_deadEntity("bluekey", blueKeyXY.x, blueKeyXY.y, KEY);
-	entity_manager->add_deadEntity("reddoor", redDoor_tranx, redDoor_trany, DOOR);
-	entity_manager->add_deadEntity("greendoor", greenDoor_tranx, greenDoor_trany, DOOR);
-	entity_manager->add_deadEntity("bluedoor", blueDoor_tranx, blueDoor_trany, DOOR);
+	//entity_manager->add_deadEntity("vent1", vent_pair1.position1.x, vent_pair1.position1.y, VENT);
+	//entity_manager->add_deadEntity("vent2", vent_pair1.position2.x, vent_pair1.position2.y, VENT);
+	//entity_manager->add_deadEntity("box", box1.position.x, box1.position.y, BOX);
+	//entity_manager->add_deadEntity("screwdriver", screwdriverXY.x, screwdriverXY.y, MISC)
+	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY);
+	entity_manager->add_deadEntity("greenkey", greenKey.pos.x, greenKey.pos.y, KEY);
+	entity_manager->add_deadEntity("bluekey", blueKey.pos.x, blueKey.pos.y, KEY);
+	entity_manager->add_deadEntity("reddoor", redDoor.pos.x, redDoor.pos.y, DOOR);
+	entity_manager->add_deadEntity("greendoor", greenDoor.pos.x, greenDoor.pos.y, DOOR);
+	entity_manager->add_deadEntity("bluedoor", blueDoor.pos.x, blueDoor.pos.y, DOOR);
+	entity_manager->add_deadEntity("orangekey", orangeKey.pos.x, orangeKey.pos.y, KEY);
+	entity_manager->add_deadEntity("orangedoor", orangeDoor.pos.x, orangeDoor.pos.y, DOOR);
+	entity_manager->add_deadEntity("yellowkey", yellowKey.pos.x, yellowKey.pos.y, KEY);
+	entity_manager->add_deadEntity("yellowdoor", yellowDoor.pos.x, yellowDoor.pos.y, DOOR);
+
 }
 
 void GameUpdate()
@@ -361,6 +324,15 @@ void GameUpdate()
 	else
 	{
 		if (currentLevel != 1)
+			timer->printTimer(Font);
+		timer->update(dt);
+
+		AEVec2 PlayerXY = { player->pos.x, player->pos.y };
+
+		// testing button for swapping spotlight anchor
+		if (AEInputCheckTriggered(AEVK_O)) testingswap = !testingswap;
+
+		if (testingswap)
 		{
 			AEVec2 playerPos = { 0,0 };
 			if (entity_manager->getplayer() != nullptr)
@@ -503,435 +475,578 @@ void GameUpdate()
 			/////////////////////////////////////////////////
 		}
 		else
-		{   ////////////////// Game Loop //////////////////
-			timer->printTimer(Font);
-			timer->update(dt);
+		{   ////////////////// Game Loop //////////////////	
 
-			PlayerXY = { player->pos.x, player->pos.y };
-
-			// testing button for swapping spotlight anchor
-			if (AEInputCheckTriggered(AEVK_O)) testingswap = !testingswap;
-
-			if (testingswap)
+			  //// lose condition 1 //// <-- out of time
+			if (timer->time_elapsed > 600) // 10mins
 			{
-				spotlightXY.x = player->pos.x;
-				spotlightXY.y = player->pos.y;
-			}
-#ifdef _DEBUG
+				drawMessageBox("YOU RAN OUT OF TIME!", -0.28f, 0.01f, cobbleWallTex, rect_mesh, timerOFT, dt, Font);
+			}  ////                  ////
+			else if (lose2touch)//// lose condition 2 //// <-- enemy touch player
+			{
+				drawMessageBox("YOU GOT CAUGHT! GAME OVER!", -0.35f, 0.01f, cobbleWallTex, rect_mesh, timerOFT, dt, Font);
+			}  ////                  ////
 			else
 			{
-				spotlightXY.x = mouseX - 800.f;
-				spotlightXY.y = -(mouseY - 450.f);
-			}
-#endif
+				timer->printTimer(Font);
+				timer->update(dt);
+				PlayerXY = { player->pos.x, player->pos.y };
 
-			///////////////////////// MAP RENDER ////////////////////////////
-			RenderMap(spotlightXY, spotlight_radius);  // render the full map
-			graph->handle_all_client();
+				// testing button for swapping spotlight anchor
+				if (AEInputCheckTriggered(AEVK_O)) testingswap = !testingswap;
 
-
-			if (disable_spotlight)
-			{
-				spotlight_radius = -1.f;
-				for (Entity* e : entity_manager->entities)
-					e->exposed = true;
-
-				for (deadEntity* e : entity_manager->dead_entities)
-					e->exposed = true;
-			}
-			else
-			{
-				spotlight_radius = 100.f;
-				for (Entity* e : entity_manager->entities)
+				if (testingswap)
 				{
-					if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
-						e->exposed = true;
-					else
-						e->exposed = false;
+					spotlightXY.x = player->pos.x;
+					spotlightXY.y = player->pos.y;
 				}
-
-				for (deadEntity* e : entity_manager->dead_entities)
-				{
-					if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
-						e->exposed = true;
-					else
-						e->exposed = false;
-				}
-			}
 #ifdef _DEBUG
-			if (AEInputCheckTriggered(AEVK_O)) // to hide UI
-			{
-				disable_spotlight = !disable_spotlight;
-			}
+				else
+				{
+					spotlightXY.x = mouseX - 800.f;
+					spotlightXY.y = -(mouseY - 450.f);
+				}
 #endif
 
-			if (player->exposed)  // player
-				sprite_manager->handlePlayer(dt);
+				///////////////////////// MAP RENDER ////////////////////////////
+				RenderMap(spotlightXY, spotlight_radius);  // render the full map
+				graph->handle_all_client();
 
-			for (Entity* guard : entity_manager->entities)
-			{
-				if (!guard->isPlayer && guard->exposed)
+
+				if (disable_spotlight)
 				{
-					DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
-					//DrawEnemyPosition(circleMesh, circleTransforms, entity_manager);
-					if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
+					spotlight_radius = -1.f;
+					for (Entity* e : entity_manager->entities)
+						e->exposed = true;
+
+					for (deadEntity* e : entity_manager->dead_entities)
+						e->exposed = true;
+				}
+				else
+				{
+					spotlight_radius = 100.f;
+					for (Entity* e : entity_manager->entities)
 					{
-						graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
-						sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+							e->exposed = true;
+						else
+							e->exposed = false;
 					}
-					else
-						sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+
+					for (deadEntity* e : entity_manager->dead_entities)
+					{
+						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+							e->exposed = true;
+						else
+							e->exposed = false;
+					}
+				}
+#ifdef _DEBUG
+				if (AEInputCheckTriggered(AEVK_O)) // to hide UI
+				{
+					disable_spotlight = !disable_spotlight;
+				}
+#endif
+
+				if (player->exposed)  // player
+					sprite_manager->handlePlayer(dt);
+
+				for (Entity* guard : entity_manager->entities)
+				{
+					if (!guard->isPlayer && guard->exposed)
+					{
+						DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
+						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), player->diameter()))
+						{
+							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
+							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+							if (AETestCircleToCircle(&player->pos, player->radius, &guard->pos, guard->radius))
+							{
+								lose2touch = true;
+							}
+						}
+						else
+							sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+					}
+				}
+
+				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+
+				for (deadEntity* e : entity_manager->dead_entities)
+				{
+					if (e->exposed)
+					{
+						switch (e->type)
+						{
+							//		case VENT:
+							//		{
+							//			if (e->strID == "vent1")
+							//			{
+							//				//vent 1 mesh
+							//				AEMtx33 scale, translate, transform;
+							//				AEMtx33Identity(&transform);
+							//				AEMtx33Scale(&scale, vent_pair1.scale, vent_pair1.scale);
+							//				AEMtx33Trans(&translate, vent_pair1.position1.x, vent_pair1.position1.y);
+							//				AEMtx33Concat(&transform, &translate, &scale);
+							//				AEGfxSetTransform(transform.m);
+							//				//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
+							//				AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+							//				AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+							//			}
+							//			else if (e->strID == "vent2")
+							//			{
+							//				//vent 2 mesh
+							//				AEMtx33 scale, translate, transform; //to store the resultant matrices
+							//				AEMtx33Identity(&transform);
+							//				AEMtx33Scale(&scale, vent_pair1.scale, vent_pair1.scale);
+							//				AEMtx33Trans(&translate, vent_pair1.position2.x, vent_pair1.position2.y);
+							//				AEMtx33Concat(&transform, &translate, &scale);
+							//				AEGfxSetTransform(transform.m);
+							//				//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
+							//				AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+							//				AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+							//			}
+							//			break;
+							//		}
+							//		case BOX:
+							//		{
+							//			//box mesh
+							//			AEMtx33 scale, translate, transform; //to store the resultant matrices
+							//			AEMtx33Identity(&transform);
+							//			AEMtx33Scale(&scale, box1.scale, box1.scale);
+							//			AEMtx33Trans(&translate, box1.position.x, box1.position.y);
+							//			AEMtx33Concat(&transform, &translate, &scale);
+							//			AEGfxSetTransform(transform.m);
+							//			//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
+							//			AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
+							//			AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+							//			break;
+							//		}
+							//		case MISC:
+							//		{
+							//			if (e->strID == "screwdriver")
+							//			{
+							//				//screwdriver mesh
+							//				AEMtx33 scale, translate, transform;
+							//				AEMtx33Identity(&transform);
+							//				AEMtx33Scale(&scale, screwdriver_scale, screwdriver_scale);
+							//				AEMtx33Trans(&translate, screwdriverXY.x, screwdriverXY.y);
+							//				AEMtx33Concat(&transform, &translate, &scale);
+							//				AEGfxSetTransform(transform.m);
+							//				//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+							//				AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+							//				AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+							//			}
+							//			break;
+							//		}
+						case KEY:
+						{
+							if (e->strID == "redkey" && currentLevel == 1)
+							{
+								//red Key mesh
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, redKey.scale, redKey.scale);
+								AEMtx33Trans(&translate, redKey.pos.x, redKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color (can remove color later if want)
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							else if (e->strID == "greenkey" && currentLevel == 1)
+							{
+								//green key mesh
+
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, greenKey.scale, greenKey.scale);
+								AEMtx33Trans(&translate, greenKey.pos.x, greenKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							else if (e->strID == "bluekey" && currentLevel == 2)
+							{
+								//blue key mesh
+								//blueKey.pos.x = -175.f;
+								//blueKey.pos.y = 122.f;
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, blueKey.scale, blueKey.scale);
+								AEMtx33Trans(&translate, blueKey.pos.x, blueKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+
+							else if (e->strID == "orangekey" && currentLevel == 2)
+							{
+								//orange key mesh
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, orangeKey.scale, orangeKey.scale);
+								AEMtx33Trans(&translate, orangeKey.pos.x, orangeKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+
+							else if (e->strID == "yellowkey" && currentLevel == 2)
+							{
+								//yellow key mesh
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, yellowKey.scale, yellowKey.scale);
+								AEMtx33Trans(&translate, yellowKey.pos.x, yellowKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.0f, 1.0f); //orange tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							break;
+						}
+						case DOOR:
+						{
+							if (e->strID == "reddoor" && currentLevel == 1)
+							{
+								//red door mesh
+								if (redDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
+									AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+								if (redDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
+									AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+							else if (e->strID == "greendoor" && currentLevel == 1)
+							{
+								//green door mesh
+								if (greenDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
+									AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+								if (greenDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
+									AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+
+							else if (e->strID == "bluedoor" && currentLevel == 2)
+							{
+								//blue door mesh
+								if (blueDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, blueDoor.scale, blueDoor.scale);
+									AEMtx33Trans(&translate, blueDoor.pos.x, blueDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+								}
+
+								if (blueDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, blueDoor.scale, blueDoor.scale);
+									AEMtx33Trans(&translate, blueDoor.pos.x, blueDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+
+
+							else if (e->strID == "orangedoor" && currentLevel == 2)
+							{
+								//orange door mesh
+								if (orangeDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, orangeDoor.scale, orangeDoor.scale);
+									AEMtx33Trans(&translate, orangeDoor.pos.x, orangeDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+								if (orangeDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, orangeDoor.scale, orangeDoor.scale);
+									AEMtx33Trans(&translate, orangeDoor.pos.x, orangeDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+
+
+							else if (e->strID == "yellowdoor" && currentLevel == 2)
+							{
+								//yellow door mesh
+								if (yellowDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, yellowDoor.scale, yellowDoor.scale);
+									AEMtx33Trans(&translate, yellowDoor.pos.x, yellowDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+								if (yellowDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, yellowDoor.scale, yellowDoor.scale);
+									AEMtx33Trans(&translate, yellowDoor.pos.x, yellowDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+							break;
+						}
+						}
+					}
+				}
+
+						// Abilities: Venting
+						// if u press E and its touching the screwdriver, u got the key
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale);
+						}
+
+						//if press E, check for the other color keys (RED)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(redKey, redKey.pos.x, redKey.pos.y, redKey.scale);
+
+						}
+
+						//if press E, check for other color keys (GREEN)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKey.pos, greenKey.scale, greenKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale);
+
+						}
+
+						//if press E, check for other color keys (BLUE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKey.pos, blueKey.scale, blueKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale);
+
+						}
+						//if press E, check for other color keys (ORANGE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &orangeKey.pos, orangeKey.scale, orangeKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(orangeKey, orangeKey.pos.x, orangeKey.pos.y, orangeKey.scale);
+
+						}
+						//if press E, check for other color keys (YELLOW)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &yellowKey.pos, yellowKey.scale, yellowKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(yellowKey, yellowKey.pos.x, yellowKey.pos.y, yellowKey.scale);
+
+						}
+
+						// if you have the key and press G, you drop the key at ur feet
+						if (AEInputCheckTriggered(AEVK_G))
+						{
+							DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
+							// old_player
+						}
+
+						//Check interaction with door (RED)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &redDoor.pos, redDoor.scale, redDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, redDoor);
+						}
+
+						//Check interaction with door (GREEN)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &greenDoor.pos, greenDoor.scale, greenDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, greenDoor);
+
+
+						}
+
+						//Check interaction with door (BLUE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &blueDoor.pos, blueDoor.scale, blueDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, blueDoor);
+						}
+
+
+						//Check interaction with door (ORANGE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &orangeDoor.pos, orangeDoor.scale, orangeDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, orangeDoor);
+						}
+
+						//Check interaction with door (YELLOW)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &yellowDoor.pos, yellowDoor.scale, yellowDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, yellowDoor);
+						}
+
+						//new hiding system 
+						if (AEInputCheckReleased(AEVK_E))
+						{
+							UseVent(vent_pair1, screwdriver, screwdriver_state);
+							hiding(box1);
+						}
+
+						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+						PlayerControl(currentMap);
+
+
+						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+						std::vector<std::vector<char>> mockMap = {
+							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'#', '0', '0', '0', '0', '0', '0', '0', '0', '0'},
+							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
+						};
+
+						//UI for inventory to display text of the current item inside inventory
+						AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
+						AEGfxPrint(Font, DoorMessage.c_str(), 0.5f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
+					}
+				}
+				if (AEInputCheckTriggered(AEVK_ESCAPE))
+				{
+					pause_menu = !pause_menu;
 				}
 			}
 
-			//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-
-			for (deadEntity* e : entity_manager->dead_entities)
-			{
-				if (e->exposed)
-				{
-					switch (e->type)
-					{
-					case VENT:
-					{
-						if (e->strID == "vent1")
-						{
-							//vent 1 mesh
-							AEMtx33 scale, translate, transform;
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, vent1_scale, vent1_scale);
-							AEMtx33Trans(&translate, vent1_tranx, vent1_trany);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-							//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
-							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-						}
-						else if (e->strID == "vent2")
-						{
-							//vent 2 mesh
-							AEMtx33 scale, translate, transform; //to store the resultant matrices
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, vent2_scale, vent2_scale);
-							AEMtx33Trans(&translate, vent2_tranx, vent2_trany);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-							//AEGfxSetColorToMultiply(0.0f, 0.3f, 0.3f, 1.0f);
-							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-						}
-						break;
-					}
-					case BOX:
-					{
-						//box mesh
-						AEMtx33 scale, translate, transform; //to store the resultant matrices
-						AEMtx33Identity(&transform);
-						AEMtx33Scale(&scale, box_scale, box_scale);
-						AEMtx33Trans(&translate, box_tranx, box_trany);
-						AEMtx33Concat(&transform, &translate, &scale);
-						AEGfxSetTransform(transform.m);
-						//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
-						AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
-						AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-						break;
-					}
-					case MISC:
-					{
-						if (e->strID == "screwdriver")
-						{
-							//screwdriver mesh
-							AEMtx33 scale, translate, transform;
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, screwdriver_scale, screwdriver_scale);
-							AEMtx33Trans(&translate, screwdriverXY.x, screwdriverXY.y);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-							//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
-							AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-						}
-						break;
-					}
-					case KEY:
-					{
-						if (e->strID == "redkey")
-						{
-							//red Key mesh
-							AEMtx33 scale, translate, transform;
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, redkey_scale, redkey_scale);
-							AEMtx33Trans(&translate, redKeyXY.x, redKeyXY.y);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-
-							AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-
-							AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-						}
-						else if (e->strID == "greenkey")
-						{
-							//green key mesh
-							AEMtx33 scale, translate, transform;
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, greenkey_scale, greenkey_scale);
-							AEMtx33Trans(&translate, greenKeyXY.x, greenKeyXY.y);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-
-							AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-
-							AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-						}
-						else if (e->strID == "bluekey")
-						{
-							//blue key mesh
-							AEMtx33 scale, translate, transform;
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, bluekey_scale, bluekey_scale);
-							AEMtx33Trans(&translate, blueKeyXY.x, blueKeyXY.y);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-
-							AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
-
-							AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-						}
-						break;
-					}
-					case DOOR:
-					{
-						if (e->strID == "reddoor")
-						{
-							//red door mesh
-							AEMtx33 scale, translate, transform; //to store the resultant matrices
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, redDoor_scale, redDoor_scale);
-							AEMtx33Trans(&translate, redDoor_tranx, redDoor_trany);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-
-							AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-
-							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-						}
-						else if (e->strID == "greendoor")
-						{
-							//green door mesh
-							AEMtx33 scale, translate, transform; //to store the resultant matrices
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, greenDoor_scale, greenDoor_scale);
-							AEMtx33Trans(&translate, greenDoor_tranx, greenDoor_trany);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-
-							AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-
-							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-						}
-						else if (e->strID == "bluedoor")
-						{
-							//blue door mesh
-							AEMtx33 scale, translate, transform; //to store the resultant matrices
-							AEMtx33Identity(&transform);
-							AEMtx33Scale(&scale, blueDoor_scale, blueDoor_scale);
-							AEMtx33Trans(&translate, blueDoor_tranx, blueDoor_trany);
-							AEMtx33Concat(&transform, &translate, &scale);
-							AEGfxSetTransform(transform.m);
-
-							AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
-
-							AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-							AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-							AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-						}
-						break;
-					}
-					}
-				}
-			}
-
-			//AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f); // greyish 
-
-
-			// Abilities: Venting
-			//if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player.radius, player.radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
-			// if u press E and its touching the screwdriver, u got the key
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
-			{
-				PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale);
-			}
-
-			//if press E, check for the other color keys (RED)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKeyXY, redkey_scale, redkey_scale) && inventoryItem == nullptr)
-			{
-				PickUpItem(redKey, redKeyXY.x, redKeyXY.y, redkey_scale);
-
-			}
-
-			//if press E, check for other color keys (GREEN)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKeyXY, greenkey_scale, greenkey_scale) && inventoryItem == nullptr)
-			{
-				PickUpItem(greenKey, greenKeyXY.x, greenKeyXY.y, greenkey_scale);
-
-			}
-
-			//if press E, check for other color keys (BLUE)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKeyXY, bluekey_scale, bluekey_scale) && inventoryItem == nullptr)
-			{
-				PickUpItem(blueKey, blueKeyXY.x, blueKeyXY.y, bluekey_scale);
-
-			}
-
-			// if you have the key and press G, you drop the key at ur feet
-			if (AEInputCheckTriggered(AEVK_G))
-			{
-				DropItem(towelXY, screwdriverXY, redKeyXY, greenKeyXY, blueKeyXY, old_player);
-				// old_player
-			}
-
-			//Check interaction with door (RED)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redDoorXY, redDoor_scale, redDoor_scale) && inventoryItem != nullptr) {
-
-				UnlockDoor(*inventoryItem, redDoor);
-			}
-
-			//Check interaction with door (GREEN)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenDoorXY, greenDoor_scale, greenDoor_scale) && inventoryItem != nullptr) {
-
-				UnlockDoor(*inventoryItem, greenDoor);
-			}
-
-			//Check interaction with door (BLUE)
-			if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueDoorXY, blueDoor_scale, blueDoor_scale) && inventoryItem != nullptr) {
-
-				UnlockDoor(*inventoryItem, blueDoor);
-			}
-
-			//Check all doors have been unlocked, then move on to next level
-			//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
-
-
-			// if you press E when u are at the vent, it will teleport u to the other vent,(vent 2)
-			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent2XY, vent2_scale, vent2_scale))
-			{
-				player->pos.x = 400.f; // name it vent 2 next time
-				player->pos.y = -75.f;
-			}
-
-			//for vent 2 
-			if (AEInputCheckTriggered(AEVK_E) && inventoryItem == &screwDriver && AETestRectToRect(&PlayerXY, player->radius, player->radius, &Vent1XY, vent1_scale, vent1_scale))
-			{
-				player->pos.x = -400.f; // name it vent 1 next time
-				player->pos.y = -75.f;
-			}
-
-
-
-			//new hiding system 
-			if (AEInputCheckReleased(AEVK_E))
-			{
-				//UseVent(player, vent, ability_item, screwdriver_state); STILL A WOKE IN PROGRESS
-				hiding(old_player, BoxXY, (int)box_scale, box_state);
-			}
-			/* Notes for myself: - make all item into a enum, then make a struct for its XY,scale and anything else.
-			*					 - make all pick up item into a a single function (for loop of item?)
-									- mall all unlock door into a single function
-									- remove all the hardcode and make them flexible
-									- last one: get towel sprite in and enable it to disable CCTV.
-			*/
-
-			//player and enemy 
-			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			//EnemyAutoMovement();
-			PlayerControl(currentMap);
-			//DrawPlayerPosition(circleMesh, circleTransforms, &player);  // sticking sprite to player instead of drawing player
-
-			//AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			//DrawOtherMesh(); // to store any other mesh 
-			//DrawPlayerPosition(circleMesh, circleTransforms, &player);
-			//DrawItemAbovePlayer();// to draw any item that needs to be ontop of player
-			//DrawVisionCone(DOWN, visionConeMesh, visionConeTransforms, &player);
-			//DrawEnemyPosition(circleMesh, circleTransforms);
-
-			//if (AEInputCheckTriggered(AEVK_E) && box == 0 && AETestRectToRect(&PlayerXY, player->radius, player->radius, &BoxXY, box_scale, box_scale))
-			//{
-			//	box = 1;
-			//	player->radius = 0.0f;
-			//}
-
-			// else if (AEInputCheckTriggered(AEVK_E) && box == 1)
-			// {
-			// 	box = 0;
-			// 	player->radius = 25.f;
-			// 	player->pos.x = box_tranx;
-			// 	player->pos.y = box_trany - 100.f;
-			// }
-
-			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			std::vector<std::vector<char>> mockMap = {
-				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'#', '0', '0', '0', '0', '0', '0', '0', '0', '0'},
-				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-				{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
-			};
-			//UpdateGuards(entity_manager, mockMap);
-
-
-			//renderSpotlight(spotlightTex, rect_mesh, spotlight_radius, spotlightXY);
-
-			//// Calculate the distance between the player and the spotlight center aka mouse for now
-			//f32 distance = AECalcDistCircleToCircle(&spotlightXY, spotlight_radius, &PlayerXY, player->radius);
-			//// only when in "spotlight" it renders
-			//if (distance < 0)
-			//{
-			//	// everything inside
-			//	AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			//	DrawPlayerPosition(circleMesh, circleTransforms);
-			//	//spriteRun(sprite_center_x, sprite_center_y);
-			//}
-
-
-			//UI for inventory to display text of the current item inside inventory
-			AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
-
-			//AEGfxPrint(Font, "<E> to pickup item / interact", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-			//AEGfxPrint(Font, "<G> to drop item", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-			//AEGfxPrint(Font, "<O> to swap bwt player/mouse", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-			//AEGfxPrint(Font, "<P> to switch on/off light", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-			//AEGfxPrint(Font, "<Esc> to pause", -0.95f, -0.9f, 0.2f, 1.f, 1.f, 1.f, 1.f);
-		}
-
-		if (AEInputCheckTriggered(AEVK_ESCAPE))
-		{
-			pause_menu = !pause_menu;
-		}
-	}
-
-	AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
+			AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 }
 
 
@@ -941,11 +1056,12 @@ void GameExit()
 
 	delete sprite_manager;
 	delete timer;
+	delete timerOFT;
 
 	// Unload textures and free the mesh
 	UnloadTextures();
 	FreeMesh();
-	
+
 	AEGfxTextureUnload(spotlightTex);
 	AEGfxTextureUnload(cobbleWallTex);
 	AEGfxTextureUnload(boxTex);
@@ -961,10 +1077,9 @@ void GameExit()
 	// Destroy the font
 	AEGfxDestroyFont(Font);
 
-	//entity_manager->saveToFile(1);
-	//for (Entity* entities : entity_manager->entities) {
-	//	entity_manager->kill(entities->id);
-	//}
-	delete entity_manager; 
+	delete entity_manager;
 	delete graph;
+
+	AEAudioPauseGroup(*(sound_manager->getGrpbyID(1)));
+	delete sound_manager;
 }

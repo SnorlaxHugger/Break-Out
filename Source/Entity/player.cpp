@@ -12,7 +12,7 @@ void InitPlayer(Entity_Manager* entity_manager) {
 	}
 	else {
 		// If no player entity is found, add a new player entity
-		int playerID = entity_manager->add(1, true, { 100.f, 100.f }, 25.f, 0.f);
+		int playerID = entity_manager->add(1, true, { 100.f, 100.f }, 10.f, 0.f);
 		player = entity_manager->getEntityById(playerID);
 	}
 }
@@ -40,7 +40,6 @@ void PlayerControl(const Map* map) {
 	f32 deltaY = 0.f;
 
 	if (player->isPlayer) {
-		
 		if (AEInputCheckCurr(AEVK_W)) { deltaY += speedDelta * dt; }
 		if (AEInputCheckCurr(AEVK_A)) { deltaX -= speedDelta * dt; }
 		if (AEInputCheckCurr(AEVK_S)) { deltaY -= speedDelta * dt; }

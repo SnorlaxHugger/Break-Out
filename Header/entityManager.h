@@ -109,7 +109,7 @@ public:
 	}
 
 	// adds an entity returns id of entity created
-	int add(int id = 1, bool isPlayer = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 25.f, f32 visionDirection = 0.f)
+	int add(int id = 1, bool isPlayer = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 10.f, f32 visionDirection = 0.f)
 	{
 		int id2use = id;
 		while (std::find(valid_ids.begin(), valid_ids.end(), id2use) != valid_ids.end() && id2use > 0) // gives you a valid id that isnt used
