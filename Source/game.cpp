@@ -48,7 +48,7 @@ namespace {
 	///////////////////////////////// Spotlight var Init ////////////////////////////////////////
 	s32 mouseX, mouseY;
 
-	f32 spotlight_radius = 120.f;
+	f32 spotlight_radius = 0.f;
 	AEVec2 spotlightXY = { 0, 0 };
 
 	///////////////////////////////// Abilities + items var init ////////////////////////////////
@@ -83,7 +83,6 @@ namespace {
 	f32 doorDetectionArea = 15.0f;
 
 	////////////////////////////////////// for testing //////////////////////////////////////////
-	bool testingswap = true;
 	bool disable_spotlight = false;
 	bool areYouSure = false;
 	bool lose2touch = false;
@@ -335,18 +334,6 @@ void GameUpdate()
 		spotlightXY.x = player->pos.x;
 		spotlightXY.y = player->pos.y;
 
-		// testing button for swapping spotlight anchor
-		if (AEInputCheckTriggered(AEVK_O)) testingswap = !testingswap;
-
-		if (testingswap)
-		{
-			AEVec2 playerPos = { 0,0 };
-			if (entity_manager->getplayer() != nullptr)
-				playerPos = entity_manager->getplayer()->pos;
-			entity_manager->readFromFile();
-			InitPlayer(entity_manager);
-			entity_manager->getplayer()->pos = playerPos;
-		}
 
 		////////////// pause menu ////////////////
 		if (pause_menu) // games paused
@@ -515,7 +502,7 @@ void GameUpdate()
 				}
 				else
 				{
-					spotlight_radius = 100.f;
+					spotlight_radius = 150.f;
 					for (Entity* e : entity_manager->entities)
 					{
 						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
