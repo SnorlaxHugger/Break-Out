@@ -533,7 +533,7 @@ void GameUpdate()
 				{
 					if (!guard->isPlayer && guard->exposed)
 					{
-						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
+						if (!guard->isCCTV && IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 120.f))
 						{
 							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
 							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
@@ -544,8 +544,9 @@ void GameUpdate()
 						else
 						{
 							if (!guard->isCCTV) {
-								GuardMovement(guard);	
-								sprite_manager->afkEnemy(guard, dt);
+								GuardMovement(guard);
+								sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+								//sprite_manager->afkEnemy(guard, dt);
 								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
 							}
 							else {

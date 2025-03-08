@@ -18,9 +18,8 @@ float SetRotation(Direction dir) {
 }
 
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange) {
-	
 	f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
-	if (distanceToPlayer > visionRange - player->radius) return false;
+	if (distanceToPlayer > visionRange - 44.f) return false;
 
 	// Normalize direction vectors
 	AEVec2 dirToPlayer = { player->pos.x - guardPos.x, player->pos.y - guardPos.y };

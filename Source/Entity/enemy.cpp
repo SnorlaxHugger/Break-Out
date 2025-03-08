@@ -83,7 +83,7 @@ void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTr
 
 		// Set the position and radius of the vision cone
 		AEVec2 pos = entity->pos;
-		f32 radius = 100.0f;
+		f32 radius = 120.0f;
 
 		bool isPlayerInCone = IsPlayerInVisionCone(pos, entity->visionDirection, radius);
 		SetVisionConeColor(isPlayerInCone);
@@ -112,7 +112,7 @@ void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionCone
 
 		// Set the position and radius of the vision cone
 		AEVec2 pos = entity->pos;
-		f32 radius = 100.0f;
+		f32 radius = 120.0f;
 
 		// Update the vision direction to reflect the current rotation
 		f32 visionDirection = rotation;
