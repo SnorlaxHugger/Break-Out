@@ -130,9 +130,13 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
     // Iterate through each tile in the map
     for (int y = 0; y < MAP_HEIGHT; ++y) {
         for (int x = 0; x < MAP_WIDTH; ++x) {
-            char symbol = currentMap->map[MAP_HEIGHT - 1 - y][x];  // Get the map symbol at the current tile position
+            char symbol = currentMap->map[y][x];  // Get the map symbol at the current tile position
+
+            // Invert the Y-coordinate to fix the rendering issue
+            int invertedY = MAP_HEIGHT - 1 - y;
+
             f32 posX = static_cast<f32>(x) * TILE_SIZE + static_cast<f32>(offsetX);  // Convert to pixel position with offset
-            f32 posY = static_cast<f32>(y) * TILE_SIZE + static_cast<f32>(offsetY);
+            f32 posY = static_cast<f32>(invertedY) * TILE_SIZE + static_cast<f32>(offsetY);
 
            
             // Set rendering mode to texture

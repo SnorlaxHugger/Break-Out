@@ -55,13 +55,9 @@ void PlayerControl(const Map* map) {
         player->pos.y += deltaY;
 
         // Debug: Print the player's new position
-        std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
+        //std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
     }
     else {
-		// added these 2 for testing ( lets player wall thru walls )
-		player->pos.x += deltaX;
-		player->pos.y += deltaY;
-		
         //std::cout << "Collision detected, movement blocked" << std::endl;
     }
 }

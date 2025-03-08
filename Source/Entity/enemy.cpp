@@ -230,3 +230,16 @@ void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionCone
 		}
 	}
 }
+
+void moveEnemy(Entity* e, f32 normX, f32 normY, f32 speed, f32 dt)
+{
+	f32 deltaX = 0.f;
+	f32 deltaY = 0.f;
+	deltaX += normX * dt;
+	deltaY += normY * dt;
+	if (CanEnemyMove(currentMap, deltaX, deltaY, e))
+	{
+		e->pos.x += normX * speed * dt;
+		e->pos.y += normY * speed * dt;
+	}
+}

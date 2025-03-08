@@ -183,6 +183,13 @@ public:
 		play("enemyIdle", dt, e->radius, e->radius, e->pos.x, e->pos.y, IDLE);
 	}
 
+	void moveBwtNodes(Entity* e, Entity* p, Graph* graph, int dstNodeID, s8& font, f32 dt)
+	{
+		std::pair<int, f32> src = graph->link_Entity(e->pos, false, font);
+		std::pair<int, f32> dst = { dstNodeID, 0.f };
+		graph->AStar(src, dst, e, dt, p);
+	}
+
 
 	/*  list of sprite names XD cos i have goldfish memory
 	* 
