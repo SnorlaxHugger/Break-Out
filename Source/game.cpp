@@ -528,7 +528,6 @@ void GameUpdate()
 
 				if (player->exposed)  // player
 					sprite_manager->handlePlayer(dt);
-				DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 
 				for (Entity* guard : entity_manager->entities)
 				{
@@ -538,14 +537,23 @@ void GameUpdate()
 						{
 							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
 							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+							DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
 							if (AETestCircleToCircle(&player->pos, player->radius, &guard->pos, guard->radius))
 								lose2touch = true;
 						}
 						else
 						{
+							if (!guard->isCCTV) {
+								GuardMovement(guard);	
+								sprite_manager->afkEnemy(guard, dt);
+								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
+							}
+							else {
+								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);
+							}
 							//sprite_manager->moveBwtNodes(guard, player, graph, 2, Font, static_cast<f32>(dt));
 							//sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-							sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+							//sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
 						}
 					}
 				}

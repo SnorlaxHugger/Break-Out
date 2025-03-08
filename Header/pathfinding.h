@@ -150,6 +150,8 @@ public:
 			filename = "Assets/navMesh1.txt";
 		else if (currentLevel == 2)
 			filename = "Assets/navMesh2.txt";
+		else if (currentLevel == 3)
+			filename = "Assets/navMesh3.txt";
 
 		std::ifstream file(filename);
 		if (!file) 
@@ -392,7 +394,7 @@ public:
 		static int currTargetIdx = 0;
 
 		// can change these var below if needed 
-		const float speed = 200.f; // speed of path threader
+		const float speed = 100.f; // speed of path threader
 		const float dist2escape = 100.f;
 		const float nodeReachThreshold = 5.f;
 		const float chaser2farThreshold = 100.f * 100.f;
@@ -444,8 +446,8 @@ public:
 						float normX = dirX / dist;
 						float normY = dirY / dist;
 
-						//srcEntity->pos.x += normX * speed * dt;
-						//srcEntity->pos.y += normY * speed * dt;
+						srcEntity->pos.x += normX * speed * dt;
+						srcEntity->pos.y += normY * speed * dt;
 						//moveEnemy(srcEntity, normX, normY, speed, dt);
 					}
 				}
@@ -474,8 +476,8 @@ public:
 							float normX = dirX / dist2targetsrcEntity;
 							float normY = dirY / dist2targetsrcEntity;
 
-							//srcEntity->pos.x += normX * speed * dt;
-							//srcEntity->pos.y += normY * speed * dt;
+							srcEntity->pos.x += normX * speed * dt;
+							srcEntity->pos.y += normY * speed * dt;
 							//moveEnemy(srcEntity, normX, normY, speed, dt);
 						}
 						else

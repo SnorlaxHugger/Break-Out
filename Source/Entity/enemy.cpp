@@ -75,63 +75,61 @@ void moveEnemy(Entity* e, f32 normX, f32 normY, f32 speed, f32 dt)
 
 ////////////////////////// Draw Vision Cone //////////////////////////
 
-void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager) {
-	for (Entity* guard : entity_manager->entities) {
-		if (!guard->isPlayer) {
-			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			float rotation = guard->visionDirection;
+void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity* entity) {
 
-			// Set the position and radius of the vision cone
-			AEVec2 pos = guard->pos;
-			f32 radius = 100.0f;
+	if (!entity->isPlayer) {
+		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+		float rotation = entity->visionDirection;
 
-			bool isPlayerInCone = IsPlayerInVisionCone(pos, guard->visionDirection, radius);
-			SetVisionConeColor(isPlayerInCone);
+		// Set the position and radius of the vision cone
+		AEVec2 pos = entity->pos;
+		f32 radius = 100.0f;
 
-			// Transform and draw the vision cone
-			AEMtx33 scale, tran, rotate;
-			AEMtx33Scale(&scale, radius, radius);
-			AEMtx33Rot(&rotate, rotation); // Rotate to face the guard's vision direction
-			AEMtx33Trans(&tran, pos.x, pos.y);
+		bool isPlayerInCone = IsPlayerInVisionCone(pos, entity->visionDirection, radius);
+		SetVisionConeColor(isPlayerInCone);
 
-			AEMtx33Concat(&visionConeTransforms[0], &rotate, &scale);
-			AEMtx33Concat(&visionConeTransforms[0], &tran, &visionConeTransforms[0]);
+		// Transform and draw the vision cone
+		AEMtx33 scale, tran, rotate;
+		AEMtx33Scale(&scale, radius, radius);
+		AEMtx33Rot(&rotate, rotation); // Rotate to face the guard's vision direction
+		AEMtx33Trans(&tran, pos.x, pos.y);
 
-			AEGfxSetTransform(visionConeTransforms[0].m);
-			AEGfxMeshDraw(visionConeMesh, AE_GFX_MDM_TRIANGLES);
-		}
+		AEMtx33Concat(&visionConeTransforms[0], &rotate, &scale);
+		AEMtx33Concat(&visionConeTransforms[0], &tran, &visionConeTransforms[0]);
+
+		AEGfxSetTransform(visionConeTransforms[0].m);
+		AEGfxMeshDraw(visionConeMesh, AE_GFX_MDM_TRIANGLES);
 	}
+	
 }
 
-void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity_Manager* entity_manager) {
-	for (Entity* guard : entity_manager->entities) {
-		if (!guard->isPlayer && guard->exposed) {
-			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			// Calculate the current rotation angle
+void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity* entity) {
+	if (!entity->isPlayer && entity->exposed) {
+		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+		// Calculate the current rotation angle
 
-			f32 rotation = GetRotationAngle(guard->visionDirection);
+		f32 rotation = GetRotationAngle(entity->visionDirection);
 
-			// Set the position and radius of the vision cone
-			AEVec2 pos = guard->pos;
-			f32 radius = 100.0f;
+		// Set the position and radius of the vision cone
+		AEVec2 pos = entity->pos;
+		f32 radius = 100.0f;
 
-			// Update the vision direction to reflect the current rotation
-			f32 visionDirection = rotation;
+		// Update the vision direction to reflect the current rotation
+		f32 visionDirection = rotation;
 
-			bool isPlayerInCone = IsPlayerInVisionCone(pos, visionDirection, radius);
-			SetVisionConeColor(isPlayerInCone);
+		bool isPlayerInCone = IsPlayerInVisionCone(pos, visionDirection, radius);
+		SetVisionConeColor(isPlayerInCone);
 			
-			// Transform and draw the vision cone
-			AEMtx33 scale, tran, rotate;
-			AEMtx33Scale(&scale, radius, radius);
-			AEMtx33Rot(&rotate, rotation); // Rotate to face the guard's vision direction
-			AEMtx33Trans(&tran, pos.x, pos.y);
+		// Transform and draw the vision cone
+		AEMtx33 scale, tran, rotate;
+		AEMtx33Scale(&scale, radius, radius);
+		AEMtx33Rot(&rotate, rotation); // Rotate to face the guard's vision direction
+		AEMtx33Trans(&tran, pos.x, pos.y);
 
-			AEMtx33Concat(&visionConeTransforms[0], &rotate, &scale);
-			AEMtx33Concat(&visionConeTransforms[0], &tran, &visionConeTransforms[0]);
+		AEMtx33Concat(&visionConeTransforms[0], &rotate, &scale);
+		AEMtx33Concat(&visionConeTransforms[0], &tran, &visionConeTransforms[0]);
 
-			AEGfxSetTransform(visionConeTransforms[0].m);
-			AEGfxMeshDraw(visionConeMesh, AE_GFX_MDM_TRIANGLES);
-		}
+		AEGfxSetTransform(visionConeTransforms[0].m);
+		AEGfxMeshDraw(visionConeMesh, AE_GFX_MDM_TRIANGLES);
 	}
 }

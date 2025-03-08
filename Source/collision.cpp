@@ -1,8 +1,8 @@
 #include "pch.h"
 
 // Calculate the offset to render from the bottom left corner
-double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.0;
-double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.0;
+double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.00;
+double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.00;
 
 // Check if the player can move without colliding with walls or obstacles
 bool CanMove(const Map* map, float deltaX, float deltaY) {

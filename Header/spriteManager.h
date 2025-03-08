@@ -174,12 +174,14 @@ public:
 		else
 			enemyDir = (dy > 0) ? UP : DOWN;
 
+		e->radius = 10.f;
 		play("enemyRun", dt, e->radius, e->radius, e->pos.x, e->pos.y, enemyDir);
 		//play("enemyIdle", dt, e->radius, e->radius, e->pos.x, e->pos.y, IDLE);
 	}
 
 	void afkEnemy(Entity* e, f64 dt)
 	{
+		e->radius = 10.f;
 		play("enemyIdle", dt, e->radius, e->radius, e->pos.x, e->pos.y, IDLE);
 	}
 

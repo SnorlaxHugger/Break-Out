@@ -377,25 +377,32 @@ void EditUpdate()
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 			PlayerControl(currentMap);
 			sprite_manager->handlePlayer(dt);
-			DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 
 			if (enable_aggro)
 			{
 				for (Entity* guard : entity_manager->entities)
+				{
 					if (!guard->isPlayer && guard->exposed)
 					{
 						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
 						{
-							graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
-							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
+							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead	
+							DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
 						}
 						else
 						{
-							sprite_manager->moveBwtNodes(guard, player, graph, 2, Font, static_cast<f32>(dt));
-							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-							//sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+							if (!guard->isCCTV) {
+								GuardMovement(guard);
+								sprite_manager->afkEnemy(guard, dt);
+								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
+							}
+							else {
+								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);
+							}
 						}
 					}
+				}
 			}
 			else
 				for (Entity* guard : entity_manager->entities)
@@ -415,6 +422,7 @@ void EditUpdate()
 				AEGfxPrint(Font, "<1-2-3> to Open Diff Levels", -0.95f, 0.75f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 
 				// bottom
+				AEGfxPrint(Font, "<C> to Add CCTV", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<G> to Add Enemy", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<H> to Remove Enemy", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<+> to Add Node", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 0.f, 1.f);
@@ -543,6 +551,23 @@ void EditUpdate()
 			}
 
 			if (AEInputCheckTriggered(AEVK_G)) {
+				////////// SNAPPED BACK TO CENTER OF TILE (TESTING) /////////// 
+				
+				// Calculate the offset to render from the bottom left corner
+				//double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.06;
+				//double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.11;
+
+				//// Translate mouse coordinates to world space
+				//f32 centerX = (mouseX - 800.f) + offsetX;
+				//f32 centerY = -(mouseY - 450.f) + offsetY;
+
+				//// Snap the coordinates back to the tile grid
+				//f32 snappedCenterX = static_cast<int>(centerX / TILE_SIZE) * TILE_SIZE;
+				//f32 snappedCenterY = static_cast<int>(centerY / TILE_SIZE) * TILE_SIZE;
+
+				// Add the entity at the calculated snapped position
+				//entity_manager->add(1, false, false, { snappedCenterX, snappedCenterY }, SetRotation(LEFT));
+
 				entity_manager->add(1, false, false, { mouseX - 800.f, -(mouseY - 450.f) }, SetRotation(LEFT));
 			}
 			if (AEInputCheckTriggered(AEVK_C) && !hasCCTV) {
