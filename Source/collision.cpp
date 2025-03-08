@@ -21,13 +21,40 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
         //return false; // Can't move into a wall
     }
 
-    if (map->map[playerTileY][playerTileX] == 'D' && redDoor.isOpen == false ||
-        map->map[playerTileY][playerTileX] == 'D' && greenDoor.isOpen == false ||
-        map->map[playerTileY][playerTileX] == 'D' && blueDoor.isOpen == false ||
-        map->map[playerTileY][playerTileX] == 'D' && orangeDoor.isOpen == false ||
-        map->map[playerTileY][playerTileX] == 'D' && yellowDoor.isOpen == false)
-    {
-        return false; //Can't move through door when door is closed
+
+    if (currentLevel == 1 && map->map[playerTileY][playerTileX] == 'D') {
+        if (!greenDoor.isOpen && ((playerTileY > 14 && playerTileY < 16) && playerTileX == 2)) //specified location for specific door
+
+        {
+            return false; //Can't move through door when door is closed
+        }
+        if (!redDoor.isOpen && ((playerTileY > 5 && playerTileY < 7) && playerTileX == 28))
+
+        {
+            return false; //Can't move through door when door is closed
+        }
+    }
+   
+    // Check if the player is near a door and if the door is open
+    if (currentLevel == 2 && map->map[playerTileY][playerTileX] == 'D') {
+
+        if (!yellowDoor.isOpen && ((playerTileX < 22 && playerTileX > 20) && playerTileY == 1))
+
+        {
+            return false; //Can't move through door when door is closed
+        }
+
+        if (!orangeDoor.isOpen && ((playerTileX < 25 && playerTileX > 23) && playerTileY == 9))
+
+        {
+            return false; //Can't move through door when door is closed
+        }
+
+        if (!blueDoor.isOpen && ((playerTileX < 21 && playerTileX > 19) && playerTileY == 14))
+
+        {
+            return false; //Can't move through door when door is closed
+        }
     }
 
     if (map->map[playerTileY][playerTileX] == 'E') {
