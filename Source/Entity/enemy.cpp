@@ -9,7 +9,7 @@ bool enemyInitialized = false;
 //////////////////////// GUARD MOVEMENT //////////////////////////
 
 void GuardMovement(Entity* guard) {
-	f32 speedDelta = 200.f;
+	f32 speedDelta = 50.f;
 	f32 dt = (f32)AEFrameRateControllerGetFrameTime();
 
 	f32 deltaX = 0.f;
