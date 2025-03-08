@@ -446,7 +446,7 @@ public:
 
 						//srcEntity->pos.x += normX * speed * dt;
 						//srcEntity->pos.y += normY * speed * dt;
-						moveEnemy(srcEntity, normX, normY, speed, dt);
+						//moveEnemy(srcEntity, normX, normY, speed, dt);
 					}
 				}
 				else // reached
@@ -476,7 +476,7 @@ public:
 
 							//srcEntity->pos.x += normX * speed * dt;
 							//srcEntity->pos.y += normY * speed * dt;
-							moveEnemy(srcEntity, normX, normY, speed, dt);
+							//moveEnemy(srcEntity, normX, normY, speed, dt);
 						}
 						else
 						{

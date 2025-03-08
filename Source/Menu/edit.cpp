@@ -139,7 +139,9 @@ void EditInit()
 	if(currentLevel == 1)
 		LoadNewMap("Assets/Maps/map1.txt");
 	else if (currentLevel == 2)
-			LoadNewMap("Assets/Maps/map2.txt");
+			LoadNewMap("Assets/Maps/map2.txt");\
+	else if (currentLevel == 3)
+		LoadNewMap("Assets/Maps/map3.txt");
 }
 
 void EditUpdate()
@@ -410,7 +412,7 @@ void EditUpdate()
 				AEGfxPrint(Font, "<P> to Disable Link Weight", -0.95f, 0.9f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<L> to Disable Player Link", -0.95f, 0.85f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<K> to Force Enemy to always Aggro", -0.95f, 0.80f, 0.2f, 1.f, 1.f, 0.f, 1.f);
-				AEGfxPrint(Font, "<1-2> to Open Diff Levels", -0.95f, 0.75f, 0.2f, 1.f, 1.f, 0.f, 1.f);
+				AEGfxPrint(Font, "<1-2-3> to Open Diff Levels", -0.95f, 0.75f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 
 				// bottom
 				AEGfxPrint(Font, "<G> to Add Enemy", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 0.f, 1.f);
@@ -505,6 +507,24 @@ void EditUpdate()
 					playerPos = entity_manager->getplayer()->pos;
 
 				LoadNewMap("Assets/Maps/map2.txt");
+				currentLevel = 2;
+
+				graph->readFromFile();
+				entity_manager->readFromFile();
+				InitPlayer(entity_manager);
+				entity_manager->getplayer()->pos = playerPos;
+			}
+
+
+			if (AEInputCheckTriggered(AEVK_3))
+			{
+				graph->saveToFile();
+				entity_manager->saveToFile();
+				AEVec2 playerPos = { 0,0 };
+				if (entity_manager->getplayer() != nullptr)
+					playerPos = entity_manager->getplayer()->pos;
+
+				LoadNewMap("Assets/Maps/map3.txt");
 				currentLevel = 2;
 
 				graph->readFromFile();

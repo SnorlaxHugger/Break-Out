@@ -2,6 +2,21 @@
 
 int currentLevel = 1;
 
+float SetRotation(Direction dir) {
+	switch (dir) {
+	case RIGHT:
+		return 0.0f;
+	case LEFT:
+		return 3.1415926f;
+	case UP:
+		return 3.1415926f / 2;
+	case DOWN:
+		return 3 * 3.1415926f / 2;
+	default:
+		return 0.0f;
+	}
+}
+
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange) {
 	
 	f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
@@ -37,6 +52,40 @@ float GetRotationAngle(f32 enemyDirection) {
 	f32 seconds = duration_cast<duration<float>>(now).count();
 	// Calculate a rotation angle that oscillates between -45 and +45 degrees
 	return enemyDirection + std::sin(seconds * 0.5f) * 0.785392f; // 0.785392f is pi/2 (45 degrees in radians)
+}
+
+void SetCCTVDirection(Entity* cctv, int tileX, int tileY) {
+	// Convert tileY to map row index (since map is stored with top row first)
+	int mapRow = MAP_HEIGHT - 1 - tileY;
+
+	// Top row (first row in map data): face down
+	if (mapRow == 0) {
+		cctv->visionDirection = SetRotation(DOWN);
+		return;
+	}
+	// Last row (bottom row in map data): face up
+	else if (mapRow == MAP_HEIGHT - 1) {
+		cctv->visionDirection = SetRotation(UP);
+		return;
+	}
+
+	// For other rows, check surrounding tiles
+	// Check the tile to the right
+	if (tileX < MAP_WIDTH - 1 && currentMap->map[mapRow][tileX + 1] == ' ') {
+		cctv->visionDirection = SetRotation(RIGHT);
+	}
+	// Check the tile below
+	else if (mapRow < MAP_HEIGHT - 1 && currentMap->map[mapRow + 1][tileX] == ' ') {
+		cctv->visionDirection = SetRotation(DOWN);
+	}
+	// Check the tile to the left
+	else if (tileX > 0 && currentMap->map[mapRow][tileX - 1] == ' ') {
+		cctv->visionDirection = SetRotation(LEFT);
+	}
+	// Default to up
+	else {
+		cctv->visionDirection = SetRotation(UP);
+	}
 }
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY)

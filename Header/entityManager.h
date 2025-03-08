@@ -228,7 +228,7 @@ public:
 				else if (token.find("cctv=") == 0)
 					isCCTV = (token.substr(5) == "1");
 				else if (token.find("direction=") == 0)
-					sscanf_s(token.c_str(), "size=%f", &visionDirection);;
+					sscanf_s(token.c_str(), "direction=%f", &visionDirection);;
 			}
 
 			Entity* newEntity = new Entity(id, isPlayer, isCCTV, pos, radius, visionDirection);
