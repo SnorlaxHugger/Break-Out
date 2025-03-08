@@ -161,6 +161,8 @@ public:
 			filename = "Assets/entity1.txt";
 		else if (currentLevel == 2)
 			filename = "Assets/entity2.txt";
+		else if (currentLevel == 3)
+			filename = "Assets/entity3.txt";
 
 		std::ofstream file( filename );
 		if (!file)
@@ -191,6 +193,8 @@ public:
 			filename = "Assets/entity1.txt";
 		else if (currentLevel == 2)
 			filename = "Assets/entity2.txt";
+		else if (currentLevel == 3)
+			filename = "Assets/entity3.txt";
 
 		std::ifstream file( filename );
 		if (!file)
@@ -222,7 +226,7 @@ public:
 				else if (token.find("playable=") == 0)
 					isPlayer = (token.substr(9) == "1");
 				else if (token.find("cctv=") == 0)
-					isCCTV = (token.substr(5) == "0");
+					isCCTV = (token.substr(5) == "1");
 				else if (token.find("direction=") == 0)
 					sscanf_s(token.c_str(), "size=%f", &visionDirection);;
 			}
