@@ -20,6 +20,7 @@ namespace {
 	float game_width = 0.f;
 	float game_height = 0.f;
 
+	bool hasCCTV = false;
 	bool areYouSure = false;
 	bool disable_spotlight = true;
 	bool draw_playerLink = true;
@@ -521,9 +522,31 @@ void EditUpdate()
 				//disable_spotlight = !disable_spotlight;
 			}
 
-			if (AEInputCheckTriggered(AEVK_G))
-				entity_manager->add(1, false, false, {mouseX - 800.f, -(mouseY - 450.f)});
+			if (AEInputCheckTriggered(AEVK_G)) {
+				entity_manager->add(1, false, false, { mouseX - 800.f, -(mouseY - 450.f) }, SetRotation(LEFT));
+			}
+			if (AEInputCheckTriggered(AEVK_C) && !hasCCTV) {
+				hasCCTV = true;
+				// Calculate the offset to render from the bottom left corner
+				double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.06;
+				double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.11;
 
+				// Iterate through each tile in the map
+				for (int y = 0; y < MAP_HEIGHT; ++y) {
+					for (int x = 0; x < MAP_WIDTH; ++x) {
+						char symbol = currentMap->map[MAP_HEIGHT - 1 - y][x];  // Get the map symbol at the current tile position
+						if (symbol == 'C') {
+							// Calculate the center position of the tile in world coordinates
+							f32 centerX = ((f32)x * (f32)TILE_SIZE) + (f32)offsetX;
+							f32 centerY = ((f32)y * (f32)TILE_SIZE) + (f32)offsetY;
+
+							int cctvID = entity_manager->add(1, false, true, { centerX, centerY });
+							SetCCTVDirection(entity_manager->getEntityById(cctvID), x, y);
+
+						}
+					}
+				}
+			}
 
 
 			if (AEInputCheckTriggered(AEVK_ESCAPE)) {
