@@ -77,6 +77,7 @@ namespace {
 
 	float game_width = 0.f;
 	float game_height = 0.f;
+	float musicVol, gameVol;
 
 	f64 dt = 0.f;
 
@@ -168,6 +169,10 @@ void GameInit()
 	sound_manager = new soundManager();
 	sound_manager->load("Assets/Audio/SND112595.wav", "gameBGM", 1, true);
 	sound_manager->play("gameBGM", -1);
+
+	sound_manager->readFromFile();
+	gameVol = sound_manager->gameVol;
+	sound_manager->setGroupVol(1, gameVol);
 
 	RenderCircle();
 	RenderVisionCone();
