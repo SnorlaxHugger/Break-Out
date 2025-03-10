@@ -502,7 +502,7 @@ void EditUpdate()
 					playerPos = entity_manager->getplayer()->pos;
 
 				LoadNewMap("Assets/Maps/map3.txt");
-				currentLevel = 2;
+				currentLevel = 3;
 
 				graph->readFromFile();
 				entity_manager->readFromFile();
