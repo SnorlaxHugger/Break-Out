@@ -36,8 +36,7 @@ bool CanMove(const Map* map, float deltaX, float deltaY, Entity_Manager* entitym
 
             // Check for collisions with walls or obstacles
             if (cell == '#' || cell == 'C' || cell == 'B') {
-<<<<<<< HEAD
-                //return false; // Can't move into a wall
+               // return false; // Can't move into a wall
             }
 
             // Check for level transitions

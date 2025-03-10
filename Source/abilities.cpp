@@ -1,78 +1,65 @@
 #include "pch.h"
 
-//vent array
-//const int MAX_VENTS = 8;  // 8 vent in game
-Vent add_vents[MAX_VENTS];
-Ability_Item add_screw[MAX_OBJECT];
-
 //Entity* player
 //player -> pos.x
-void UseVent(Entity* player, Vent& vent, Ability_Item& item)
+void UseVent(Vent& vent, Ability_Item& item, bool& screwdriver_state)
 {
 	UNREFERENCED_PARAMETER(vent); 
+	AEVec2 Player_XY = {player->pos.x, player->pos.y};
+	AEVec2 Vent1_XY = { vent.position1.x, vent.position1.y };
+	AEVec2 Vent2_XY = { vent.position2.x, vent.position2.y };
+	AEVec2 Screw_XY = { item.position.x, item.position.y };
 
-	if (item.in_use == true || vent.in_use == true)
+	if (screwdriver_state == true)
 	{
-		if (AETestRectToRect(&player->pos, player->radius, player->radius, &vent.position2, vent.scale, vent.scale))
+		if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Vent2_XY, vent.scale, vent.scale))
 		{
 			player->pos.x = vent.position1.x;
 			player->pos.y = vent.position1.y;
-			// make item mesh disappear but have aceess on this particular item
-			vent.in_use = true;
-			
 		}
 
 
-		else if (AETestRectToRect(&player->pos, player->radius, player->radius, &vent.position1, vent.scale, vent.scale))
+		else if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Vent1_XY, vent.scale, vent.scale))
 		{
 			player->pos.x = vent.position2.x;
 			player->pos.y = vent.position2.y;
-			// make mesh disappear but have aceess on this particular item
-			vent.in_use = true;
-			
 		}
 	}
 
-	
+	if (screwdriver_state == false && AETestRectToRect(&Player_XY, player->radius, player->radius, &Screw_XY, item.scale, item.scale))
+	{
+		screwdriver_state = true;
+		//PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale); ask kervin about it ;-;
+	}
 }
 
 
-
-void hiding(Entity* player, Object& chest)
+//void hiding(Player& player, AEVec2 Box, bool& box_state)
+void hiding(Object& box)
 {
 	AEVec2 Player_XY = { player->pos.x, player->pos.y };
-	AEVec2 chest_XY = {  chest.position.x, chest.position.y };
-	if (AETestRectToRect(&Player_XY, player->radius, player->radius, &chest_XY, chest.scale, chest.scale))
+	AEVec2 Box_XY = {  box.position.x, box.position.y };
+	if (AETestRectToRect(&Player_XY, player->radius, player->radius, &Box_XY, box.scale, box.scale))
 	{
-		if (chest.in_use == false)
+		if (box.status == false)
 		{
-			chest.in_use = true;				//chest is now in use
-			player->radius = 0.f;				//player goes "inside chest"
-			player->pos.x = chest.position.x;	//player is inside chest
-			player->pos.y = chest.position.y;	//player is inside chest
+			box.status = true;				//box is now in use
+			player->radius = 0.f;			//player goes "inside box"
+			player->pos.x = box.position.x;	//player is inside box
+			player->pos.y = box.position.y;	//player is inside box
 			return;
 		}
-	}	
 
+	}
 
-	if (chest.in_use == true)
+	if (box.status == true)
 	{
-		chest.in_use = false;						 //chest can be used again
+		box.status = false;						 //box can be used again
 		player->radius = 25.f;					 //give back original size (how to get it from player.radius)
-		player->pos.x = chest.position.x;			 //return player to infront of the chest
-		player->pos.y = chest.position.y + TILE_SIZE; //return player to infront of the chest
+		player->pos.x = box.position.x;			 //return player to infront of the box
+		player->pos.y = box.position.y - box.scale; //return player to infront of the box
 		return;
 	}
-}
 
-void drop_ability_item(Entity* player, Ability_Item& item)
-{
-	if (item.in_use == true)
-	{
-		item.in_use = false;
-		item.position.x = player->pos.x;
-		item.position.y = player->pos.y;
-		item.scale = TILE_SIZE;
-	}
-	
+
 }

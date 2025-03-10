@@ -6,9 +6,7 @@ Map* currentMap = nullptr;
 // Texture variables
 AEGfxTexture* wallTex = nullptr;
 AEGfxTexture* floorTex = nullptr;
-//AEGfxTexture* ochestTex = nullptr;
-//AEGfxTexture* cchestTex = nullptr;
-AEGfxTexture* boxTex = nullptr;
+AEGfxTexture* chestTex = nullptr;
 AEGfxTexture* ventTex = nullptr;
 AEGfxTexture* firstkeyTex = nullptr;
 AEGfxTexture* seckeyTex = nullptr;
@@ -41,7 +39,7 @@ void Map::loadMap(const std::string& filename) {
         std::cout << "Line " << i << " (" << line.length() << " chars): " << line << std::endl;
 
         // Ensure the line has exactly MAP_WIDTH characters
-        if (line.length() < MAP_WIDTH) {
+        if (line.length() < MAP_WIDTH) {  
             std::cerr << "Warning: Line " << i << " is too short. Padding with spaces." << std::endl;
             line.append(MAP_WIDTH - line.length(), ' '); // Pad with spaces if the line is too short
         }
@@ -71,11 +69,11 @@ void Map::displayMap() const {
 // Load textures corresponding to each map symbol
 void LoadTextures() {
     wallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall.png");   // For #
-    //chestTex = AEGfxTextureLoad("Assets/Textures/closed_chest.png"); // For B
+    chestTex = AEGfxTextureLoad("Assets/Textures/closed_chest.png"); // For B
     camTex = AEGfxTextureLoad("Assets/Textures/cam.png");            // For C
     ventTex = AEGfxTextureLoad("Assets/Textures/vent.png");          // For V
- //   firstkeyTex = AEGfxTextureLoad("Assets/Textures/key_grey.png");  // For F
- //   seckeyTex = AEGfxTextureLoad("Assets/Textures/key_green.png");   // For S
+    firstkeyTex = AEGfxTextureLoad("Assets/Textures/key_grey.png");  // For F
+    seckeyTex = AEGfxTextureLoad("Assets/Textures/key_green.png");   // For S
     doorTex = AEGfxTextureLoad("Assets/Textures/door.png");          // For D
     exitTex = AEGfxTextureLoad("Assets/Textures/exit.png");          // For E
     floorTex = AEGfxTextureLoad("Assets/Textures/floor.png");        // For whitespace
@@ -85,10 +83,10 @@ void LoadTextures() {
 void UnloadTextures() {
     if (wallTex) { AEGfxTextureUnload(wallTex); wallTex = nullptr; }
     if (floorTex) { AEGfxTextureUnload(floorTex); floorTex = nullptr; }
-    //if (chestTex) { AEGfxTextureUnload(chestTex); chestTex = nullptr; }
+    if (chestTex) { AEGfxTextureUnload(chestTex); chestTex = nullptr; }
     if (ventTex) { AEGfxTextureUnload(ventTex); ventTex = nullptr; }
-   // if (firstkeyTex) { AEGfxTextureUnload(firstkeyTex); firstkeyTex = nullptr; }
-   // if (seckeyTex) { AEGfxTextureUnload(seckeyTex); seckeyTex = nullptr; }
+    if (firstkeyTex) { AEGfxTextureUnload(firstkeyTex); firstkeyTex = nullptr; }
+    if (seckeyTex) { AEGfxTextureUnload(seckeyTex); seckeyTex = nullptr; }
     if (doorTex) { AEGfxTextureUnload(doorTex); doorTex = nullptr; }
     if (exitTex) { AEGfxTextureUnload(exitTex); exitTex = nullptr; }
     if (camTex) { AEGfxTextureUnload(camTex); camTex = nullptr; }
@@ -133,9 +131,14 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
     for (int y = 0; y < MAP_HEIGHT; ++y) {
         for (int x = 0; x < MAP_WIDTH; ++x) {
             char symbol = currentMap->map[y][x];  // Get the map symbol at the current tile position
-            f32 posX = static_cast<f32>(x) * TILE_SIZE + static_cast<f32>(offsetX);  // Convert to pixel position with offset
-            f32 posY = static_cast<f32>(y) * TILE_SIZE + static_cast<f32>(offsetY);
 
+            // Invert the Y-coordinate to fix the rendering issue
+            int invertedY = MAP_HEIGHT - 1 - y;
+
+            f32 posX = static_cast<f32>(x) * TILE_SIZE + static_cast<f32>(offsetX);  // Convert to pixel position with offset
+            f32 posY = static_cast<f32>(invertedY) * TILE_SIZE + static_cast<f32>(offsetY);
+
+           
             // Set rendering mode to texture
             AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
@@ -145,12 +148,13 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
             case '#': texToDraw = wallTex; break;  // Wall
             case 'C': texToDraw = camTex; break; // Camera
             case 'V': texToDraw = ventTex; break;  // Vent
-          //  case 'F': texToDraw = firstkeyTex; break; // First key
-          //  case 'S': texToDraw = seckeyTex; break; // Second key
+            case 'F': texToDraw = firstkeyTex; break; // Door key
+            case 'S': texToDraw = seckeyTex; break; // Screwdriver 
             case 'D': texToDraw = doorTex; break;  // Door
             case 'E': texToDraw = exitTex; break;  // Exit
-           // case 'B': texToDraw = chestTex; break;  // Chest
+            case 'B': texToDraw = chestTex; break;  // Chest
             case ' ': texToDraw = floorTex; break; // Floor
+            case '0': texToDraw = floorTex; break; // Floor
             }
 
             // Check if the texture is valid
