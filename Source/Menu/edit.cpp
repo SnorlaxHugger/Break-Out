@@ -139,7 +139,7 @@ void EditInit()
 	if(currentLevel == 1)
 		LoadNewMap("Assets/Maps/map1.txt");
 	else if (currentLevel == 2)
-			LoadNewMap("Assets/Maps/map2.txt");\
+			LoadNewMap("Assets/Maps/map2.txt");
 	else if (currentLevel == 3)
 		LoadNewMap("Assets/Maps/map3.txt");
 }
@@ -568,7 +568,7 @@ void EditUpdate()
 				// Add the entity at the calculated snapped position
 				//entity_manager->add(1, false, false, { snappedCenterX, snappedCenterY }, SetRotation(LEFT));
 
-				entity_manager->add(1, false, false, { mouseX - 800.f, -(mouseY - 450.f) }, SetRotation(LEFT));
+				entity_manager->add(1, false, false, { mouseX - 800.f, -(mouseY - 450.f) }, GetAngleFromDirection(LEFT));
 			}
 			if (AEInputCheckTriggered(AEVK_C) && !hasCCTV) {
 				hasCCTV = true;

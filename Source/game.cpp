@@ -194,6 +194,8 @@ void GameInit()
 		LoadNewMap("Assets/Maps/map1.txt");
 	else if (currentLevel == 2)
 		LoadNewMap("Assets/Maps/map2.txt");
+	else if (currentLevel == 3)
+		LoadNewMap("Assets/Maps/map3.txt");
 
 	Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 

@@ -1,8 +1,8 @@
-#include "pch.h"
+﻿#include "pch.h"
 
 int currentLevel = 1;
 
-float SetRotation(Direction dir) {
+float GetAngleFromDirection(Direction dir) {
 	switch (dir) {
 	case RIGHT:
 		return 0.0f;
@@ -14,6 +14,31 @@ float SetRotation(Direction dir) {
 		return 3 * 3.1415926f / 2;
 	default:
 		return 0.0f;
+	}
+}
+
+Direction GetDirectionFromAngle(float visionDirection) {
+	// Normalize the angle to be within [0, 2π)
+	visionDirection = fmod(visionDirection, 2 * 3.1415926f);
+	if (visionDirection < 0) visionDirection += 2 * 3.1415926f;
+
+	// Define the angle ranges for each direction
+	constexpr float rightRange = 0.785398f; // π/4 (45 degrees)
+	constexpr float leftRange = 3.92699f;   // 5π/4 (225 degrees)
+	constexpr float downRange = 5.49779f;   // 7π/4 (315 degrees)
+
+	// Determine the direction based on the angle
+	if (visionDirection < rightRange || visionDirection >= downRange) {
+		return RIGHT;
+	}
+	else if (visionDirection < 3.1415926f - rightRange) {
+		return UP;
+	}
+	else if (visionDirection < leftRange) {
+		return LEFT;
+	}
+	else {
+		return DOWN;
 	}
 }
 
@@ -59,31 +84,31 @@ void SetCCTVDirection(Entity* cctv, int tileX, int tileY) {
 
 	// Top row (first row in map data): face down
 	if (mapRow == 0) {
-		cctv->visionDirection = SetRotation(DOWN);
+		cctv->visionDirection = GetAngleFromDirection(DOWN);
 		return;
 	}
 	// Last row (bottom row in map data): face up
 	else if (mapRow == MAP_HEIGHT - 1) {
-		cctv->visionDirection = SetRotation(UP);
+		cctv->visionDirection = GetAngleFromDirection(UP);
 		return;
 	}
 
 	// For other rows, check surrounding tiles
 	// Check the tile to the right
 	if (tileX < MAP_WIDTH - 1 && currentMap->map[mapRow][tileX + 1] == ' ') {
-		cctv->visionDirection = SetRotation(RIGHT);
+		cctv->visionDirection = GetAngleFromDirection(RIGHT);
 	}
 	// Check the tile below
 	else if (mapRow < MAP_HEIGHT - 1 && currentMap->map[mapRow + 1][tileX] == ' ') {
-		cctv->visionDirection = SetRotation(DOWN);
+		cctv->visionDirection = GetAngleFromDirection(DOWN);
 	}
 	// Check the tile to the left
 	else if (tileX > 0 && currentMap->map[mapRow][tileX - 1] == ' ') {
-		cctv->visionDirection = SetRotation(LEFT);
+		cctv->visionDirection = GetAngleFromDirection(LEFT);
 	}
 	// Default to up
 	else {
-		cctv->visionDirection = SetRotation(UP);
+		cctv->visionDirection = GetAngleFromDirection(UP);
 	}
 }
 

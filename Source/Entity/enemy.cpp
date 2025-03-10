@@ -1,10 +1,4 @@
 #include "pch.h"
-#include <algorithm>
-#include <set>
-#include <chrono>
-
-
-bool enemyInitialized = false; 
 
 //////////////////////// GUARD MOVEMENT //////////////////////////
 
@@ -15,17 +9,17 @@ void GuardMovement(Entity* guard) {
 	f32 deltaX = 0.f;
 	f32 deltaY = 0.f;
 
-	if (guard->visionDirection == SetRotation(RIGHT)) {
+	if (guard->visionDirection == GetAngleFromDirection(RIGHT)) {
 		deltaX += speedDelta * dt;
 	}
 
-	else if (guard->visionDirection == SetRotation(LEFT)) {
+	else if (guard->visionDirection == GetAngleFromDirection(LEFT)) {
 		deltaX -= speedDelta * dt;
 	}
-	else if (guard->visionDirection == SetRotation(DOWN)) {
+	else if (guard->visionDirection == GetAngleFromDirection(DOWN)) {
 		deltaY -= speedDelta * dt;
 	}
-	else if (guard->visionDirection == SetRotation(UP)) {
+	else if (guard->visionDirection == GetAngleFromDirection(UP)) {
 		deltaY += speedDelta * dt;
 	}
 
@@ -46,90 +40,69 @@ void ChangeDirectionRandomly(Entity* guard) {
 		seeded = true;
 	}
 
-	float currentDir = guard->visionDirection;
-	while (true) {
-		int dir = rand() % 4; // 0: Right, 1: Left, 2: Down, 3: Up
-		float newDir = SetRotation(static_cast<Direction>(dir));
+	Direction currentDir = GetDirectionFromAngle(guard->visionDirection);
 
-		// If the new direction is different from the current direction
+	for (int attempts = 0; attempts < 4; attempts++) {
+		int dir = rand() % 4; // 0: Right, 1: Left, 2: Down, 3: Up
+		Direction newDir = static_cast<Direction>(dir);
+
 		if (newDir != currentDir) {
-			guard->visionDirection = newDir;
-			break;
+			guard->visionDirection = GetAngleFromDirection(newDir);
 		}
 	}
 }
 
-void moveEnemy(Entity* e, f32 normX, f32 normY, f32 speed, f32 dt)
-{
-	f32 deltaX = 0.f;
-	f32 deltaY = 0.f;
-	deltaX += normX * dt;
-	deltaY += normY * dt;
-	if (CanEnemyMove(currentMap, deltaX, deltaY, e))
-	{
-		e->pos.x += normX * speed * dt;
-		e->pos.y += normY * speed * dt;
-	}
-}
-
-
 ////////////////////////// Draw Vision Cone //////////////////////////
 
-void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity* entity) {
+void DrawVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, const AEVec2& pos, f32 radius, f32 visionDirection, bool isPlayerInCone) {
+	AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 
-	if (!entity->isPlayer) {
-		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		float rotation = entity->visionDirection;
+	// Set the vision cone color based on player detection
+	SetVisionConeColor(isPlayerInCone);
 
-		// Set the position and radius of the vision cone
-		AEVec2 pos = entity->pos;
-		f32 radius = 120.0f;
+	// Transform and draw the vision cone
+	AEMtx33 scale, tran, rotate;
+	AEMtx33Scale(&scale, radius, radius);
+	AEMtx33Rot(&rotate, visionDirection); // Rotate to face the vision direction
+	AEMtx33Trans(&tran, pos.x, pos.y);
 
-		bool isPlayerInCone = IsPlayerInVisionCone(pos, entity->visionDirection, radius);
-		SetVisionConeColor(isPlayerInCone);
+	AEMtx33Concat(&visionConeTransforms[0], &rotate, &scale);
+	AEMtx33Concat(&visionConeTransforms[0], &tran, &visionConeTransforms[0]);
 
-		// Transform and draw the vision cone
-		AEMtx33 scale, tran, rotate;
-		AEMtx33Scale(&scale, radius, radius);
-		AEMtx33Rot(&rotate, rotation); // Rotate to face the guard's vision direction
-		AEMtx33Trans(&tran, pos.x, pos.y);
-
-		AEMtx33Concat(&visionConeTransforms[0], &rotate, &scale);
-		AEMtx33Concat(&visionConeTransforms[0], &tran, &visionConeTransforms[0]);
-
-		AEGfxSetTransform(visionConeTransforms[0].m);
-		AEGfxMeshDraw(visionConeMesh, AE_GFX_MDM_TRIANGLES);
-	}
-	
+	AEGfxSetTransform(visionConeTransforms[0].m);
+	AEGfxMeshDraw(visionConeMesh, AE_GFX_MDM_TRIANGLES);
 }
 
-void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity* entity) {
-	if (!entity->isPlayer && entity->exposed) {
-		AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-		// Calculate the current rotation angle
+void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity* guard) {
+	
+	// Set the position and radius of the vision cone
+	AEVec2 pos = guard->pos;
+	f32 radius = 120.0f;
 
-		f32 rotation = GetRotationAngle(entity->visionDirection);
-
-		// Set the position and radius of the vision cone
-		AEVec2 pos = entity->pos;
-		f32 radius = 120.0f;
-
-		// Update the vision direction to reflect the current rotation
-		f32 visionDirection = rotation;
-
-		bool isPlayerInCone = IsPlayerInVisionCone(pos, visionDirection, radius);
-		SetVisionConeColor(isPlayerInCone);
-			
-		// Transform and draw the vision cone
-		AEMtx33 scale, tran, rotate;
-		AEMtx33Scale(&scale, radius, radius);
-		AEMtx33Rot(&rotate, rotation); // Rotate to face the guard's vision direction
-		AEMtx33Trans(&tran, pos.x, pos.y);
-
-		AEMtx33Concat(&visionConeTransforms[0], &rotate, &scale);
-		AEMtx33Concat(&visionConeTransforms[0], &tran, &visionConeTransforms[0]);
-
-		AEGfxSetTransform(visionConeTransforms[0].m);
-		AEGfxMeshDraw(visionConeMesh, AE_GFX_MDM_TRIANGLES);
+	bool isPlayerInCone = IsPlayerInVisionCone(pos, guard->visionDirection, radius);
+	if (isPlayerInCone) {
+		// If player is in the cone, guard's vision direction will face the player
+		AEVec2 dirToPlayer = { (player->pos.x - pos.x), (player->pos.y - pos.y) };
+		guard->visionDirection = atan2(dirToPlayer.y, dirToPlayer.x);
 	}
+	else{
+		// If the player is not in the cone, snap the vision direction to the nearest discrete direction (UP, DOWN, LEFT, RIGHT)
+		Direction snappedDir = GetDirectionFromAngle(guard->visionDirection);
+		guard->visionDirection = GetAngleFromDirection(snappedDir);
+	}
+
+	DrawVisionCone(visionConeMesh, visionConeTransforms, pos, radius, guard->visionDirection, isPlayerInCone);
+}
+
+void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity* cctv) {
+	// Calculate the current rotation angle 
+	f32 visionDirection = GetRotationAngle(cctv->visionDirection);
+
+	// Set the position and radius of the vision cone
+	AEVec2 pos = cctv->pos;
+	f32 radius = 120.0f;
+
+	bool isPlayerInCone = IsPlayerInVisionCone(pos, visionDirection, radius);
+	
+	DrawVisionCone(visionConeMesh, visionConeTransforms, pos, radius, visionDirection, isPlayerInCone);
 }
