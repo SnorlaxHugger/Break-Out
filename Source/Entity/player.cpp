@@ -3,9 +3,7 @@
 Entity* player;
 
 void InitPlayer(Entity_Manager* entity_manager) {
-	// Calculate the offset to render from the bottom left corner
-	double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.06;
-	double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.11;
+	//entity_manager->readFromFile();
 
 	// Check if player exist
 	Entity* existingPlayer = entity_manager->getplayer();
@@ -14,7 +12,7 @@ void InitPlayer(Entity_Manager* entity_manager) {
 	}
 	else {
 		// If no player entity is found, add a new player entity
-		int playerID = entity_manager->add(1, true, false, { (f32)TILE_SIZE + (f32)offsetX, (MAP_HEIGHT - 2) * (f32)TILE_SIZE + (f32)offsetY }, 10.f, 0.f);
+		int playerID = entity_manager->add(1, true, { 100.f, 100.f }, 10.f, 0.f);
 		player = entity_manager->getEntityById(playerID);
 	}
 }
@@ -58,6 +56,10 @@ void PlayerControl(const Map* map) {
         //std::cout << "Player moved to (" << player->pos.x << ", " << player->pos.y << ")" << std::endl;
     }
     else {
+		// added these 2 for testing ( lets player wall thru walls )
+		player->pos.x += deltaX;
+		player->pos.y += deltaY;
+		
         //std::cout << "Collision detected, movement blocked" << std::endl;
     }
 }
