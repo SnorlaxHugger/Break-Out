@@ -22,17 +22,15 @@ public:
 	f32 radius; // fixed radius
 	int id; // 1 to 100+ ( 0 is used as null )
 	bool isPlayer; // true means is player, false is enemy
-	bool isCCTV; // true means is cctv, false is guards
 	f32 visionDirection; // entity facing direction
 	bool exposed;
 
 	Entity(
-		int id, bool isPlayer, bool isCCTV,
+		int id, bool isPlayer,
 		AEVec2 pos, f32 radius, f32 visionDirection) 
 		: 
 		pos{ pos }, radius{ radius },
 		id{ id }, isPlayer{ isPlayer },
-		isCCTV { isCCTV },
 		visionDirection{ visionDirection },
 		exposed{ false } {};
 
@@ -42,24 +40,24 @@ public:
 	}
 };
 
-enum deadEntityType {VENT, BOX, KEY, DOOR, MISC};
-
-class deadEntity {  // might remove
-public:
-	std::string strID;
-	AEVec2 pos; // XY pos ( 0,0 ) being center
-	bool exposed;
-	deadEntityType type;
-
-	deadEntity(std::string const& strID, AEVec2 pos, bool exposed, deadEntityType type) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type } {};
-};
+//enum deadEntityType {VENT, BOX, KEY, DOOR, MISC};
+//
+//class deadEntity {  // might remove
+//public:
+//	std::string strID;
+//	AEVec2 pos; // XY pos ( 0,0 ) being center
+//	bool exposed;
+//	deadEntityType type;
+//
+//	deadEntity(std::string const& strID, AEVec2 pos, bool exposed, deadEntityType type) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type } {};
+//};
 
 class Entity_Manager {
 public:
 	// all below are not stored by index & unsorted/unordered
 	std::vector<Entity*> entities; 
 	std::vector<int> valid_ids; 
-	std::vector<deadEntity*> dead_entities; // to store items and key installations (doors vents) 
+	//std::vector<deadEntity*> dead_entities; // to store items and key installations (doors vents) 
 
 	// no ctor
 	~Entity_Manager() // dtor
@@ -67,8 +65,8 @@ public:
 		for (Entity* e : entities)
 			delete e;
 
-		for (deadEntity* de : dead_entities)
-			delete de;
+		//for (deadEntity* de : dead_entities)
+		//	delete de;
 	}
 
 	int sizeOfIds()
@@ -100,24 +98,24 @@ public:
 		return en->id;
 	}
 
-	void add_deadEntity(std::string strID, f32 x, f32 y, deadEntityType type)
-	{
-		for (deadEntity* e: dead_entities)
-			if (e->strID == strID) // means alr exist
-				return;
+	//void add_deadEntity(std::string strID, f32 x, f32 y, deadEntityType type)
+	//{
+	//	for (deadEntity* e: dead_entities)
+	//		if (e->strID == strID) // means alr exist
+	//			return;
 
-		deadEntity* newDeadEntity = new deadEntity(strID, { x,y }, false, type);
-		dead_entities.push_back(newDeadEntity);
-	}
+	//	deadEntity* newDeadEntity = new deadEntity(strID, { x,y }, false, type);
+	//	dead_entities.push_back(newDeadEntity);
+	//}
 
 	// adds an entity returns id of entity created
-	int add(int id = 1, bool isPlayer = false, bool isCCTV = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 10.f, f32 visionDirection = 0.f)
+	int add(int id = 1, bool isPlayer = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 10.f, f32 visionDirection = 0.f)
 	{
 		int id2use = id;
 		while (std::find(valid_ids.begin(), valid_ids.end(), id2use) != valid_ids.end() && id2use > 0) // gives you a valid id that isnt used
 			++id2use;
 
-		Entity* newEntity = new Entity(id2use, isPlayer, isCCTV, pos, radius, visionDirection);
+		Entity* newEntity = new Entity(id2use, isPlayer, pos, radius, visionDirection);
 		entities.push_back(newEntity);
 		valid_ids.push_back(id2use); 
 		return id2use;
@@ -161,8 +159,6 @@ public:
 			filename = "Assets/entity1.txt";
 		else if (currentLevel == 2)
 			filename = "Assets/entity2.txt";
-		else if (currentLevel == 3)
-			filename = "Assets/entity3.txt";
 
 		std::ofstream file( filename );
 		if (!file)
@@ -178,7 +174,6 @@ public:
 			file << "pos=" << e->pos.x << "," << e->pos.y << " ";
 			file << "size=" << e->radius << " ";
 			file << "playable=" << e->isPlayer << " ";
-			file << "cctv=" << e->isCCTV << " ";
 			file << "direction=" << e->visionDirection << "\n";
 		}
 		file.close();
@@ -193,8 +188,6 @@ public:
 			filename = "Assets/entity1.txt";
 		else if (currentLevel == 2)
 			filename = "Assets/entity2.txt";
-		else if (currentLevel == 3)
-			filename = "Assets/entity3.txt";
 
 		std::ifstream file( filename );
 		if (!file)
@@ -212,7 +205,6 @@ public:
 			f32 radius = 0.f; 
 			int id = 0; 
 			bool isPlayer = false;
-			bool isCCTV = false;
 			f32 visionDirection = 0.f;
 
 			while (iss >> token)
@@ -225,13 +217,13 @@ public:
 					sscanf_s(token.c_str(), "size=%f", &radius);
 				else if (token.find("playable=") == 0)
 					isPlayer = (token.substr(9) == "1");
-				else if (token.find("cctv=") == 0)
-					isCCTV = (token.substr(5) == "1");
 				else if (token.find("direction=") == 0)
-					sscanf_s(token.c_str(), "direction=%f", &visionDirection);;
+					sscanf_s(token.c_str(), "size=%f", &visionDirection);;
 			}
 
-			Entity* newEntity = new Entity(id, isPlayer, isCCTV, pos, radius, visionDirection);
+			if (id == 0) continue;
+
+			Entity* newEntity = new Entity(id, isPlayer, pos, radius, visionDirection);
 			entities.push_back(newEntity);
 			valid_ids.push_back(id);
 
