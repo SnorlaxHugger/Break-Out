@@ -39,6 +39,7 @@ namespace {
 	AEGfxTexture* boxTex = nullptr;
 	AEGfxTexture* keyTex = nullptr;
 	AEGfxTexture* cobbleWallTex = nullptr;
+	AEGfxTexture* tutTex = nullptr;
 
 	AEMtx33 circleTransforms[5] = { 0 };
 	AEMtx33 visionConeTransforms[5] = { 0 };
@@ -87,6 +88,7 @@ namespace {
 	bool disable_spotlight = false;
 	bool areYouSure = false;
 	bool lose2touch = false;
+	bool tutorial = false;
 }
 
 // pls put into utils in future
@@ -183,6 +185,7 @@ void GameInit()
 	sprite_manager->load("Assets/Sprites/player_idle.png", "playerIdle", 1, 6, 6);
 	sprite_manager->load("Assets/Sprites/warden_running.png", "enemyRun", 1, 6, 6);
 	sprite_manager->load("Assets/Sprites/warden_idle.png", "enemyIdle", 1, 6, 6);
+	tutTex = AEGfxTextureLoad("Assets/Images/tutorial.png");
 
 	timer = new Timer();
 	timerOFT = new Timer();
@@ -252,16 +255,16 @@ void GameInit()
 	//entity_manager->add_deadEntity("vent2", vent_pair1.position2.x, vent_pair1.position2.y, VENT);
 	//entity_manager->add_deadEntity("box", box1.position.x, box1.position.y, BOX);
 	//entity_manager->add_deadEntity("screwdriver", screwdriverXY.x, screwdriverXY.y, MISC)
-	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY);
-	entity_manager->add_deadEntity("greenkey", greenKey.pos.x, greenKey.pos.y, KEY);
-	entity_manager->add_deadEntity("bluekey", blueKey.pos.x, blueKey.pos.y, KEY);
-	entity_manager->add_deadEntity("reddoor", redDoor.pos.x, redDoor.pos.y, DOOR);
-	entity_manager->add_deadEntity("greendoor", greenDoor.pos.x, greenDoor.pos.y, DOOR);
-	entity_manager->add_deadEntity("bluedoor", blueDoor.pos.x, blueDoor.pos.y, DOOR);
-	entity_manager->add_deadEntity("orangekey", orangeKey.pos.x, orangeKey.pos.y, KEY);
-	entity_manager->add_deadEntity("orangedoor", orangeDoor.pos.x, orangeDoor.pos.y, DOOR);
-	entity_manager->add_deadEntity("yellowkey", yellowKey.pos.x, yellowKey.pos.y, KEY);
-	entity_manager->add_deadEntity("yellowdoor", yellowDoor.pos.x, yellowDoor.pos.y, DOOR);
+	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY, &redKey, true);
+	entity_manager->add_deadEntity("greenkey", greenKey.pos.x, greenKey.pos.y, KEY, &greenKey, true);
+	entity_manager->add_deadEntity("bluekey", blueKey.pos.x, blueKey.pos.y, KEY, &blueKey, true);
+	entity_manager->add_deadEntity("reddoor", redDoor.pos.x, redDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("greendoor", greenDoor.pos.x, greenDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("bluedoor", blueDoor.pos.x, blueDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("orangekey", orangeKey.pos.x, orangeKey.pos.y, KEY, &orangeKey, true);
+	entity_manager->add_deadEntity("orangedoor", orangeDoor.pos.x, orangeDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("yellowkey", yellowKey.pos.x, yellowKey.pos.y, KEY, &yellowKey, true);
+	entity_manager->add_deadEntity("yellowdoor", yellowDoor.pos.x, yellowDoor.pos.y, DOOR, 0);
 
 }
 
@@ -356,123 +359,145 @@ void GameUpdate()
 			AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 			AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
+			if (tutorial)
+			{
+				// encompassing box
+				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+				AEMtx33 rect_scale = { 0 };
+				AEMtx33Scale(&rect_scale, (game_width * 0.40f), (game_height * 0.35f));
+				AEGfxSetTransform(rect_scale.m);
+				AEGfxTextureSet(tutTex, 0.0f, 0.0f);
+				AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
+
+				// Back button 
+				std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(0.60f, 0.55f, 0.6f);
+				if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
+					AEGfxPrint(Font, "Back", 0.61f, 0.56f, 0.7f, 0.6f, 0.f, 0.f, 1.f);
+				else
+					AEGfxPrint(Font, "Back", 0.60f, 0.55f, 0.6f, 1.0f, 0.f, 0.f, 1.f);
+
+
+				if (AEInputCheckTriggered(AEVK_ESCAPE) || IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+					tutorial = !tutorial;
+			}
+			else
+			{
 #ifdef _DEBUG
-			// back button
-			std::pair<AEVec2, AEVec2> resume_button = Normalised_to_WorldCoordinate(-0.8f, 0.35f, 0.7f);
-			if (IsAreaHovered_TopLeft(resume_button, mouseX, mouseY))
-				AEGfxPrint(Font, "Resume Game", -0.81f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "Resume Game", -0.8f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// back button
+				std::pair<AEVec2, AEVec2> resume_button = Normalised_to_WorldCoordinate(-0.8f, 0.35f, 0.7f);
+				if (IsAreaHovered_TopLeft(resume_button, mouseX, mouseY))
+					AEGfxPrint(Font, "Resume Game", -0.81f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "Resume Game", -0.8f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-			// restart button 
-			std::pair<AEVec2, AEVec2> restart_button = Normalised_to_WorldCoordinate(-0.8f, 0.10f, 0.7f);
-			if (IsAreaHovered_TopLeft(restart_button, mouseX, mouseY))
-				AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// restart button 
+				std::pair<AEVec2, AEVec2> restart_button = Normalised_to_WorldCoordinate(-0.8f, 0.10f, 0.7f);
+				if (IsAreaHovered_TopLeft(restart_button, mouseX, mouseY))
+					AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-			// tutorial button 
-			std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
-			if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
-				AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// tutorial button 
+				std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
+				if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
+					AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-			// edit button
-			std::pair<AEVec2, AEVec2> edit_button = Normalised_to_WorldCoordinate(0.3f, 0.35f, 0.7f);
-			if (IsAreaHovered_TopLeft(edit_button, mouseX, mouseY))
-				AEGfxPrint(Font, "Enter Edit Mode", 0.31f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "Enter Edit Mode", 0.3f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// edit button
+				std::pair<AEVec2, AEVec2> edit_button = Normalised_to_WorldCoordinate(0.3f, 0.35f, 0.7f);
+				if (IsAreaHovered_TopLeft(edit_button, mouseX, mouseY))
+					AEGfxPrint(Font, "Enter Edit Mode", 0.31f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "Enter Edit Mode", 0.3f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-			// exit button 
-			std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
-			if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
-				AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// exit button 
+				std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
+				if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
+					AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 
-			if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
-				pause_menu = !pause_menu;
+				if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
+					pause_menu = !pause_menu;
 
-			if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
-			{
-				pause_menu = !pause_menu;
+				if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
+				{
+					pause_menu = !pause_menu;
 
-				LoadNewMap("Assets/Maps/map1.txt");
-				currentLevel = 1;
-				graph->readFromFile();
-				entity_manager->readFromFile();
+					LoadNewMap("Assets/Maps/map1.txt");
+					currentLevel = 1;
+					graph->readFromFile();
+					entity_manager->readFromFile();
 
-				RestartState(GameInit, GameUpdate, GameExit);
-			}
+					RestartState(GameInit, GameUpdate, GameExit);
+				}
 
-			//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
-				// todo - add how to play  prob a gif?
+				if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
+					tutorial = !tutorial;
 
-			if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
-			{
-				areYouSure = true;
-			}
+				if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
+					areYouSure = true;
 
-			if (IsAreaClicked_TopLeft(edit_button, mouseX, mouseY))
-				ChangeState(EditInit, EditUpdate, EditExit);
+				if (IsAreaClicked_TopLeft(edit_button, mouseX, mouseY))
+					ChangeState(EditInit, EditUpdate, EditExit);
 
 #else
 
-			// back button
-			std::pair<AEVec2, AEVec2> resume_button = Normalised_to_WorldCoordinate(-0.8f, 0.35f, 0.7f);
-			if (IsAreaHovered_TopLeft(resume_button, mouseX, mouseY))
-				AEGfxPrint(Font, "Resume Game", -0.81f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "Resume Game", -0.8f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// back button
+				std::pair<AEVec2, AEVec2> resume_button = Normalised_to_WorldCoordinate(-0.8f, 0.35f, 0.7f);
+				if (IsAreaHovered_TopLeft(resume_button, mouseX, mouseY))
+					AEGfxPrint(Font, "Resume Game", -0.81f, 0.36f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "Resume Game", -0.8f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-			// restart button 
-			std::pair<AEVec2, AEVec2> restart_button = Normalised_to_WorldCoordinate(-0.8f, 0.10f, 0.7f);
-			if (IsAreaHovered_TopLeft(restart_button, mouseX, mouseY))
-				AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// restart button 
+				std::pair<AEVec2, AEVec2> restart_button = Normalised_to_WorldCoordinate(-0.8f, 0.10f, 0.7f);
+				if (IsAreaHovered_TopLeft(restart_button, mouseX, mouseY))
+					AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-			// tutorial button 
-			std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
-			if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
-				AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// tutorial button 
+				std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
+				if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
+					AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-			// exit button 
-			std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
-			if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
-				AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+				// exit button 
+				std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
+				if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
+					AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.39f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+				else
+					AEGfxPrint(Font, "Exit to Main Menu", -0.8f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 
-			if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
-				pause_menu = !pause_menu;
+				if (IsAreaClicked_TopLeft(resume_button, mouseX, mouseY))
+					pause_menu = !pause_menu;
 
-			if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
-			{
-				pause_menu = !pause_menu;
+				if (IsAreaClicked_TopLeft(restart_button, mouseX, mouseY))
+				{
+					pause_menu = !pause_menu;
 
-				LoadNewMap("Assets/Maps/map1.txt");
-				currentLevel = 1;
-				graph->readFromFile();
-				entity_manager->readFromFile();
+					LoadNewMap("Assets/Maps/map1.txt");
+					currentLevel = 1;
+					graph->readFromFile();
+					entity_manager->readFromFile();
 
-				RestartState(GameInit, GameUpdate, GameExit);
-			}
+					RestartState(GameInit, GameUpdate, GameExit);
+				}
 
-			//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
-				// todo - add how to play  prob a gif?
+				if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
+					tutorial = !tutorial;
 
-			if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
-				ChangeState(MenuInit, MenuUpdate, MenuExit);
-
+				if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
+					areYouSure = true;
+			
 #endif
 			/////////////////////////////////////////////////
+			}
 		}
 		else
 		{   ////////////////// Game Loop //////////////////	
@@ -488,10 +513,7 @@ void GameUpdate()
 			}  ////                  ////
 			else
 			{
-				timer->printTimer(Font);
-				timer->update(dt);
 				PlayerXY = { player->pos.x, player->pos.y };
-
 
 				///////////////////////// MAP RENDER ////////////////////////////
 				RenderMap(spotlightXY, spotlight_radius);  // render the full map
@@ -520,6 +542,8 @@ void GameUpdate()
 
 					for (deadEntity* e : entity_manager->dead_entities)
 					{
+						if (e->strID.find("key") != std::string::npos && e->item->isPickedUp)
+							continue;
 						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
 							e->exposed = true;
 						else
@@ -559,9 +583,6 @@ void GameUpdate()
 							else {
 								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);
 							}
-							//sprite_manager->moveBwtNodes(guard, player, graph, 2, Font, static_cast<f32>(dt));
-							//sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-							//sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
 						}
 					}
 				}
@@ -930,46 +951,45 @@ void GameUpdate()
 						// if u press E and its touching the screwdriver, u got the key
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale);
+							PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale, entity_manager);
 						}
 
 						//if press E, check for the other color keys (RED)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(redKey, redKey.pos.x, redKey.pos.y, redKey.scale);
-
+							PickUpItem(redKey, redKey.pos.x, redKey.pos.y, redKey.scale, entity_manager);
 						}
 
 						//if press E, check for other color keys (GREEN)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKey.pos, greenKey.scale, greenKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale);
+							PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale, entity_manager);
 
 						}
 
 						//if press E, check for other color keys (BLUE)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKey.pos, blueKey.scale, blueKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale);
+							PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale, entity_manager);
 
 						}
 						//if press E, check for other color keys (ORANGE)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &orangeKey.pos, orangeKey.scale, orangeKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(orangeKey, orangeKey.pos.x, orangeKey.pos.y, orangeKey.scale);
+							PickUpItem(orangeKey, orangeKey.pos.x, orangeKey.pos.y, orangeKey.scale, entity_manager);
 
 						}
 						//if press E, check for other color keys (YELLOW)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &yellowKey.pos, yellowKey.scale, yellowKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(yellowKey, yellowKey.pos.x, yellowKey.pos.y, yellowKey.scale);
+							PickUpItem(yellowKey, yellowKey.pos.x, yellowKey.pos.y, yellowKey.scale, entity_manager);
 
 						}
 
 						// if you have the key and press G, you drop the key at ur feet
 						if (AEInputCheckTriggered(AEVK_G))
 						{
-							DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
+							DropItem(entity_manager); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
 							// old_player
 						}
 
@@ -1034,6 +1054,10 @@ void GameUpdate()
 						//UI for inventory to display text of the current item inside inventory
 						AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
 						AEGfxPrint(Font, DoorMessage.c_str(), 0.5f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
+					
+
+						timer->printTimer(Font);
+						timer->update(dt);
 					}
 				}
 				if (AEInputCheckTriggered(AEVK_ESCAPE))
@@ -1060,6 +1084,7 @@ void GameExit()
 
 	AEGfxTextureUnload(spotlightTex);
 	AEGfxTextureUnload(cobbleWallTex);
+	AEGfxTextureUnload(tutTex);
 	AEGfxTextureUnload(boxTex);
 	AEGfxTextureUnload(keyTex);
 
