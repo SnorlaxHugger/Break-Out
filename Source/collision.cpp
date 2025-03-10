@@ -91,8 +91,14 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
 
             // Check for collisions with walls or obstacles
             if (cell == '#' || cell == 'C' || cell == 'B') {
+<<<<<<< Updated upstream
                // return false; // Can't move into a wall
             }
+=======
+                // return false; // Can't move into a wall
+            }
+
+>>>>>>> Stashed changes
             // Check for level transitions
             if (cell == 'E') {
                 if (currentLevel == 1) {
