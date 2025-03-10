@@ -6,7 +6,7 @@ Map* currentMap = nullptr;
 // Texture variables
 AEGfxTexture* wallTex = nullptr;
 AEGfxTexture* floorTex = nullptr;
-//AEGfxTexture* ochestTex = nullptr;
+AEGfxTexture* chestTex = nullptr;
 //AEGfxTexture* cchestTex = nullptr;
 AEGfxTexture* boxTex = nullptr;
 AEGfxTexture* ventTex = nullptr;
@@ -71,7 +71,7 @@ void Map::displayMap() const {
 // Load textures corresponding to each map symbol
 void LoadTextures() {
     wallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall.png");   // For #
-    //chestTex = AEGfxTextureLoad("Assets/Textures/closed_chest.png"); // For B
+    chestTex = AEGfxTextureLoad("Assets/Textures/closed_chest.png"); // For B
     camTex = AEGfxTextureLoad("Assets/Textures/cam.png");            // For C
     ventTex = AEGfxTextureLoad("Assets/Textures/vent.png");          // For V
  //   firstkeyTex = AEGfxTextureLoad("Assets/Textures/key_grey.png");  // For F
@@ -85,7 +85,7 @@ void LoadTextures() {
 void UnloadTextures() {
     if (wallTex) { AEGfxTextureUnload(wallTex); wallTex = nullptr; }
     if (floorTex) { AEGfxTextureUnload(floorTex); floorTex = nullptr; }
-    //if (chestTex) { AEGfxTextureUnload(chestTex); chestTex = nullptr; }
+    if (chestTex) { AEGfxTextureUnload(chestTex); chestTex = nullptr; }
     if (ventTex) { AEGfxTextureUnload(ventTex); ventTex = nullptr; }
    // if (firstkeyTex) { AEGfxTextureUnload(firstkeyTex); firstkeyTex = nullptr; }
    // if (seckeyTex) { AEGfxTextureUnload(seckeyTex); seckeyTex = nullptr; }
@@ -133,8 +133,7 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
     for (int y = 0; y < MAP_HEIGHT; ++y) {
         for (int x = 0; x < MAP_WIDTH; ++x) {
             char symbol = currentMap->map[y][x];  // Get the map symbol at the current tile position
-            f32 posX = static_cast<f32>(x) * TILE_SIZE + static_cast<f32>(offsetX);  // Convert to pixel position with offset
-            f32 posY = static_cast<f32>(y) * TILE_SIZE + static_cast<f32>(offsetY);
+
 
             // Invert the Y-coordinate to fix the rendering issue
             int invertedY = MAP_HEIGHT - 1 - y;
@@ -156,7 +155,7 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
           //  case 'S': texToDraw = seckeyTex; break; // Second key
             case 'D': texToDraw = doorTex; break;  // Door
             case 'E': texToDraw = exitTex; break;  // Exit
-           // case 'B': texToDraw = chestTex; break;  // Chest
+            case 'B': texToDraw = chestTex; break;  // Chest
             case ' ': texToDraw = floorTex; break; // Floor
             case '0': texToDraw = floorTex; break; // Floor
             }

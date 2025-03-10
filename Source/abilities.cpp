@@ -7,7 +7,7 @@ Ability_Item add_screw[MAX_OBJECT];
 
 //Entity* player
 //player -> pos.x
-void UseVent(Entity* player, Vent& vent, Ability_Item& item)
+void UseVent(Vent& vent, Ability_Item& item)
 {
 	UNREFERENCED_PARAMETER(vent); 
 
@@ -38,7 +38,7 @@ void UseVent(Entity* player, Vent& vent, Ability_Item& item)
 
 
 
-void hiding(Entity* player, Object& chest)
+void hiding(Object& chest)
 {
 	AEVec2 Player_XY = { player->pos.x, player->pos.y };
 	AEVec2 chest_XY = {  chest.position.x, chest.position.y };
@@ -58,14 +58,14 @@ void hiding(Entity* player, Object& chest)
 	if (chest.in_use == true)
 	{
 		chest.in_use = false;						 //chest can be used again
-		player->radius = 25.f;					 //give back original size (how to get it from player.radius)
+		player->radius = 10.f;					 //give back original size (how to get it from player.radius)
 		player->pos.x = chest.position.x;			 //return player to infront of the chest
-		player->pos.y = chest.position.y + TILE_SIZE; //return player to infront of the chest
+		player->pos.y = chest.position.y - TILE_SIZE; //return player to infront of the chest
 		return;
 	}
 }
 
-void drop_ability_item(Entity* player, Ability_Item& item)
+void drop_ability_item(Ability_Item& item)
 {
 	if (item.in_use == true)
 	{

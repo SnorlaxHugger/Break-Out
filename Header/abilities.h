@@ -26,6 +26,6 @@ extern Vent add_vents[MAX_VENTS];
 const int MAX_OBJECT = 4;  // 4 vent in game
 extern Ability_Item add_screw[MAX_OBJECT];
 
-void UseVent(Entity* player, Vent& vent, Ability_Item& item);
-void hiding(Entity* player, Object& chest);
-void drop_ability_item(Entity* player, Ability_Item& item);
+void UseVent(Vent& vent, Ability_Item& item);
+void hiding(Object& chest);
+void drop_ability_item(Ability_Item& item);

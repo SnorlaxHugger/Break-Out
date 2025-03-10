@@ -35,8 +35,13 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
             char cell = map->map[invertedY][x];
 
             // Check for collisions with walls or obstacles
-            if (cell == '#' || cell == 'C' || cell == 'B') {
+            if (cell == '#' || cell == 'C' ) {
                 return false; // Can't move into a wall
+            }
+
+            if (cell == 'B' || cell == 'V')
+            {
+                return true;
             }
 
             // Check for closed doors (level 1)
