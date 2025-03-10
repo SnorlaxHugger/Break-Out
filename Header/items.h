@@ -13,7 +13,9 @@ enum ItemID {
 	ITEM_GREEN_KEY = 2,
 	ITEM_BLUE_KEY = 3,
 	ITEM_SCREWDRIVER = 4,
-	ITEM_TOWEL = 5
+	ITEM_TOWEL = 5,
+	ITEM_ORANGE_KEY = 6,
+	ITEM_YELLOW_KEY = 7
 };
 
 //enum to contain the unique id for each door
@@ -21,7 +23,9 @@ enum DoorID {
 	DOOR_NONE = 0,
 	DOOR_RED = 1,
 	DOOR_GREEN = 2,
-	DOOR_BLUE = 3
+	DOOR_BLUE = 3,
+	DOOR_ORANGE = 6,
+	DOOR_YELLOW = 7
 };
 
 //struct to contain item members
@@ -59,12 +63,17 @@ extern Item greenKey;
 extern Item blueKey;
 extern Item screwDriver;
 extern Item towel;
+extern Item orangeKey;
+extern Item yellowKey;
 
 
 //doors
 extern Door redDoor;
 extern Door greenDoor;
 extern Door blueDoor;
+extern Door orangeDoor;
+extern Door yellowDoor;
+
 
 
 
