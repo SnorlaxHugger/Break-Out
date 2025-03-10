@@ -124,7 +124,7 @@ public:
 		std::ofstream file(filename);
 		if (!file) 
 		{
-			//std::cerr << "Error writing file" << std::endl;
+			//std::cout << "Error writing file" << std::endl;
 			return;
 		}
 		for (Node* const&node : nodes) 
@@ -150,11 +150,13 @@ public:
 			filename = "Assets/navMesh1.txt";
 		else if (currentLevel == 2)
 			filename = "Assets/navMesh2.txt";
+		else if (currentLevel == 3)
+			filename = "Assets/navMesh3.txt";
 
 		std::ifstream file(filename);
 		if (!file) 
 		{
-			//std::cerr << "Error reading file" << std::endl;
+			//std::cout << "Error reading file" << std::endl;
 			return;
 		}
 
@@ -334,7 +336,8 @@ public:
 
 		// clicking " + / = " to add node
 		if (AEInputCheckTriggered(AEVK_EQUAL))
-			add_node(mouseX, mouseY); // create node where mouse is
+			add_node(mouseX, mouseY); 
+
 
 		for (Node* n : nodes)
 		{
@@ -353,10 +356,6 @@ public:
 			// linking of nodes by Right-Click on src and releasing on dst node 
 			handle_Linking(n, link_src_node, isLinking, isHovered, mouseX, mouseY);
 
-			for (std::pair<int, float>& pair : edges[n->id]) // update weight dynamically
-			{
-				pair.second = Calc_Dist_P2P(get_node(pair.first)->pos.x, get_node(pair.first)->pos.y, n->pos.x, n->pos.y);
-			}
 		}
 	}
 
@@ -395,7 +394,7 @@ public:
 		static int currTargetIdx = 0;
 
 		// can change these var below if needed 
-		const float speed = 200.f; // speed of path threader
+		const float speed = 100.f; // speed of path threader
 		const float dist2escape = 100.f;
 		const float nodeReachThreshold = 5.f;
 		const float chaser2farThreshold = 100.f * 100.f;
@@ -449,6 +448,7 @@ public:
 
 						srcEntity->pos.x += normX * speed * dt;
 						srcEntity->pos.y += normY * speed * dt;
+						//moveEnemy(srcEntity, normX, normY, speed, dt);
 					}
 				}
 				else // reached
@@ -478,6 +478,7 @@ public:
 
 							srcEntity->pos.x += normX * speed * dt;
 							srcEntity->pos.y += normY * speed * dt;
+							//moveEnemy(srcEntity, normX, normY, speed, dt);
 						}
 						else
 						{
@@ -487,6 +488,7 @@ public:
 					}
 		}
 	}
+
 
 	// eats XY pos where 0,0 is center and top left is ( -800, -450 ) 
 	// returns pair of closest node ID and dist to it
@@ -503,27 +505,19 @@ public:
 				Node* curr_node = get_node(id);
 				if (curr_node->deleted) continue; 
 
-				// a failed attempt in not letting entity linked node to jump to isolated nodes
-				//for (std::pair<int, float>& pair : edges[curr_node->id])
-				//{
-				//	if (pair.first == closestNode->id) // means closest node is in curr node's id
-				//	{
-						f32 distcurr = Calc_Dist_P2P(entityPos.x, entityPos.y, curr_node->pos.x, curr_node->pos.y);
-						f32 distclosest = Calc_Dist_P2P(entityPos.x, entityPos.y, closestNode->pos.x, closestNode->pos.y);
+				f32 distcurr = Calc_Dist_P2P(entityPos.x, entityPos.y, curr_node->pos.x, curr_node->pos.y);
+				f32 distclosest = Calc_Dist_P2P(entityPos.x, entityPos.y, closestNode->pos.x, closestNode->pos.y);
 
-						if (distclosest > distcurr)
-						{
-							IDofClosestNode = id;
-							dist = distcurr;
-						}
-						else
-						{
-							IDofClosestNode = IDofClosestNode;
-							dist = distclosest;
-						}
-				//	}
-				//}
-
+				if (distclosest > distcurr)
+				{
+					IDofClosestNode = id;
+					dist = distcurr;
+				}
+				else
+				{
+					IDofClosestNode = IDofClosestNode;
+					dist = distclosest;
+				}
 			}
 			if (enable) // not showing weights increases perf cos nvr run sqrt :D
 			{
@@ -548,10 +542,11 @@ public:
 		}
 		else
 		{
-			//std::cerr << "NO HAVE NODES !!!";
+			//std::cout << "NO HAVE NODES !!!";
 		}
 		return { IDofClosestNode, dist };
 	}
+
 
 	// to start pathfinding just calll this func 
 	// ret nth -- it does all the pathfinding stuff
