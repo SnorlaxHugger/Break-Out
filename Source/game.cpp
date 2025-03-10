@@ -250,16 +250,16 @@ void GameInit()
 	//entity_manager->add_deadEntity("vent2", vent_pair1.position2.x, vent_pair1.position2.y, VENT);
 	//entity_manager->add_deadEntity("box", box1.position.x, box1.position.y, BOX);
 	//entity_manager->add_deadEntity("screwdriver", screwdriverXY.x, screwdriverXY.y, MISC)
-	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY);
-	entity_manager->add_deadEntity("greenkey", greenKey.pos.x, greenKey.pos.y, KEY);
-	entity_manager->add_deadEntity("bluekey", blueKey.pos.x, blueKey.pos.y, KEY);
-	entity_manager->add_deadEntity("reddoor", redDoor.pos.x, redDoor.pos.y, DOOR);
-	entity_manager->add_deadEntity("greendoor", greenDoor.pos.x, greenDoor.pos.y, DOOR);
-	entity_manager->add_deadEntity("bluedoor", blueDoor.pos.x, blueDoor.pos.y, DOOR);
-	entity_manager->add_deadEntity("orangekey", orangeKey.pos.x, orangeKey.pos.y, KEY);
-	entity_manager->add_deadEntity("orangedoor", orangeDoor.pos.x, orangeDoor.pos.y, DOOR);
-	entity_manager->add_deadEntity("yellowkey", yellowKey.pos.x, yellowKey.pos.y, KEY);
-	entity_manager->add_deadEntity("yellowdoor", yellowDoor.pos.x, yellowDoor.pos.y, DOOR);
+	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY, &redKey, true);
+	entity_manager->add_deadEntity("greenkey", greenKey.pos.x, greenKey.pos.y, KEY, &greenKey, true);
+	entity_manager->add_deadEntity("bluekey", blueKey.pos.x, blueKey.pos.y, KEY, &blueKey, true);
+	entity_manager->add_deadEntity("reddoor", redDoor.pos.x, redDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("greendoor", greenDoor.pos.x, greenDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("bluedoor", blueDoor.pos.x, blueDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("orangekey", orangeKey.pos.x, orangeKey.pos.y, KEY, &orangeKey, true);
+	entity_manager->add_deadEntity("orangedoor", orangeDoor.pos.x, orangeDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("yellowkey", yellowKey.pos.x, yellowKey.pos.y, KEY, &yellowKey, true);
+	entity_manager->add_deadEntity("yellowdoor", yellowDoor.pos.x, yellowDoor.pos.y, DOOR, 0);
 
 }
 
@@ -518,6 +518,8 @@ void GameUpdate()
 
 					for (deadEntity* e : entity_manager->dead_entities)
 					{
+						if (e->strID.find("key") != std::string::npos && e->item->isPickedUp)
+							continue;
 						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
 							e->exposed = true;
 						else
@@ -557,9 +559,6 @@ void GameUpdate()
 							else {
 								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);
 							}
-							//sprite_manager->moveBwtNodes(guard, player, graph, 2, Font, static_cast<f32>(dt));
-							//sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-							//sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
 						}
 					}
 				}
@@ -928,46 +927,46 @@ void GameUpdate()
 						// if u press E and its touching the screwdriver, u got the key
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale);
+							PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale, entity_manager);
 						}
 
 						//if press E, check for the other color keys (RED)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(redKey, redKey.pos.x, redKey.pos.y, redKey.scale);
+							PickUpItem(redKey, redKey.pos.x, redKey.pos.y, redKey.scale, entity_manager);
 
 						}
 
 						//if press E, check for other color keys (GREEN)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKey.pos, greenKey.scale, greenKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale);
+							PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale, entity_manager);
 
 						}
 
 						//if press E, check for other color keys (BLUE)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKey.pos, blueKey.scale, blueKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale);
+							PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale, entity_manager);
 
 						}
 						//if press E, check for other color keys (ORANGE)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &orangeKey.pos, orangeKey.scale, orangeKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(orangeKey, orangeKey.pos.x, orangeKey.pos.y, orangeKey.scale);
+							PickUpItem(orangeKey, orangeKey.pos.x, orangeKey.pos.y, orangeKey.scale, entity_manager);
 
 						}
 						//if press E, check for other color keys (YELLOW)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &yellowKey.pos, yellowKey.scale, yellowKey.scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(yellowKey, yellowKey.pos.x, yellowKey.pos.y, yellowKey.scale);
+							PickUpItem(yellowKey, yellowKey.pos.x, yellowKey.pos.y, yellowKey.scale, entity_manager);
 
 						}
 
 						// if you have the key and press G, you drop the key at ur feet
 						if (AEInputCheckTriggered(AEVK_G))
 						{
-							DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
+							DropItem(entity_manager); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
 							// old_player
 						}
 

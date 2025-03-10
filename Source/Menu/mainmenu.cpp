@@ -130,6 +130,13 @@ void MenuUpdate()
         AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
         AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
+        // Back button 
+        std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(-0.70f, 0.55f, 0.6f);
+        if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
+            AEGfxPrint(Font, "Back", -0.69f, 0.56f, 0.7f, 1.f, 1.f, 0.7f, 1.f);
+        else
+            AEGfxPrint(Font, "Back", -0.70f, 0.55f, 0.6f, 1.f, 1.f, 1.f, 1.f);
+
         AEGfxPrint(Font, "Setting", -0.12f, 0.55f, 0.8f, 1.f, 1.f, 1.f, 1.f);
         AEGfxPrint(Font, "Music", -0.62f, 0.1f, 0.6f, 1.f, 1.f, 1.f, 1.f);
         AEGfxPrint(Font, "Game ", -0.62f, -0.3f, 0.6f, 1.f, 1.f, 1.f, 1.f);
@@ -203,7 +210,7 @@ void MenuUpdate()
         musicVol = musicO_Len / (game_width * 0.25f);
         gameVol = gameO_Len / (game_width * 0.25f);
 
-        if (AEInputCheckTriggered(AEVK_ESCAPE))
+        if (AEInputCheckTriggered(AEVK_ESCAPE) || IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
             options = !options;
     }
     else
