@@ -70,23 +70,67 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
     int playerTileX = static_cast<int>(newPosX / TILE_SIZE);
     int playerTileY = static_cast<int>(newPosY / TILE_SIZE);
 
-    if (playerTileX < 0 || playerTileX >= MAP_WIDTH || playerTileY < 0 || playerTileY >= MAP_HEIGHT) {
-        return false; // Out of bounds
+    // Convert the bounding box to tile coordinates
+    int leftTile = static_cast<int>(playerLeft / TILE_SIZE);
+    int rightTile = static_cast<int>(playerRight / TILE_SIZE);
+    int topTile = static_cast<int>(playerTop / TILE_SIZE);
+    int bottomTile = static_cast<int>(playerBottom / TILE_SIZE);
+
+    // Check all tiles within the player's bounding box
+    for (int y = topTile; y <= bottomTile; y++) {
+        for (int x = leftTile; x <= rightTile; x++) {
+            // Check if the tile is out of bounds
+            if (x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT) {
+                return false; // Out of bounds
+            }
+            // Invert the Y-coordinate to match the map's coordinate system
+            int invertedY = MAP_HEIGHT - 1 - y;
+
+            // Get the cell at the current tile
+            char cell = map->map[invertedY][x];
+
+            // Check for collisions with walls or obstacles
+            if (cell == '#' || cell == 'C' || cell == 'B') {
+               // return false; // Can't move into a wall
+            }
+            // Check for level transitions
+            if (cell == 'E') {
+                if (currentLevel == 1) {
+                    LoadNewMap("Assets/Maps/map2.txt");
+                    currentLevel = 2;
+                }
+                else if (currentLevel == 2) {
+                    LoadNewMap("Assets/Maps/map3.txt");
+                    currentLevel = 3;
+                }
+            }
+
+            // Check for closed doors (level 1)
+            if (currentLevel == 1 && cell == 'D') {
+                if (!greenDoor.isOpen && ((y > 14 && y < 16) && x == 2)) {
+                    return false; // Can't move through green door when closed
+                }
+                if (!redDoor.isOpen && ((y > 5 && y < 7) && x == 28)) {
+                    return false; // Can't move through red door when closed
+                }
+            }
+
+            // Check for closed doors (level 2)
+            if (currentLevel == 2 && cell == 'D') {
+                if (!yellowDoor.isOpen && ((x < 22 && x > 20) && y == 1)) {
+                    return false; // Can't move through yellow door when closed
+                }
+                if (!orangeDoor.isOpen && ((x < 25 && x > 23) && y == 9)) {
+                    return false; // Can't move through orange door when closed
+                }
+                if (!blueDoor.isOpen && ((x < 21 && x > 19) && y == 14)) {
+                    return false; // Can't move through blue door when closed
+                }
+            }
+        }
     }
 
-    if (map->map[playerTileY][playerTileX] == '#' || map->map[playerTileY][playerTileX] == 'C' || map->map[playerTileY][playerTileX] == 'B') {
-        return false; // Can't move into a wall
-    }
-
-    if (map->map[playerTileY][playerTileX] == 'E') {
-        LoadNewMap("Assets/Maps/map2.txt");
-        currentLevel = 2;
-
-        /*Generics& lvl = Generics::GetInstance();
-        lvl.LEVELFLAG;*/
-    }
-
-    return true;
+    return true; // No collisions detected
 }
 
 
