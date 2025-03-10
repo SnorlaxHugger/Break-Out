@@ -1012,7 +1012,7 @@ void GameUpdate()
 						}
 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-						PlayerControl(currentMap);
+						PlayerControl(currentMap, entity_manager, graph);
 
 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
