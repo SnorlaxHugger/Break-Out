@@ -1255,46 +1255,112 @@ void GameUpdate()
 						}
 					}
 				}
-
-					
-
-				//if press E, check for other color keys (GREEN)
-				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKey.pos, greenKey.scale, greenKey.scale) && inventoryItem == nullptr)
-				{
-					PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale);
-
-				}
-
-				//if press E, check for other color keys (BLUE)
-				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKey.pos, blueKey.scale, blueKey.scale) && inventoryItem == nullptr)
-				{
-					PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale);
-
-				}
-
-				//Check interaction with door (RED)
-				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &redDoor.pos, redDoor.scale, redDoor.scale) && inventoryItem != nullptr) {
-
-					UnlockDoor(*inventoryItem, redDoor);
-				}
-
-				//Check interaction with door (GREEN)
-				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &greenDoor.pos, greenDoor.scale, greenDoor.scale) && inventoryItem != nullptr) {
-
-					UnlockDoor(*inventoryItem, greenDoor);
-
-
-				}
-
-				//Check interaction with door (BLUE)
-				if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &blueDoor.pos, blueDoor.scale, blueDoor.scale) && inventoryItem != nullptr) {
-
-					UnlockDoor(*inventoryItem, blueDoor);
-				}
-
 				//Check all doors have been unlocked, then move on to next level (ignore)
 				//if (redDoor.isOpen && greenDoor.isopen && blueDoor.isopen){ //code to move on to next level }
 
+						//if press E, check for the other color keys (RED)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(redKey, redKey.pos.x, redKey.pos.y, redKey.scale);
+
+						}
+
+						//if press E, check for other color keys (GREEN)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &greenKey.pos, greenKey.scale, greenKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(greenKey, greenKey.pos.x, greenKey.pos.y, greenKey.scale);
+
+						}
+
+						//if press E, check for other color keys (BLUE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &blueKey.pos, blueKey.scale, blueKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(blueKey, blueKey.pos.x, blueKey.pos.y, blueKey.scale);
+
+						}
+						//if press E, check for other color keys (ORANGE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &orangeKey.pos, orangeKey.scale, orangeKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(orangeKey, orangeKey.pos.x, orangeKey.pos.y, orangeKey.scale);
+
+						}
+						//if press E, check for other color keys (YELLOW)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &yellowKey.pos, yellowKey.scale, yellowKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(yellowKey, yellowKey.pos.x, yellowKey.pos.y, yellowKey.scale);
+
+						}
+
+						// if you have the key and press G, you drop the key at ur feet
+						if (AEInputCheckTriggered(AEVK_G))
+						{
+							DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
+							// old_player
+						}
+
+						//Check interaction with door (RED)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &redDoor.pos, redDoor.scale, redDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, redDoor);
+						}
+
+						//Check interaction with door (GREEN)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &greenDoor.pos, greenDoor.scale, greenDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, greenDoor);
+
+
+						}
+
+						//Check interaction with door (BLUE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &blueDoor.pos, blueDoor.scale, blueDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, blueDoor);
+						}
+
+
+						//Check interaction with door (ORANGE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &orangeDoor.pos, orangeDoor.scale, orangeDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, orangeDoor);
+						}
+
+						//Check interaction with door (YELLOW)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &yellowDoor.pos, yellowDoor.scale, yellowDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, yellowDoor);
+						}
+
+						//new hiding system 
+						if (AEInputCheckReleased(AEVK_E))
+						{
+							UseVent(vent_pair1, screwdriver, screwdriver_state);
+							hiding(box1);
+						}
+
+						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+						PlayerControl(currentMap, entity_manager, graph);
+
+
+						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+						std::vector<std::vector<char>> mockMap = {
+							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'#', '0', '0', '0', '0', '0', '0', '0', '0', '0'},
+							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
+						};
+
+						//UI for inventory to display text of the current item inside inventory
+						AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
+						AEGfxPrint(Font, DoorMessage.c_str(), 0.5f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);
+					}
+				}
 
 				if (currentLevel == 1)
 				{
@@ -1372,8 +1438,7 @@ void GameUpdate()
 
 		AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 	}
-}
-}
+
 
 
 

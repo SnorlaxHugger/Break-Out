@@ -4,7 +4,7 @@
 double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.00;
 double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.00;
 
-bool CanMove(const Map* map, float deltaX, float deltaY) {
+bool CanMove(const Map* map, float deltaX, float deltaY, Entity_Manager* entitymanager, Graph* graph) {
     // Calculate the new position of the player's center
     float newPosX = static_cast<float>(player->pos.x) - static_cast<float>(offsetX) + deltaX;
     float newPosY = static_cast<float>(player->pos.y) - static_cast<float>(offsetY) + deltaY;
@@ -44,6 +44,37 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
                 return true;
             }
 
+            // Check for level transitions
+            if (cell == 'E') {
+                if (currentLevel == 1) {
+                    AEVec2 playerPos = { 0,0 };
+                    if (entitymanager->getplayer() != nullptr)
+                        playerPos = entitymanager->getplayer()->pos;
+
+                    LoadNewMap("Assets/Maps/map2.txt");
+                    currentLevel = 2;
+
+                    graph->readFromFile();
+                    entitymanager->readFromFile();
+                    InitPlayer(entitymanager);
+                    entitymanager->getplayer()->pos = playerPos;
+                }
+                else if (currentLevel == 2) {
+                    AEVec2 playerPos = { 0,0 };
+                    if (entitymanager->getplayer() != nullptr)
+                        playerPos = entitymanager->getplayer()->pos;
+
+                    LoadNewMap("Assets/Maps/map3.txt");
+                    currentLevel = 3;
+
+                    graph->readFromFile();
+                    entitymanager->readFromFile();
+                    InitPlayer(entitymanager);
+                    entitymanager->getplayer()->pos = playerPos;
+                }
+            }
+
+
             // Check for closed doors (level 1)
             if (currentLevel == 1 && cell == 'D') {
                 if (!greenDoor.isOpen && ((y > 14 && y < 16) && x == 2)) {
@@ -66,18 +97,6 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
                     return false; // Can't move through blue door when closed
                 }
             }
-        }
-    }
-
-    // Check for level transitions
-    if (map->map[static_cast<int>(newPosX / TILE_SIZE)][MAP_HEIGHT - 1 - static_cast<int>(newPosY / TILE_SIZE)] == 'E') {
-        if (currentLevel == 1) {
-            LoadNewMap("Assets/Maps/map2.txt");
-            currentLevel = 2;
-        }
-        else if (currentLevel == 2) {
-            LoadNewMap("Assets/Maps/map3.txt");
-            currentLevel = 3;
         }
     }
 
