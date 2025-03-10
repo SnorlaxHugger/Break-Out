@@ -14,17 +14,39 @@
 
 
 	// Definitions and deafult init of the item struct for keys
-	Item redKey = { "Red Key", false, ITEM_RED_KEY, 100.f, 50.f, 50.f }; //change x and y here (pos of item (spawn))
-	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY, 173.f, 373.f, 50.f };
-	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY, -200.f, 50.f, 50.f };
+	
+	//level 1 stuff (level 1 uses greenDoor and redDoor)
+	//greenDoor is the one 
+	Item redKey = { "Red Key", false, ITEM_RED_KEY, -626.f, 226.f, 50.f }; //change x and y here (pos of item (spawn))
+	Item greenKey = { "Green Key", false, ITEM_GREEN_KEY, 173.f, -373.f, 50.f };
+	Door redDoor = { "Red Door", false, DOOR_RED, 623.f, 123.f, 50.f };
+	Door greenDoor = { "Green Door", false, DOOR_GREEN, -676.f, -329.f, 50.f };
+
+
+
+	//level 2 stuff (blueDoor, blueKey, orangeDoor, orangeKey, yellowDoor, yellowKey)
+	Item blueKey = { "Blue Key", false, ITEM_BLUE_KEY, 723.f, 72.f, 50.f }; //color can change in mesh if want
+	Door blueDoor = { "Blue Door", false, DOOR_BLUE, 225.f, -280.f, 50.f };
+
+	Item orangeKey = {"Orange Key", false, ITEM_ORANGE_KEY, 723.f, 378.f, 50.f};
+	Door orangeDoor = { "Orange Door", false, DOOR_ORANGE, 422.f, -26.f, 50.f };
+
+	Item yellowKey = { "Yellow Key", false, ITEM_YELLOW_KEY, -727.f, 375.f, 50.f };
+	Door yellowDoor = { "Yellow Door", false, DOOR_YELLOW, 272.f, 370.f, 50.f };
+
+
+
+
 	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER };
 	Item towel = { "Towel", false ,ITEM_TOWEL };
 
 
+
+
+
 	//for doors
-	Door redDoor = { "Red Door", false, DOOR_RED, 623.f, -130.f, 50.f };
-	Door greenDoor = { "Green Door", false, DOOR_GREEN, -476.f, 323.f, 50.f };
-	Door blueDoor = { "Blue Door", false, DOOR_BLUE, 375.f, 0.f, 50.f };
+	
+	
 
 
 	// definitions of other variable
@@ -145,6 +167,18 @@ void UnlockDoor(Item& item, Door& door) {
 			inventoryItem->isPickedUp = false; //reset that item status
 		}
 
+		//orange Key
+		if (inventoryItem == &orangeKey) {
+			orangeKey.scale = 0.f; //visually disappear
+			inventoryItem->isPickedUp = false; //reset that item status
+		}
+
+		//yellow key
+		if (inventoryItem == &yellowKey) {
+			yellowKey.scale = 0.f; //visually disappear
+			inventoryItem->isPickedUp = false; //reset that item status
+		}
+
 		//display message after key has been used to unlock door
 		inventoryMessage = "Inventory: Empty";
 
@@ -157,19 +191,33 @@ void UnlockDoor(Item& item, Door& door) {
 
 		// Define teleport position (simulate like enter the door, assuming that you cant wall through door?)
 		float teleportOffset = 50.0f; // Move player slightly past the door
-		if (player->pos.y <= door.pos.y) {
-			player->pos.y = door.pos.y + teleportOffset; // Teleport to the top side
+
+		// Calculate distance in both axes
+		float deltaX = fabs(player->pos.x - door.pos.x); //check if player on right or left (+ or -)
+		float deltaY = fabs(player->pos.y - door.pos.y); //check if player on top or bottom (+ or -)
+
+		// Prioritize the greater distance to decide whether teleportation happens horizontally or vertically
+		if (deltaX > deltaY) {
+			// Move horizontally
+			if (player->pos.x < door.pos.x) {
+				player->pos.x = door.pos.x + teleportOffset; // Teleport to the right
+			}
+			else {
+				player->pos.x = door.pos.x - teleportOffset; // Teleport to the left
+			}
 		}
-		else if (player->pos.y >= door.pos.y) {
-			player->pos.y = door.pos.y - teleportOffset; // Teleport to the bottom side
+		else {
+			// Move vertically
+			if (player->pos.y < door.pos.y) {
+				player->pos.y = door.pos.y + teleportOffset; // Teleport down
+			}
+			else {
+				player->pos.y = door.pos.y - teleportOffset; // Teleport up
+			}
 		}
-		else if (player->pos.x <= door.pos.x) {
-			player->pos.x = door.pos.x + teleportOffset; //to the right
-		}
-		else if (player->pos.x >= door.pos.x) {
-			player->pos.x = door.pos.x - teleportOffset; //to the left
-		}
+		
 	}
+	
 
 		
 

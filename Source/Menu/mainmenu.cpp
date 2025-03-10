@@ -11,22 +11,47 @@ namespace {
     soundManager* sound_manager;
 
     f32 dt;
-    float game_width = 0.f;
-    float game_height = 0.f;
+    f32 game_width = 0.f;
+    f32 game_height = 0.f;
+    bool options = false;
+
+    bool musicTabClicked = false;
+    AEVec2 musicTab = { 175.f, 60.f };
+    f32 musicTabR = 0.38f;
+    f32 musicO_Len = 0.f;
+
+    bool gameTabClicked = false;
+    AEVec2 gameTab = { 175.f, -125.f };
+    f32 gameTabR = 0.38f;
+    f32 gameO_Len = 0.f;
+
+    float musicVol, gameVol;
 }
 
 void MenuInit()
 {
-    AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f);
+    game_width = static_cast<f32>(AEGfxGetWindowWidth());
+    game_height = static_cast<f32>(AEGfxGetWindowHeight());
 
-    game_width = static_cast<float>(AEGfxGetWindowWidth());
-    game_height = static_cast<float>(AEGfxGetWindowHeight());
+    musicO_Len = game_width * 0.125f;
+    gameO_Len = game_width * 0.125f;
 
     cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
 
     sound_manager = new soundManager();
     sound_manager->load("Assets/Audio/SND20284.wav", "mmBGM", 0, true);
     sound_manager->play("mmBGM", -1);
+
+    sound_manager->readFromFile();
+    musicVol = sound_manager->musicVol;
+    musicO_Len = musicVol * (game_width * 0.25f);
+    musicTab.x = (musicVol * (game_width * 0.5f)) - (game_width * 0.125f) - 25.f;
+    sound_manager->setGroupVol(0, musicVol);
+
+    gameVol = sound_manager->gameVol;
+    gameO_Len = gameVol * (game_width * 0.25f);
+    gameTab.x = (gameVol * (game_width * 0.5f)) - (game_width * 0.125f) - 25.f;
+    sound_manager->setGroupVol(1, gameVol);
 
     Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 
@@ -47,6 +72,7 @@ void MenuUpdate()
 {
     AEInputGetCursorPosition(&mouseX, &mouseY);
 
+    AEGfxSetBackgroundColor(0.4f, 0.4f, 0.4f);
     AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
     AEMtx33 pause_scale = { 0 };
     AEMtx33Scale(&pause_scale, game_width, game_height);
@@ -93,29 +119,120 @@ void MenuUpdate()
         AEGfxPrint(Font, "Credits", -0.90f, -0.85f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 
-    if (IsAreaClicked_TopLeft(start_button, mouseX, mouseY))
-        ChangeState(GameInit, GameUpdate, GameExit);
+    if (options)
+    {
+        // encompassing box
+        AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+        AEMtx33 rect_scale = { 0 };
+        AEMtx33Scale(&rect_scale, (game_width * 0.40f), (game_height * 0.35f));
+        AEGfxSetTransform(rect_scale.m);
+        AEGfxSetColorToMultiply(0.3f, 0.3f, 0.3f, 1.0f);
+        AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
+        AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
-    //if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
-        // todo - add how to play  prob a gif?
+        AEGfxPrint(Font, "Setting", -0.12f, 0.55f, 0.8f, 1.f, 1.f, 1.f, 1.f);
+        AEGfxPrint(Font, "Music", -0.62f, 0.1f, 0.6f, 1.f, 1.f, 1.f, 1.f);
+        AEGfxPrint(Font, "Game ", -0.62f, -0.3f, 0.6f, 1.f, 1.f, 1.f, 1.f);
 
-    //if (IsAreaClicked_TopLeft(option_button, mouseX, mouseY))
-        // todo - add options idk put wat ( prob audio slider? )
+        sound_manager->drawMusicSlider(game_width, game_height, musicO_Len, musicTab, musicTabR, rect_mesh);
+        sound_manager->drawGameSlider(game_width, game_height, gameO_Len, gameTab, gameTabR, rect_mesh);
 
-    if (IsAreaClicked_TopLeft(quit_button, mouseX, mouseY))
-        TerminateEngine();
+
+        // music tab function
+        if (IsAreaHovered(musicTab.x + (game_width * 0.5f), (game_height * 0.5f) - musicTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
+            musicTabR = 0.3f;
+        else
+            musicTabR = 0.38f;
+
+        if (musicTabClicked)
+        {
+            f32 musicOuterX = (game_width * 0.5f) - 225.f;
+            f32 musicOuterW = game_width * 0.5f;
+            if (mouseX >= musicOuterX && mouseX <= musicOuterX + musicOuterW)
+            {
+                musicTab.x = mouseX - (game_width * 0.5f);
+                musicO_Len = fabs(mouseX - musicOuterX) * 0.5f;
+            }
+        }
+        else if (IsAreaClicked(musicTab.x + (game_width * 0.5f), (game_height * 0.5f) - musicTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
+            musicTabClicked = true;
+        else if (IsAreaClicked((game_width * 0.5f) - 175.f, (game_height * 0.5f) - 60.f, game_width, (game_height * 0.06f), mouseX, mouseY))
+        {
+            f32 musicOuterX = (game_width * 0.5f) - 225.f;
+            f32 musicOuterW = game_width * 0.5f;
+            if (mouseX >= musicOuterX && mouseX <= musicOuterX + musicOuterW)
+            {
+                musicTab.x = mouseX - (game_width * 0.5f);
+                musicO_Len = fabs(mouseX - musicOuterX) * 0.5f;
+            }
+        }
+        if (AEInputCheckReleased(AEVK_LBUTTON))
+            musicTabClicked = false;
+
+        // game tab function
+        if (IsAreaHovered(gameTab.x + (game_width * 0.5f), (game_height * 0.5f) - gameTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
+            gameTabR = 0.3f;
+        else
+            gameTabR = 0.38f;
+
+        if (gameTabClicked)
+        {
+            f32 gameOuterX = (game_width * 0.5f) - 225.f;
+            f32 gameOuterW = game_width * 0.5f;
+            if (mouseX >= gameOuterX && mouseX <= gameOuterX + gameOuterW)
+            {
+                gameTab.x = mouseX - (game_width * 0.5f);
+                gameO_Len = fabs(mouseX - gameOuterX) * 0.5f;
+            }
+        }
+        else if (IsAreaClicked(gameTab.x + (game_width * 0.5f), (game_height * 0.5f) - gameTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
+            gameTabClicked = true;
+        else if (IsAreaClicked((game_width * 0.5f) - 175.f, (game_height * 0.5f) + 125.f, game_width, (game_height * 0.06f), mouseX, mouseY))
+        {
+            f32 gameOuterX = (game_width * 0.5f) - 225.f;
+            f32 gameOuterW = game_width * 0.5f;
+            if (mouseX >= gameOuterX && mouseX <= gameOuterX + gameOuterW)
+            {
+                gameTab.x = mouseX - (game_width * 0.5f);
+                gameO_Len = fabs(mouseX - gameOuterX) * 0.5f;
+            }
+        }
+        if (AEInputCheckReleased(AEVK_LBUTTON))
+            gameTabClicked = false;
+
+        musicVol = musicO_Len / (game_width * 0.25f);
+        gameVol = gameO_Len / (game_width * 0.25f);
+
+        if (AEInputCheckTriggered(AEVK_ESCAPE))
+            options = !options;
+    }
+    else
+    {
+        if (IsAreaClicked_TopLeft(start_button, mouseX, mouseY))
+            ChangeState(GameInit, GameUpdate, GameExit);
+
+        //if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
+            // todo - add how to play  prob a gif?
+
+        if (IsAreaClicked_TopLeft(option_button, mouseX, mouseY))
+            options = true;
+
+        if (IsAreaClicked_TopLeft(quit_button, mouseX, mouseY))
+            TerminateEngine();
+    }
 
     if (IsAreaClicked_TopLeft(credit_button, mouseX, mouseY))
         ChangeState(CreditsInit, CreditsUpdate, CreditsExit);
-
 }
 
 void MenuExit()
 {
+    options = false;
     AEGfxDestroyFont(Font);
     AEGfxMeshFree(rect_mesh);
     AEGfxTextureUnload(cobbleWallTex);
 
+    sound_manager->saveToFile(musicVol, gameVol);
     AEAudioPauseGroup(*(sound_manager->getGrpbyID(0)));
     delete sound_manager;
 }

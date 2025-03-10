@@ -136,6 +136,13 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
             f32 posX = static_cast<f32>(x) * TILE_SIZE + static_cast<f32>(offsetX);  // Convert to pixel position with offset
             f32 posY = static_cast<f32>(y) * TILE_SIZE + static_cast<f32>(offsetY);
 
+            // Invert the Y-coordinate to fix the rendering issue
+            int invertedY = MAP_HEIGHT - 1 - y;
+
+            f32 posX = static_cast<f32>(x) * TILE_SIZE + static_cast<f32>(offsetX);  // Convert to pixel position with offset
+            f32 posY = static_cast<f32>(invertedY) * TILE_SIZE + static_cast<f32>(offsetY);
+
+           
             // Set rendering mode to texture
             AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
@@ -151,6 +158,7 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
             case 'E': texToDraw = exitTex; break;  // Exit
            // case 'B': texToDraw = chestTex; break;  // Chest
             case ' ': texToDraw = floorTex; break; // Floor
+            case '0': texToDraw = floorTex; break; // Floor
             }
 
             // Check if the texture is valid
