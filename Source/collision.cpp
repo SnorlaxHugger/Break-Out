@@ -42,20 +42,30 @@ bool CanMove(const Map* map, float deltaX, float deltaY, Entity_Manager* entitym
             // Check for level transitions
             if (cell == 'E') {
                 if (currentLevel == 1) {
+                    AEVec2 playerPos = { 0,0 };
+                    if (entitymanager->getplayer() != nullptr)
+                        playerPos = entitymanager->getplayer()->pos;
+
                     LoadNewMap("Assets/Maps/map2.txt");
                     currentLevel = 2;
 
                     graph->readFromFile();
                     entitymanager->readFromFile();
                     InitPlayer(entitymanager);
+                    entitymanager->getplayer()->pos = playerPos;
                 }
                 else if (currentLevel == 2) {
+                    AEVec2 playerPos = { 0,0 };
+                    if (entitymanager->getplayer() != nullptr)
+                        playerPos = entitymanager->getplayer()->pos;
+
                     LoadNewMap("Assets/Maps/map3.txt");
                     currentLevel = 3;
 
                     graph->readFromFile();
                     entitymanager->readFromFile();
                     InitPlayer(entitymanager);
+                    entitymanager->getplayer()->pos = playerPos;
                 }
             }
 
