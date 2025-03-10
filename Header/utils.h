@@ -3,7 +3,18 @@
 
 extern int currentLevel;
 
+typedef enum {
+	RIGHT,
+	LEFT,
+	UP,
+	DOWN
+} Direction;
+
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange);
+float GetRotationAngle(f32 enemyDirection);
+float SetRotation(Direction dir);
+void SetVisionConeColor(bool isInside);
+void SetCCTVDirection(Entity* cctv, int tileX, int tileY);
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY);
 void handleSpotlight(AEGfxVertexList* texMesh, AEGfxTexture* texToDraw, AEVec2 spotlightXY, f32 spotlight_radius, f32 posX, f32 posY);
