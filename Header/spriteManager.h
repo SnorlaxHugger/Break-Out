@@ -174,22 +174,13 @@ public:
 		else
 			enemyDir = (dy > 0) ? UP : DOWN;
 
-		e->radius = 10.f;
 		play("enemyRun", dt, e->radius, e->radius, e->pos.x, e->pos.y, enemyDir);
 		//play("enemyIdle", dt, e->radius, e->radius, e->pos.x, e->pos.y, IDLE);
 	}
 
 	void afkEnemy(Entity* e, f64 dt)
 	{
-		e->radius = 10.f;
 		play("enemyIdle", dt, e->radius, e->radius, e->pos.x, e->pos.y, IDLE);
-	}
-
-	void moveBwtNodes(Entity* e, Entity* p, Graph* graph, int dstNodeID, s8& font, f32 dt)
-	{
-		std::pair<int, f32> src = graph->link_Entity(e->pos, false, font);
-		std::pair<int, f32> dst = { dstNodeID, 0.f };
-		graph->AStar(src, dst, e, dt, p);
 	}
 
 

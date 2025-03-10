@@ -20,7 +20,6 @@ namespace {
 	float game_width = 0.f;
 	float game_height = 0.f;
 
-	bool hasCCTV = false;
 	bool areYouSure = false;
 	bool disable_spotlight = true;
 	bool draw_playerLink = true;
@@ -136,12 +135,7 @@ void EditInit()
 
 	////////////// MAP ///////////////////
 // Load the first map
-	if(currentLevel == 1)
-		LoadNewMap("Assets/Maps/map1.txt");
-	else if (currentLevel == 2)
-			LoadNewMap("Assets/Maps/map2.txt");\
-	else if (currentLevel == 3)
-		LoadNewMap("Assets/Maps/map3.txt");
+	LoadNewMap("Assets/Maps/map1.txt");
 }
 
 void EditUpdate()
@@ -381,28 +375,17 @@ void EditUpdate()
 			if (enable_aggro)
 			{
 				for (Entity* guard : entity_manager->entities)
-				{
 					if (!guard->isPlayer && guard->exposed)
 					{
+						DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, entity_manager);
 						if (IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 100.f))
 						{
-							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
-							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead	
-							DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
+							graph->Chaser2Runner(guard, player, draw_playerLink, Font, dt);
+							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
 						}
 						else
-						{
-							if (!guard->isCCTV) {
-								GuardMovement(guard);
-								sprite_manager->afkEnemy(guard, dt);
-								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
-							}
-							else {
-								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);
-							}
-						}
+							sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
 					}
-				}
 			}
 			else
 				for (Entity* guard : entity_manager->entities)
@@ -419,10 +402,9 @@ void EditUpdate()
 				AEGfxPrint(Font, "<P> to Disable Link Weight", -0.95f, 0.9f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<L> to Disable Player Link", -0.95f, 0.85f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<K> to Force Enemy to always Aggro", -0.95f, 0.80f, 0.2f, 1.f, 1.f, 0.f, 1.f);
-				AEGfxPrint(Font, "<1-2-3> to Open Diff Levels", -0.95f, 0.75f, 0.2f, 1.f, 1.f, 0.f, 1.f);
+				AEGfxPrint(Font, "<1-2> to Open Diff Levels", -0.95f, 0.75f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 
 				// bottom
-				AEGfxPrint(Font, "<C> to Add CCTV", -0.95f, -0.65f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<G> to Add Enemy", -0.95f, -0.7f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<H> to Remove Enemy", -0.95f, -0.75f, 0.2f, 1.f, 1.f, 0.f, 1.f);
 				AEGfxPrint(Font, "<+> to Add Node", -0.95f, -0.8f, 0.2f, 1.f, 1.f, 0.f, 1.f);
@@ -523,24 +505,6 @@ void EditUpdate()
 				entity_manager->getplayer()->pos = playerPos;
 			}
 
-
-			if (AEInputCheckTriggered(AEVK_3))
-			{
-				graph->saveToFile();
-				entity_manager->saveToFile();
-				AEVec2 playerPos = { 0,0 };
-				if (entity_manager->getplayer() != nullptr)
-					playerPos = entity_manager->getplayer()->pos;
-
-				LoadNewMap("Assets/Maps/map3.txt");
-				currentLevel = 2;
-
-				graph->readFromFile();
-				entity_manager->readFromFile();
-				InitPlayer(entity_manager);
-				entity_manager->getplayer()->pos = playerPos;
-			}
-
 			if (AEInputCheckTriggered(AEVK_P)) // for drawing weight ...
 				draw_weight = !draw_weight;
 
@@ -550,48 +514,9 @@ void EditUpdate()
 				//disable_spotlight = !disable_spotlight;
 			}
 
-			if (AEInputCheckTriggered(AEVK_G)) {
-				////////// SNAPPED BACK TO CENTER OF TILE (TESTING) /////////// 
-				
-				// Calculate the offset to render from the bottom left corner
-				//double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.06;
-				//double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.11;
+			if (AEInputCheckTriggered(AEVK_G))
+				entity_manager->add(1, false, {mouseX - 800.f, -(mouseY - 450.f)});
 
-				//// Translate mouse coordinates to world space
-				//f32 centerX = (mouseX - 800.f) + offsetX;
-				//f32 centerY = -(mouseY - 450.f) + offsetY;
-
-				//// Snap the coordinates back to the tile grid
-				//f32 snappedCenterX = static_cast<int>(centerX / TILE_SIZE) * TILE_SIZE;
-				//f32 snappedCenterY = static_cast<int>(centerY / TILE_SIZE) * TILE_SIZE;
-
-				// Add the entity at the calculated snapped position
-				//entity_manager->add(1, false, false, { snappedCenterX, snappedCenterY }, SetRotation(LEFT));
-
-				entity_manager->add(1, false, false, { mouseX - 800.f, -(mouseY - 450.f) }, SetRotation(LEFT));
-			}
-			if (AEInputCheckTriggered(AEVK_C) && !hasCCTV) {
-				hasCCTV = true;
-				// Calculate the offset to render from the bottom left corner
-				double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.06;
-				double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.11;
-
-				// Iterate through each tile in the map
-				for (int y = 0; y < MAP_HEIGHT; ++y) {
-					for (int x = 0; x < MAP_WIDTH; ++x) {
-						char symbol = currentMap->map[MAP_HEIGHT - 1 - y][x];  // Get the map symbol at the current tile position
-						if (symbol == 'C') {
-							// Calculate the center position of the tile in world coordinates
-							f32 centerX = ((f32)x * (f32)TILE_SIZE) + (f32)offsetX;
-							f32 centerY = ((f32)y * (f32)TILE_SIZE) + (f32)offsetY;
-
-							int cctvID = entity_manager->add(1, false, true, { centerX, centerY });
-							SetCCTVDirection(entity_manager->getEntityById(cctvID), x, y);
-
-						}
-					}
-				}
-			}
 
 
 			if (AEInputCheckTriggered(AEVK_ESCAPE)) {
