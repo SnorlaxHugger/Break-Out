@@ -73,6 +73,8 @@ namespace {
 	AEGfxVertexList* visionConeMesh = 0;
 
 	AEGfxTexture* spotlightTex = nullptr;
+	AEGfxTexture* ochestTex = nullptr;
+	AEGfxTexture* cchestTex = nullptr;
 	AEGfxTexture* boxTex = nullptr;
 	AEGfxTexture* keyTex = nullptr;
 	AEGfxTexture* cobbleWallTex = nullptr;
@@ -95,21 +97,6 @@ namespace {
 	f32 scale_y = 50.0f;
 	f32 trans_x = -400.0f;
 	f32 trans_y = -100.0f;
-
-	//XY coords
-	//AEVec2 PlayerXY = {player->pos.x, player->pos.y};
-	AEVec2 screwdriverXY = { screwdriver.position.x, screwdriver.position.y };
-	AEVec2 towelXY = { 0.f,0.f };
-	AEVec2 Vent1XY = { vent_pair1.position1.x, vent_pair1.position1.y };
-	AEVec2 Vent2XY = { vent_pair1.position2.x, vent_pair1.position2.y };
-	AEVec2 BoxXY = { box1.position.x, box1.position.y };
-
-	//Items 
-	bool screwdriver_state = false;
-	bool box_state = false;
-	bool towel_state = false;
-
-
 	////////////////////////////////////// Other Vars //////////////////////////////////////////
 	bool pause_menu = false;
 
@@ -244,6 +231,8 @@ void GameInit()
 
 	////////////////////////////////////// Textures ////////////////////////////////////////////////
 	spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight_smaller.png");
+	ochestTex = AEGfxTextureLoad("Assets/Textures/open_chest.png");
+	cchestTex = AEGfxTextureLoad("Assets/Textures/closed_chest.png");
 	boxTex = AEGfxTextureLoad("Assets/Textures/box.png");
 	keyTex = AEGfxTextureLoad("Assets/Textures/key_grey.png");
 	cobbleWallTex = AEGfxTextureLoad("Assets/Textures/cobble_wall_tiled.png");
@@ -623,145 +612,172 @@ void GameUpdate()
 						}
 					}
 				}
+				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
 	
-					for (deadEntity* e : entity_manager->dead_entities)
+				for (deadEntity* e : entity_manager->dead_entities)
+				{
+					if (e->exposed)
 					{
-						if (e->exposed)
+						switch (e->type)
 						{
-							switch (e->type)
+								
+						case VENT:
+						{
+							if (e->strID == "vent1")
 							{
-							case VENT:
-							{
-								if (e->strID == "vent1")
+								if (currentLevel == 1)
 								{
-									if (currentLevel == 1)
+									
+									//vent 1 mesh
+									AEMtx33 scale, translate, transform;
+
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, vents[0].scale, vents[0].scale);
+									AEMtx33Trans(&translate, vents[0].position1.x, vents[0].position1.y);
+
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									if (vents[0].in_use == false)
 									{
-										AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-										//vent 1 mesh
-										AEMtx33 scale, translate, transform;
+										AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									}
 
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, vents[0].scale, vents[0].scale);
-										AEMtx33Trans(&translate, vents[0].position1.x, vents[0].position1.y);
+									else if (vents[0].in_use == true)
+									{
+										AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+									}
 
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										if (vents[0].in_use == false)
-										{
-											AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-										}
-
-										else if (vents[0].in_use == true)
-										{
-											AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-										}
-
-										AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+									AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 
 
 
-										scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, vents[0].scale, vents[0].scale);
-										AEMtx33Trans(&translate, vents[0].position2.x, vents[0].position2.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
+									scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, vents[0].scale, vents[0].scale);
+									AEMtx33Trans(&translate, vents[0].position2.x, vents[0].position2.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
 
-										if (vents[0].in_use == false)
-										{
-											AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-										}
+									if (vents[0].in_use == false)
+									{
+										AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									}
 
-										else if (vents[0].in_use == true)
-										{
-											AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-										}
-
-
-										AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-										
-
+									else if (vents[0].in_use == true)
+									{
+										AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 									}
 
 
-
-									if (currentLevel == 2)
-									{
+									AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 										
-											AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-											AEMtx33 scale, translate, transform;
-												
-												AEMtx33Identity(&transform);
-												AEMtx33Scale(&scale, vents2[0].scale, vents2[0].scale);
-												AEMtx33Trans(&translate, vents2[0].position1.x, vents2[0].position1.y);
-
-												AEMtx33Concat(&transform, &translate, &scale);
-												AEGfxSetTransform(transform.m);
-
-												if (vents2[0].in_use == false)
-												{
-													AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-												}
-
-												else if (vents2[0].in_use == true)
-												{
-													AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-												}
-
-												AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-												AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-												AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-											
-
-
-											
-												AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-												scale, translate, transform; //to store the resultant matrices
-												AEMtx33Identity(&transform);
-												AEMtx33Scale(&scale, vents2[0].scale, vents2[0].scale);
-												AEMtx33Trans(&translate, vents2[0].position2.x, vents2[0].position2.y);
-												AEMtx33Concat(&transform, &translate, &scale);
-												AEGfxSetTransform(transform.m);
-
-												if (vents2[0].in_use == false)
-												{
-													AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-												}
-
-												else if (vents2[0].in_use == true)
-												{
-													AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-												}
-
-
-												AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-												AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-												AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-										
-
-										
-									}
 
 								}
 
-								else if (e->strID == "vent2")
+
+
+								if (currentLevel == 2)
 								{
-									if (currentLevel == 1)
-									{
-										AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-										//vent 1 mesh
+										
+										
 										AEMtx33 scale, translate, transform;
+												
+											AEMtx33Identity(&transform);
+											AEMtx33Scale(&scale, vents2[0].scale, vents2[0].scale);
+											AEMtx33Trans(&translate, vents2[0].position1.x, vents2[0].position1.y);
+
+											AEMtx33Concat(&transform, &translate, &scale);
+											AEGfxSetTransform(transform.m);
+
+											if (vents2[0].in_use == false)
+											{
+												AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+											}
+
+											else if (vents2[0].in_use == true)
+											{
+												AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+											}
+
+											AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+											AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+											AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+											
+
+
+											
+										
+											scale, translate, transform; //to store the resultant matrices
+											AEMtx33Identity(&transform);
+											AEMtx33Scale(&scale, vents2[0].scale, vents2[0].scale);
+											AEMtx33Trans(&translate, vents2[0].position2.x, vents2[0].position2.y);
+											AEMtx33Concat(&transform, &translate, &scale);
+											AEGfxSetTransform(transform.m);
+
+											if (vents2[0].in_use == false)
+											{
+												AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+											}
+
+											else if (vents2[0].in_use == true)
+											{
+												AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+											}
+
+
+											AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+											AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+											AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+										
+
+										
+								}
+
+							}
+
+							else if (e->strID == "vent2")
+							{
+								if (currentLevel == 1)
+								{
+									
+									//vent 1 mesh
+									AEMtx33 scale, translate, transform;
+
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, vents[1].scale, vents[1].scale);
+									AEMtx33Trans(&translate, vents[1].position1.x, vents[1].position1.y);
+
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									if (vents[1].in_use == false)
+									{
+										AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									}
+
+									else if (vents[1].in_use == true)
+									{
+										AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+									}
+
+									AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+
+										
+										
+										scale, translate, transform; //to store the resultant matrices
 
 										AEMtx33Identity(&transform);
 										AEMtx33Scale(&scale, vents[1].scale, vents[1].scale);
-										AEMtx33Trans(&translate, vents[1].position1.x, vents[1].position1.y);
-
+										AEMtx33Trans(&translate, vents[1].position2.x, vents[1].position2.y);
 										AEMtx33Concat(&transform, &translate, &scale);
 										AEGfxSetTransform(transform.m);
 
@@ -775,27 +791,59 @@ void GameUpdate()
 											AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 										}
 
+
 										AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
 										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-
-
 										
-											AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-											scale, translate, transform; //to store the resultant matrices
+								}
 
+								if (currentLevel == 2)
+								{
+										
+										
+										AEMtx33 scale, translate, transform;
+
+										for (int i = 0; i < MAX_VENTS; i++)
+										{
 											AEMtx33Identity(&transform);
-											AEMtx33Scale(&scale, vents[1].scale, vents[1].scale);
-											AEMtx33Trans(&translate, vents[1].position2.x, vents[1].position2.y);
+											AEMtx33Scale(&scale, vents2[1].scale, vents2[1].scale);
+											AEMtx33Trans(&translate, vents2[1].position1.x, vents2[1].position1.y);
+
 											AEMtx33Concat(&transform, &translate, &scale);
 											AEGfxSetTransform(transform.m);
 
-											if (vents[1].in_use == false)
+											if (vents2[1].in_use == false)
 											{
 												AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
 											}
 
-											else if (vents[1].in_use == true)
+											else if (vents2[1].in_use == true)
+											{
+												AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+											}
+
+											AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
+											AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+											AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+											
+
+
+											
+										
+											scale, translate, transform; //to store the resultant matrices
+											AEMtx33Identity(&transform);
+											AEMtx33Scale(&scale, vents2[1].scale, vents2[1].scale);
+											AEMtx33Trans(&translate, vents2[1].position2.x, vents2[1].position2.y);
+											AEMtx33Concat(&transform, &translate, &scale);
+											AEGfxSetTransform(transform.m);
+
+											if (vents2[1].in_use == false)
+											{
+												AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+											}
+
+											else if (vents2[1].in_use == true)
 											{
 												AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 											}
@@ -804,469 +852,412 @@ void GameUpdate()
 											AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
 											AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 											AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-										
-									}
-
-									if (currentLevel == 2)
-									{
-										
-											AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-											AEMtx33 scale, translate, transform;
-
-											for (int i = 0; i < MAX_VENTS; i++)
-											{
-												AEMtx33Identity(&transform);
-												AEMtx33Scale(&scale, vents2[1].scale, vents2[1].scale);
-												AEMtx33Trans(&translate, vents2[1].position1.x, vents2[1].position1.y);
-
-												AEMtx33Concat(&transform, &translate, &scale);
-												AEGfxSetTransform(transform.m);
-
-												if (vents2[1].in_use == false)
-												{
-													AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-												}
-
-												else if (vents2[1].in_use == true)
-												{
-													AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-												}
-
-												AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-												AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-												AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 											
 
 
-											
-												AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-												scale, translate, transform; //to store the resultant matrices
-												AEMtx33Identity(&transform);
-												AEMtx33Scale(&scale, vents2[1].scale, vents2[1].scale);
-												AEMtx33Trans(&translate, vents2[1].position2.x, vents2[1].position2.y);
-												AEMtx33Concat(&transform, &translate, &scale);
-												AEGfxSetTransform(transform.m);
-
-												if (vents2[1].in_use == false)
-												{
-													AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-												}
-
-												else if (vents2[1].in_use == true)
-												{
-													AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
-												}
-
-
-												AEGfxTextureSet(ventTex, 0.0f, 0.0f); // setting texture
-												AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-												AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-											
-
-
-										}
 									}
 								}
-
-
-								break;
 							}
 
-							case BOX:
+
+							break;
+						}
+
+						case BOX:
+						{
+							if (currentLevel == 1)
 							{
-								if (currentLevel == 1)
+								if (chest.in_use == false)
 								{
-									if (chest.in_use == false)
-									{
-										AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, chest.scale, chest.scale);
-										AEMtx33Trans(&translate, chest.position.x, chest.position.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-										//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
-										AEGfxTextureSet(ochestTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
-									else if (chest.in_use == true)
-									{
-										AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, chest.scale, chest.scale);
-										AEMtx33Trans(&translate, chest.position.x, chest.position.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-										//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
-										AEGfxTextureSet(cchestTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
-									AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+									
 									AEMtx33 scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, box.scale, box.scale);
-									AEMtx33Trans(&translate, box.position.x, box.position.y);
+									AEMtx33Scale(&scale, chest.scale, chest.scale);
+									AEMtx33Trans(&translate, chest.position.x, chest.position.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 									//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
-									AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
+									AEGfxTextureSet(ochestTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-
-								}
-								break;
-							}
-
-							case MISC:
-							{
-								if (currentLevel == 1)
-								{
-									for (int i = 0; i < MAX_OBJECT; i++)
-									{
-										AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-										//screwdriver mesh
-										AEMtx33 scale, translate, transform;
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, screwdriver[i].scale, screwdriver[i].scale);
-										AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-										//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
-										AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
 								}
 
-								if (currentLevel == 2)
+								else if (chest.in_use == true)
 								{
-									for (int i = 0; i < MAX_OBJECT; i++)
-									{
-										AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-										//screwdriver mesh
-										AEMtx33 scale, translate, transform;
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, screwdriver2[i].scale, screwdriver2[i].scale);
-										AEMtx33Trans(&translate, screwdriver2[i].position.x, screwdriver2[i].position.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-										//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
-										AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-								}
-
-								break;
-							}
-
-							case KEY:
-							{
-								if (e->strID == "redkey" && currentLevel == 1)
-								{
-									//red Key mesh
-									AEMtx33 scale, translate, transform;
+								
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, redKey.scale, redKey.scale);
-									AEMtx33Trans(&translate, redKey.pos.x, redKey.pos.y);
+									AEMtx33Scale(&scale, chest.scale, chest.scale);
+									AEMtx33Trans(&translate, chest.position.x, chest.position.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
+									//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
+									AEGfxTextureSet(cchestTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
-									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color (can remove color later if want)
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
 
+								
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, box.scale, box.scale);
+								AEMtx33Trans(&translate, box.position.x, box.position.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+								//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
+								AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+							}
+							break;
+						}
+
+						case MISC:
+						{
+							if (currentLevel == 1)
+							{
+								for (int i = 0; i < MAX_OBJECT; i++)
+								{
+									
+									//screwdriver mesh
+									AEMtx33 scale, translate, transform;
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, screwdriver[i].scale, screwdriver[i].scale);
+									AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+									//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
 									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
-								else if (e->strID == "greenkey" && currentLevel == 1)
-								{
-									//green key mesh
+							}
 
+							if (currentLevel == 2)
+							{
+								for (int i = 0; i < MAX_OBJECT; i++)
+								{
+									
+									//screwdriver mesh
 									AEMtx33 scale, translate, transform;
 									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, greenKey.scale, greenKey.scale);
-									AEMtx33Trans(&translate, greenKey.pos.x, greenKey.pos.y);
+									AEMtx33Scale(&scale, screwdriver2[i].scale, screwdriver2[i].scale);
+									AEMtx33Trans(&translate, screwdriver2[i].position.x, screwdriver2[i].position.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+									//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+							}
+
+							break;
+						}
+
+						case KEY:
+						{
+							if (e->strID == "redkey" && currentLevel == 1)
+							{
+								//red Key mesh
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, redKey.scale, redKey.scale);
+								AEMtx33Trans(&translate, redKey.pos.x, redKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color (can remove color later if want)
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							else if (e->strID == "greenkey" && currentLevel == 1)
+							{
+								//green key mesh
+
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, greenKey.scale, greenKey.scale);
+								AEMtx33Trans(&translate, greenKey.pos.x, greenKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							else if (e->strID == "bluekey" && currentLevel == 2)
+							{
+								//blue key mesh
+								//blueKey.pos.x = -175.f;
+								//blueKey.pos.y = 122.f;
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, blueKey.scale, blueKey.scale);
+								AEMtx33Trans(&translate, blueKey.pos.x, blueKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+
+							else if (e->strID == "orangekey" && currentLevel == 2)
+							{
+								//orange key mesh
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, orangeKey.scale, orangeKey.scale);
+								AEMtx33Trans(&translate, orangeKey.pos.x, orangeKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+
+							else if (e->strID == "yellowkey" && currentLevel == 2)
+							{
+								//yellow key mesh
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, yellowKey.scale, yellowKey.scale);
+								AEMtx33Trans(&translate, yellowKey.pos.x, yellowKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 1.0f, 0.0f, 1.0f); //orange tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							break;
+						}
+						case DOOR:
+						{
+							if (e->strID == "reddoor" && currentLevel == 1)
+							{
+								//red door mesh
+								if (redDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
+									AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+								if (redDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
+									AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+							else if (e->strID == "greendoor" && currentLevel == 1)
+							{
+								//green door mesh
+								if (greenDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
+									AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
 									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 
-									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
-								else if (e->strID == "bluekey" && currentLevel == 2)
-								{
-									//blue key mesh
-									//blueKey.pos.x = -175.f;
-									//blueKey.pos.y = 122.f;
-									AEMtx33 scale, translate, transform;
+
+								if (greenDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, blueKey.scale, blueKey.scale);
-									AEMtx33Trans(&translate, blueKey.pos.x, blueKey.pos.y);
+									AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
+									AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+
+							else if (e->strID == "bluedoor" && currentLevel == 2)
+							{
+								//blue door mesh
+								if (blueDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, blueDoor.scale, blueDoor.scale);
+									AEMtx33Trans(&translate, blueDoor.pos.x, blueDoor.pos.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
 									AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
 
-									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
+								}
+
+								if (blueDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, blueDoor.scale, blueDoor.scale);
+									AEMtx33Trans(&translate, blueDoor.pos.x, blueDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
 
-								else if (e->strID == "orangekey" && currentLevel == 2)
-								{
-									//orange key mesh
+							}
+
+
+							else if (e->strID == "orangedoor" && currentLevel == 2)
+							{
+								//orange door mesh
+								if (orangeDoor.isOpen == false) {
 									AEMtx33 scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, orangeKey.scale, orangeKey.scale);
-									AEMtx33Trans(&translate, orangeKey.pos.x, orangeKey.pos.y);
+									AEMtx33Scale(&scale, orangeDoor.scale, orangeDoor.scale);
+									AEMtx33Trans(&translate, orangeDoor.pos.x, orangeDoor.pos.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
 									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
 
-									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
-
-								else if (e->strID == "yellowkey" && currentLevel == 2)
-								{
-									//yellow key mesh
+								if (orangeDoor.isOpen == true) {
 									AEMtx33 scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, yellowKey.scale, yellowKey.scale);
-									AEMtx33Trans(&translate, yellowKey.pos.x, yellowKey.pos.y);
+									AEMtx33Scale(&scale, orangeDoor.scale, orangeDoor.scale);
+									AEMtx33Trans(&translate, orangeDoor.pos.x, orangeDoor.pos.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.0f, 1.0f); //orange tint color
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
 
-									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
-								break;
+
 							}
-							case DOOR:
+
+
+							else if (e->strID == "yellowdoor" && currentLevel == 2)
 							{
-								if (e->strID == "reddoor" && currentLevel == 1)
-								{
-									//red door mesh
-									if (redDoor.isOpen == true) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
-										AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
+								//yellow door mesh
+								if (yellowDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, yellowDoor.scale, yellowDoor.scale);
+									AEMtx33Trans(&translate, yellowDoor.pos.x, yellowDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
 
-										//AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-										AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
 
-										AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
-									if (redDoor.isOpen == false) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, redDoor.scale, redDoor.scale);
-										AEMtx33Trans(&translate, redDoor.pos.x, redDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-
-										AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
-								else if (e->strID == "greendoor" && currentLevel == 1)
-								{
-									//green door mesh
-									if (greenDoor.isOpen == true) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
-										AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
+								if (yellowDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, yellowDoor.scale, yellowDoor.scale);
+									AEMtx33Trans(&translate, yellowDoor.pos.x, yellowDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
 
-										AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
 
-										AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
-									if (greenDoor.isOpen == false) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, greenDoor.scale, greenDoor.scale);
-										AEMtx33Trans(&translate, greenDoor.pos.x, greenDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
-
-										AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
 
-								else if (e->strID == "bluedoor" && currentLevel == 2)
-								{
-									//blue door mesh
-									if (blueDoor.isOpen == false) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, blueDoor.scale, blueDoor.scale);
-										AEMtx33Trans(&translate, blueDoor.pos.x, blueDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
-
-										AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-
-									}
-
-									if (blueDoor.isOpen == true) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, blueDoor.scale, blueDoor.scale);
-										AEMtx33Trans(&translate, blueDoor.pos.x, blueDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
-
-										AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
-								}
-
-
-								else if (e->strID == "orangedoor" && currentLevel == 2)
-								{
-									//orange door mesh
-									if (orangeDoor.isOpen == false) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, orangeDoor.scale, orangeDoor.scale);
-										AEMtx33Trans(&translate, orangeDoor.pos.x, orangeDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
-										AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
-
-										AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-									if (orangeDoor.isOpen == true) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, orangeDoor.scale, orangeDoor.scale);
-										AEMtx33Trans(&translate, orangeDoor.pos.x, orangeDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
-										AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
-
-										AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
-								}
-
-
-								else if (e->strID == "yellowdoor" && currentLevel == 2)
-								{
-									//yellow door mesh
-									if (yellowDoor.isOpen == false) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, yellowDoor.scale, yellowDoor.scale);
-										AEMtx33Trans(&translate, yellowDoor.pos.x, yellowDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
-										AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
-
-										AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-									if (yellowDoor.isOpen == true) {
-										AEMtx33 scale, translate, transform; //to store the resultant matrices
-										AEMtx33Identity(&transform);
-										AEMtx33Scale(&scale, yellowDoor.scale, yellowDoor.scale);
-										AEMtx33Trans(&translate, yellowDoor.pos.x, yellowDoor.pos.y);
-										AEMtx33Concat(&transform, &translate, &scale);
-										AEGfxSetTransform(transform.m);
-
-										//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
-										AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
-
-										AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
-										AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
-
-										AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-									}
-
-								}
-								break;
 							}
-							}
+							break;
+						}
 						}
 					}
 				}
+			}
 
 						// Abilities: Venting
 						// if u press E and its touching the screwdriver, u got the key
-						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriverXY, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver->position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 						{
-							PickUpItem(screwDriver, screwdriverXY.x, screwdriverXY.y, screwdriver_scale, entity_manager);
+							PickUpItem(screwDriver, screwdriver->position.x, screwdriver->position.y, screwdriver_scale, entity_manager);
 						}
 
 						//if press E, check for the other color keys (RED)
@@ -1343,13 +1334,13 @@ void GameUpdate()
 						{
 							if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver[i].position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 							{
-								PickUpItem(screwDriver, screwdriver[i].position.x, screwdriver[i].position.y, screwdriver[i].scale);
+								PickUpItem(screwDriver, screwdriver[i].position.x, screwdriver[i].position.y, screwdriver[i].scale,entity_manager);
 								screwdriver[i].in_use = true;
 							}
 	
 							if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver2[i].position, screwdriver_scale, screwdriver_scale) && inventoryItem == nullptr)
 							{
-								PickUpItem(screwDriver, screwdriver2[i].position.x, screwdriver2[i].position.y, screwdriver2[i].scale);
+								PickUpItem(screwDriver, screwdriver2[i].position.x, screwdriver2[i].position.y, screwdriver2[i].scale, entity_manager);
 								screwdriver2[i].in_use = true;
 							}
 						}
@@ -1393,7 +1384,7 @@ void GameUpdate()
 						// if you have the key and press G, you drop the key at ur feet
 						if (AEInputCheckTriggered(AEVK_G))
 						{
-							DropItem(); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
+							DropItem(entity_manager); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
 							for (int i = 0; i < MAX_OBJECT; ++i)
 							{
 								drop_ability_item(screwdriver[i]);
@@ -1407,13 +1398,8 @@ void GameUpdate()
 						//EnemyAutoMovement();
 						if (chest.in_use == false && box.in_use == false)
 						{
-							PlayerControl(currentMap);
+							PlayerControl(currentMap, entity_manager, graph);
 						}
-	
-
-						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-						PlayerControl(currentMap, entity_manager, graph);
-
 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 						std::vector<std::vector<char>> mockMap = {
@@ -1442,12 +1428,12 @@ void GameUpdate()
 				{
 					pause_menu = !pause_menu;
 				}
-			}
+			
 
 			AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
-		}
-	}
+			
 }
+
 
 
 
@@ -1466,6 +1452,8 @@ void GameExit()
 	AEGfxTextureUnload(spotlightTex);
 	AEGfxTextureUnload(cobbleWallTex);
 	AEGfxTextureUnload(tutTex);
+	AEGfxTextureUnload(ochestTex);
+	AEGfxTextureUnload(cchestTex);
 	AEGfxTextureUnload(boxTex);
 	AEGfxTextureUnload(keyTex);
 
