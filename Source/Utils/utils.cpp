@@ -1,8 +1,8 @@
-#include "pch.h"
+﻿#include "pch.h"
 
 int currentLevel = 1;
 
-float SetRotation(Direction dir) {
+float GetAngleFromDirection(Direction dir) {
 	switch (dir) {
 	case RIGHT:
 		return 0.0f;
@@ -17,20 +17,48 @@ float SetRotation(Direction dir) {
 	}
 }
 
+Direction GetDirectionFromAngle(float visionDirection) {
+	// Normalize the angle to be within [0, 2π)
+	visionDirection = fmod(visionDirection, 2 * 3.1415926f);
+	if (visionDirection < 0) visionDirection += 2 * 3.1415926f;
+
+	// Define the angle ranges for each direction
+	constexpr float rightRange = 0.785398f; // π/4 (45 degrees)
+	constexpr float leftRange = 3.92699f;   // 5π/4 (225 degrees)
+	constexpr float downRange = 5.49779f;   // 7π/4 (315 degrees)
+
+	// Determine the direction based on the angle
+	if (visionDirection < rightRange || visionDirection >= downRange) {
+		return RIGHT;
+	}
+	else if (visionDirection < 3.1415926f - rightRange) {
+		return UP;
+	}
+	else if (visionDirection < leftRange) {
+		return LEFT;
+	}
+	else {
+		return DOWN;
+	}
+}
+
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange) {
-	f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
-	if (distanceToPlayer > visionRange - 44.f) return false;
+	if (player->exposed) {
+		f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
+		if (distanceToPlayer > visionRange - 44.f) return false;
 
-	// Normalize direction vectors
-	AEVec2 dirToPlayer = { player->pos.x - guardPos.x, player->pos.y - guardPos.y };
-	AEVec2Normalize(&dirToPlayer, &dirToPlayer);
-	AEVec2 guardDirection = { cos(visionDirection), sin(visionDirection) };
+		// Normalize direction vectors
+		AEVec2 dirToPlayer = { player->pos.x - guardPos.x, player->pos.y - guardPos.y };
+		AEVec2Normalize(&dirToPlayer, &dirToPlayer);
+		AEVec2 guardDirection = { cos(visionDirection), sin(visionDirection) };
 
-	// Calculate the dot product
-	f32 dotProduct = AEVec2DotProduct(&dirToPlayer, &guardDirection);
+		// Calculate the dot product
+		f32 dotProduct = AEVec2DotProduct(&dirToPlayer, &guardDirection);
 
-	// Check if the player is within the 45-degree cone (cos(45 degrees) = 0.707)
-	return dotProduct > 0.707f;
+		// Check if the player is within the 45-degree cone (cos(45 degrees) = 0.707)
+		return dotProduct > 0.707f;
+	}
+	return false;
 }
 
 void SetVisionConeColor(bool isPlayerInCone) {
@@ -59,31 +87,31 @@ void SetCCTVDirection(Entity* cctv, int tileX, int tileY) {
 
 	// Top row (first row in map data): face down
 	if (mapRow == 0) {
-		cctv->visionDirection = SetRotation(DOWN);
+		cctv->visionDirection = GetAngleFromDirection(DOWN);
 		return;
 	}
 	// Last row (bottom row in map data): face up
 	else if (mapRow == MAP_HEIGHT - 1) {
-		cctv->visionDirection = SetRotation(UP);
+		cctv->visionDirection = GetAngleFromDirection(UP);
 		return;
 	}
 
 	// For other rows, check surrounding tiles
 	// Check the tile to the right
 	if (tileX < MAP_WIDTH - 1 && currentMap->map[mapRow][tileX + 1] == ' ') {
-		cctv->visionDirection = SetRotation(RIGHT);
+		cctv->visionDirection = GetAngleFromDirection(RIGHT);
 	}
 	// Check the tile below
 	else if (mapRow < MAP_HEIGHT - 1 && currentMap->map[mapRow + 1][tileX] == ' ') {
-		cctv->visionDirection = SetRotation(DOWN);
+		cctv->visionDirection = GetAngleFromDirection(DOWN);
 	}
 	// Check the tile to the left
 	else if (tileX > 0 && currentMap->map[mapRow][tileX - 1] == ' ') {
-		cctv->visionDirection = SetRotation(LEFT);
+		cctv->visionDirection = GetAngleFromDirection(LEFT);
 	}
 	// Default to up
 	else {
-		cctv->visionDirection = SetRotation(UP);
+		cctv->visionDirection = GetAngleFromDirection(UP);
 	}
 }
 
