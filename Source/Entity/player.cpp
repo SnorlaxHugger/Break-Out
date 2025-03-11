@@ -19,7 +19,22 @@ void InitPlayer(Entity_Manager* entity_manager) {
 	}
 }
 
-void PlayerControl(const Map* map, Entity_Manager* entitymanager, Graph* graph) {
+void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms) {
+	if (player->isPlayer) {
+		AEGfxSetColorToMultiply(0.016f, 0.016f, 0.988f, 1.0f); // Blue Color
+
+		AEMtx33 scale, tran;
+		AEMtx33Scale(&scale, player->diameter(), player->diameter());
+		AEMtx33Trans(&tran, player->pos.x, player->pos.y);
+		AEMtx33Concat(&circleTransforms[0], &tran, &scale);
+
+		AEGfxSetTransform(circleTransforms[0].m);
+		AEGfxMeshDraw(circleMesh, AE_GFX_MDM_TRIANGLES);
+	}
+}
+
+
+void PlayerControl(const Map* map) {
 	f32 speedDelta = 200.f;
 	f32 dt = (f32)AEFrameRateControllerGetFrameTime();
 	// Calculate potential movement in each direction

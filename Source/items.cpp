@@ -61,7 +61,7 @@
 //==================================================//
 
 // Pick up an item and store inside inventory
-void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale, Entity_Manager* em) {
+void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale) {
 	if (inventoryItem == nullptr) { // Check if inventory is free/empty
 		inventoryItem = &item;  // Store reference to the item (etc. &redkey), inventoryItem->isPickedUp will cause crash cause is pointing to nullptr
 		item.isPickedUp = true; //mark the item as picked up
@@ -73,11 +73,6 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale, Entity_Manag
 		itemScale = 80.f;
 		itemX = -(AEGfxGetWindowWidth() / 2.0f) + itemScale;
 		itemY = (AEGfxGetWindowHeight() / 2.0f) - itemScale;
-
-		for (deadEntity* de : em->dead_entities)
-			if(de->iskey)
-				if (de->item->id == item.id)
-					de->pickedup = true;
 	}
 	else {
 		inventoryMessage = "You are already holding an item!";
@@ -85,7 +80,7 @@ void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale, Entity_Manag
 }
 
 // Drop item from inventory
-void DropItem(Entity_Manager* em ) { //AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY
+void DropItem() { //AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY
 	if (inventoryItem != nullptr) {  // Check if holding an item, if there is item in the inventory
 
 		//display message on screen
@@ -93,21 +88,12 @@ void DropItem(Entity_Manager* em ) { //AEVec2& towelXY, AEVec2& screwdriverXY, A
 
 		// Reset item's pickup status
 		inventoryItem->isPickedUp = false;
-
+	
 
 		// Drop item at player's feet (note: towel and screwdriver need to be of type Item struct)
 		inventoryItem->scale = 50.f;
 		inventoryItem->pos.x = player->pos.x;
 		inventoryItem->pos.y = player->pos.y - 25.f;
-
-		for (deadEntity* de : em->dead_entities)
-		{
-			if (de->pickedup)
-			{
-				de->pos = inventoryItem->pos;
-				de->pickedup = false;
-			}
-		}
 
 		// Drop item at player's feet
 		/*if (inventoryItem == &screwDriver) {

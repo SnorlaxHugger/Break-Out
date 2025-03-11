@@ -120,8 +120,6 @@ public:
 			filename = "Assets/navMesh1.txt";
 		else if (currentLevel == 2)
 			filename =  "Assets/navMesh2.txt";
-		else if (currentLevel == 3)
-			filename = "Assets/navMesh3.txt";
 
 		std::ofstream file(filename);
 		if (!file) 

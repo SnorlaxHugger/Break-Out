@@ -138,7 +138,7 @@ public:
 
 	void drawMusicSlider(f32 game_width, f32 game_height, f32 musicO_Len, AEVec2 musicTab, f32 musicTabR, AEGfxVertexList* rect_mesh)
 	{
-	// music audio slider inner
+		// music audio slider inner
 		AEMtx33 music_scale = { 0 };
 		AEMtx33Scale(&music_scale, (game_width * 0.25f), (game_height * 0.03f));
 		AEMtx33 music_translate = { 0 };
@@ -149,7 +149,7 @@ public:
 		AEGfxSetColorToMultiply(0.15f, 0.15f, 0.15f, 1.0f);
 		AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 		AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset   
-	// music audio slider outer
+		// music audio slider outer
 		AEMtx33 musicO_scale = { 0 };
 		AEMtx33Scale(&musicO_scale, musicO_Len, (game_height * 0.03f));
 		AEMtx33 musicO_translate = { 0 };
@@ -160,7 +160,7 @@ public:
 		AEGfxSetColorToMultiply(0.6f, 0.2f, 0.2f, 1.0f);
 		AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 		AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
-	// music audio slider tab
+		// music audio slider tab
 		AEMtx33 musicT_scale = { 0 };
 		AEMtx33Scale(&musicT_scale, (game_width * 0.012f), (game_height * 0.05f));
 		AEMtx33 musicT_translate = { 0 };
@@ -175,7 +175,7 @@ public:
 
 	void drawGameSlider(f32 game_width, f32 game_height, f32 gameO_Len, AEVec2 gameTab, f32 gameTabR, AEGfxVertexList* rect_mesh)
 	{
-	// game audio slider inner
+		// game audio slider inner
 		AEMtx33 game_scale = { 0 };
 		AEMtx33Scale(&game_scale, (game_width * 0.25f), (game_height * 0.03f));
 		AEMtx33 game_translate = { 0 };
@@ -186,7 +186,7 @@ public:
 		AEGfxSetColorToMultiply(0.15f, 0.15f, 0.15f, 1.0f);
 		AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 		AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
-	// game audio slider outer
+		// game audio slider outer
 		AEMtx33 gameO_scale = { 0 };
 		AEMtx33Scale(&gameO_scale, gameO_Len, (game_height * 0.03f));
 		AEMtx33 gameO_translate = { 0 };
@@ -197,7 +197,7 @@ public:
 		AEGfxSetColorToMultiply(0.6f, 0.2f, 0.2f, 1.0f);
 		AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 		AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
-	// game audio slider tab
+		// game audio slider tab
 		AEMtx33 gameT_scale = { 0 };
 		AEMtx33Scale(&gameT_scale, (game_width * 0.012f), (game_height * 0.05f));
 		AEMtx33 gameT_translate = { 0 };
