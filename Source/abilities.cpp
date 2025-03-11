@@ -48,6 +48,7 @@ void hiding(Object& chest)
 		{
 			chest.in_use = true;				//chest is now in use
 			player->radius = 0.f;				//player goes "inside chest"
+			// just dont draw
 			player->pos.x = chest.position.x;	//player is inside chest
 			player->pos.y = chest.position.y;	//player is inside chest
 			return;
