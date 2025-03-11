@@ -1,12 +1,9 @@
 #include "pch.h"
 
-
-
 int LEVELFLAG = 0;
 
 namespace {
 	///////////////////////////////// Struct/Class Init /////////////////////////////////////////
-	Player old_player;
 	spriteManager* sprite_manager;
 	Timer* timer;
 	Timer* timerOFT;
@@ -89,6 +86,7 @@ namespace {
 	bool areYouSure = false;
 	bool lose2touch = false;
 	bool tutorial = false;
+	bool isPlayerExpose = true;
 }
 
 // pls put into utils in future
@@ -556,7 +554,6 @@ void GameUpdate()
 					disable_spotlight = !disable_spotlight;
 				}
 #endif
-
 				if (player->exposed)  // player
 					sprite_manager->handlePlayer(dt);
 
@@ -564,7 +561,7 @@ void GameUpdate()
 				{
 					if (!guard->isPlayer && guard->exposed)
 					{
-						if (!guard->isCCTV && IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 120.f))
+						if (player->exposed && !guard->isCCTV && IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 120.f))
 						{
 							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
 							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
@@ -990,7 +987,6 @@ void GameUpdate()
 						if (AEInputCheckTriggered(AEVK_G))
 						{
 							DropItem(entity_manager); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
-							// old_player
 						}
 
 						//Check interaction with door (RED)
