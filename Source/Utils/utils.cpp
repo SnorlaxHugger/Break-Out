@@ -43,19 +43,22 @@ Direction GetDirectionFromAngle(float visionDirection) {
 }
 
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange) {
-	f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
-	if (distanceToPlayer > visionRange - 44.f) return false;
+	if (player->exposed) {
+		f32 distanceToPlayer = AEVec2Distance(&guardPos, &player->pos);
+		if (distanceToPlayer > visionRange - 44.f) return false;
 
-	// Normalize direction vectors
-	AEVec2 dirToPlayer = { player->pos.x - guardPos.x, player->pos.y - guardPos.y };
-	AEVec2Normalize(&dirToPlayer, &dirToPlayer);
-	AEVec2 guardDirection = { cos(visionDirection), sin(visionDirection) };
+		// Normalize direction vectors
+		AEVec2 dirToPlayer = { player->pos.x - guardPos.x, player->pos.y - guardPos.y };
+		AEVec2Normalize(&dirToPlayer, &dirToPlayer);
+		AEVec2 guardDirection = { cos(visionDirection), sin(visionDirection) };
 
-	// Calculate the dot product
-	f32 dotProduct = AEVec2DotProduct(&dirToPlayer, &guardDirection);
+		// Calculate the dot product
+		f32 dotProduct = AEVec2DotProduct(&dirToPlayer, &guardDirection);
 
-	// Check if the player is within the 45-degree cone (cos(45 degrees) = 0.707)
-	return dotProduct > 0.707f;
+		// Check if the player is within the 45-degree cone (cos(45 degrees) = 0.707)
+		return dotProduct > 0.707f;
+	}
+	return false;
 }
 
 void SetVisionConeColor(bool isPlayerInCone) {
