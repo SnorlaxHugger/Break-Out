@@ -139,7 +139,7 @@ void EditInit()
 	if(currentLevel == 1)
 		LoadNewMap("Assets/Maps/map1.txt");
 	else if (currentLevel == 2)
-			LoadNewMap("Assets/Maps/map2.txt");\
+			LoadNewMap("Assets/Maps/map2.txt");
 	else if (currentLevel == 3)
 		LoadNewMap("Assets/Maps/map3.txt");
 }
@@ -241,13 +241,6 @@ void EditUpdate()
 			else
 				AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
-			// tutorial button 
-			std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
-			if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
-				AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
-
 			// exit button 
 			std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
 			if (IsAreaHovered_TopLeft(exit_button, mouseX, mouseY))
@@ -273,9 +266,6 @@ void EditUpdate()
 				RestartState(EditInit, EditUpdate, EditExit);
 			}
 
-			//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
-				// todo - add how to play  prob a gif?
-
 			if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
 				ChangeState(GameInit, GameUpdate, GameExit);
 
@@ -297,13 +287,6 @@ void EditUpdate()
 				AEGfxPrint(Font, "Restart Game", -0.81f, 0.11f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
 			else
 				AEGfxPrint(Font, "Restart Game", -0.8f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
-
-			// tutorial button 
-			std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.8f, -0.15f, 0.7f);
-			if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
-				AEGfxPrint(Font, "How To Play", -0.8f, -0.14f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-			else
-				AEGfxPrint(Font, "How To Play", -0.8f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
 
 			// exit button 
 			std::pair<AEVec2, AEVec2> exit_button = Normalised_to_WorldCoordinate(-0.8f, -0.40f, 0.7f);
@@ -330,9 +313,6 @@ void EditUpdate()
 				RestartState(EditInit, EditUpdate, EditExit);
 			}
 
-			//if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
-				// todo - add how to play  prob a gif?
-
 			if (IsAreaClicked_TopLeft(exit_button, mouseX, mouseY))
 				ChangeState(MenuInit, MenuUpdate, MenuExit);
 
@@ -350,9 +330,6 @@ void EditUpdate()
 				spotlight_radius = -1.f;
 				for (Entity* e : entity_manager->entities)
 					e->exposed = true;
-
-				//for (deadEntity* e : entity_manager->dead_entities)
-				//	e->exposed = true;
 			}
 			else
 			{
@@ -364,18 +341,10 @@ void EditUpdate()
 					else
 						e->exposed = false;
 				}
-
-				//for (deadEntity* e : entity_manager->dead_entities)
-				//{
-				//	if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
-				//		e->exposed = true;
-				//	else
-				//		e->exposed = false;
-				//}
 			}
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			PlayerControl(currentMap);
+			PlayerControl(currentMap,entity_manager,graph);
 			sprite_manager->handlePlayer(dt);
 
 			if (enable_aggro)
@@ -533,7 +502,7 @@ void EditUpdate()
 					playerPos = entity_manager->getplayer()->pos;
 
 				LoadNewMap("Assets/Maps/map3.txt");
-				currentLevel = 2;
+				currentLevel = 3;
 
 				graph->readFromFile();
 				entity_manager->readFromFile();
@@ -568,7 +537,7 @@ void EditUpdate()
 				// Add the entity at the calculated snapped position
 				//entity_manager->add(1, false, false, { snappedCenterX, snappedCenterY }, SetRotation(LEFT));
 
-				entity_manager->add(1, false, false, { mouseX - 800.f, -(mouseY - 450.f) }, SetRotation(LEFT));
+				entity_manager->add(1, false, false, { mouseX - 800.f, -(mouseY - 450.f) }, GetAngleFromDirection(LEFT));
 			}
 			if (AEInputCheckTriggered(AEVK_C) && !hasCCTV) {
 				hasCCTV = true;
@@ -612,9 +581,6 @@ void EditExit()
 	graph->visible = false;
 	delete graph;
 
-	//for (Entity* entities : entity_manager->entities) {
-	//	entity_manager->kill(entities->id);
-	//}
 	entity_manager->saveToFile();
 	delete entity_manager;
 
