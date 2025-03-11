@@ -1025,7 +1025,7 @@ void GameUpdate()
 						//new hiding system 
 						if (AEInputCheckReleased(AEVK_E))
 						{
-							UseVent(vent_pair1, screwdriver, screwdriver_state);
+							//UseVent(vent_pair1, screwdriver, screwdriver_state);
 							hiding(box1);
 						}
 
