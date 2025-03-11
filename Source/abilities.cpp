@@ -19,7 +19,10 @@ void UseVent(Vent& vent, Ability_Item& item)
 			player->pos.y = vent.position1.y;
 			// make item mesh disappear but have aceess on this particular item
 			vent.in_use = true;
-			
+			item.scale = 0.f;
+			item.in_use = false;
+			inventoryItem->isPickedUp = false; //reset that item status
+			inventoryMessage = "Inventory: Empty";
 		}
 
 
@@ -29,7 +32,10 @@ void UseVent(Vent& vent, Ability_Item& item)
 			player->pos.y = vent.position2.y;
 			// make mesh disappear but have aceess on this particular item
 			vent.in_use = true;
-			
+			item.scale = 0.f;
+			item.in_use = false; 
+			inventoryItem->isPickedUp = false; //reset that item status
+			inventoryMessage = "Inventory: Empty";
 		}
 	}
 
