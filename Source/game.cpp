@@ -232,13 +232,15 @@ void GameInit()
 
 	// ASK CLEMENT FOR THIS 
 	entity_manager->add_deadEntity("vent1", vents[0].position1.x, vents[0].position1.y, VENT, 0, false, vents[0].position2);
-	entity_manager->add_deadEntity("vent2", vents[1].position1.x, vents[1].position1.y, VENT, 0, false, vents[1].position2);
-	//entity_manager->add_deadEntity("vent3", vents2[0].position1.x, vents2[0].position1.y, VENT, 0, false, vents2[0].position2);
-	//entity_manager->add_deadEntity("vent4", vents2[1].position1.x, vents2[1].position1.y, VENT, 0, false, vents2[1].position2);
+	entity_manager->add_deadEntity("vent2", vents[1].position2.x, vents[1].position2.y, VENT, 0, false, vents[1].position1);
+	entity_manager->add_deadEntity("vent3", vents[2].position1.x, vents[2].position1.y, VENT, 0, false, vents[2].position2);
+	entity_manager->add_deadEntity("vent4", vents[3].position1.x, vents[3].position1.y, VENT, 0, false, vents[3].position2);
 	entity_manager->add_deadEntity("chest", chest.position.x, chest.position.y, CHEST, 0);
 	entity_manager->add_deadEntity("box", box.position.x, box.position.y, BOX, 0);
 	entity_manager->add_deadEntity("screwdriver1", screwdriver[0].position.x, screwdriver[0].position.y, MISC, 0);
 	entity_manager->add_deadEntity("screwdriver2", screwdriver[1].position.x, screwdriver[1].position.y, MISC, 0);
+	entity_manager->add_deadEntity("screwdriver3", screwdriver[2].position.x, screwdriver[2].position.y, MISC, 0);
+	entity_manager->add_deadEntity("screwdriver4", screwdriver[3].position.x, screwdriver[3].position.y, MISC, 0);
 	// need to add vents, screwdriver, towel, box/chest for each level?
 
 	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY, &redKey, true);
@@ -517,7 +519,7 @@ void GameUpdate()
 
 						case VENT:
 						{
-							int i = 0;
+							int i = -1;
 							if (currentLevel == 1)
 							{
 								if (e->strID == "vent1")
@@ -578,26 +580,26 @@ void GameUpdate()
 							{
 
 								if (e->strID == "vent3")
-									i = 0;
+									i = 3;
 								if (e->strID == "vent4")
-									i = 1;
+									i = 4;
 
 								//vent 1 mesh
 								AEMtx33 scale, translate, transform;
 
 								AEMtx33Identity(&transform);
-								AEMtx33Scale(&scale, vents2[i].scale, vents2[i].scale);
-								AEMtx33Trans(&translate, vents2[i].position1.x, vents2[i].position1.y);
+								AEMtx33Scale(&scale, vents[i].scale, vents[i].scale);
+								AEMtx33Trans(&translate, vents[i].position1.x, vents[i].position1.y);
 
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
 
-								if (vents2[i].in_use == false)
+								if (vents[i].in_use == false)
 								{
 									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
 								}
 
-								else if (vents2[i].in_use == true)
+								else if (vents[i].in_use == true)
 								{
 									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 								}
@@ -610,17 +612,17 @@ void GameUpdate()
 
 								scale, translate, transform; //to store the resultant matrices
 								AEMtx33Identity(&transform);
-								AEMtx33Scale(&scale, vents2[i].scale, vents2[i].scale);
-								AEMtx33Trans(&translate, vents2[i].position2.x, vents2[i].position2.y);
+								AEMtx33Scale(&scale, vents[i].scale, vents[i].scale);
+								AEMtx33Trans(&translate, vents[i].position2.x, vents[i].position2.y);
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
 
-								if (vents2[i].in_use == false)
+								if (vents[i].in_use == false)
 								{
 									AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
 								}
 
-								else if (vents2[i].in_use == true)
+								else if (vents[i].in_use == true)
 								{
 									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 								}
@@ -698,14 +700,17 @@ void GameUpdate()
 
 						case MISC:
 						{
+							int i = -1;
 							if (currentLevel == 1)
 							{
-								int i = 0;
 								if (e->strID == "screwdriver1")
 									i = 0;
 								if (e->strID == "screwdriver2")
 									i = 1;
-
+								if (i < 0)
+								{
+									break;
+								}
 								//screwdriver mesh
 								AEMtx33 scale, translate, transform;
 								AEMtx33Identity(&transform);
@@ -722,17 +727,19 @@ void GameUpdate()
 
 							else if (currentLevel == 2)
 							{
-								int i = 0;
-								if (e->strID == "screw3")
-									i = 0;
-								if (e->strID == "screw4")
-									i = 1;
-
+								if (e->strID == "screwdriver3")
+									i = 2;
+								if (e->strID == "screwdriver4")
+									i = 3;
+								if (i < 0)
+								{
+									break;
+								}
 								//screwdriver mesh
 								AEMtx33 scale, translate, transform;
 								AEMtx33Identity(&transform);
-								AEMtx33Scale(&scale, screwdriver2[i].scale, screwdriver2[i].scale);
-								AEMtx33Trans(&translate, screwdriver2[i].position.x, screwdriver2[i].position.y);
+								AEMtx33Scale(&scale, screwdriver[i].scale, screwdriver[i].scale);
+								AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
 								//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
@@ -1191,11 +1198,6 @@ void GameUpdate()
 								screwdriver[i].in_use = true;
 							}
 	
-							if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver2[i].position, screwdriver[i].scale, screwdriver[i].scale) && inventoryItem == nullptr)
-							{
-								PickUpItem(screwDriver, screwdriver2[i].position.x, screwdriver2[i].position.y, screwdriver2[i].scale, entity_manager);
-								screwdriver2[i].in_use = true;
-							}
 						}
 
 						// when drop screwdriver gone, when it out of fist range gone also
@@ -1205,7 +1207,7 @@ void GameUpdate()
 							//new hiding system 
 							if (AEInputCheckTriggered(AEVK_E))
 							{
-								for (int i = 0; i < MAX_VENTS; ++i)
+								for (int i = 0; i < 2; ++i)
 								{
 									UseVent(vents[i], screwdriver[i], entity_manager);
 									//cover_cctv(towel[i]);
@@ -1221,12 +1223,13 @@ void GameUpdate()
 							//new hiding system 
 							if (AEInputCheckTriggered(AEVK_E))
 							{
-								for (int i = 0; i < MAX_VENTS; ++i)
+								for (int i = 2; i < MAX_VENTS; ++i)
 								{
-									UseVent(vents2[i], screwdriver2[i], entity_manager);
+									UseVent(vents[i], screwdriver[i], entity_manager);
 								}
 							}
 						}
+	
 	
 						// if you have the key and press G, you drop the key at ur feet
 						if (AEInputCheckTriggered(AEVK_G))
@@ -1235,7 +1238,6 @@ void GameUpdate()
 							for (int i = 0; i < MAX_OBJECT; ++i)
 							{
 								drop_ability_item(screwdriver[i]);
-								drop_ability_item(screwdriver2[i]);
 							}
 	
 						}

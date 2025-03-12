@@ -20,13 +20,11 @@ struct Object {
 };
 
 //vent array
-const int MAX_VENTS = 2;  // 4 vent in game
+const int MAX_VENTS = 4;  // 4 vent in game
 extern Vent vents[MAX_VENTS];
-extern Vent vents2[MAX_VENTS];
 
-const int MAX_OBJECT = 2;  // 4 vent in game
+const int MAX_OBJECT = 4;  // 4 item in game
 extern Ability_Item screwdriver[MAX_OBJECT];
-extern Ability_Item screwdriver2[MAX_OBJECT];
 extern Ability_Item towels[MAX_OBJECT];
 
 extern Object chest;

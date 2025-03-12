@@ -8,26 +8,25 @@ Vent vents[MAX_VENTS] = {
 	  {TILE_SIZE * 2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 8 - TILE_SIZE / 2.f - 2.f},
 	  false },
 
-	  // Vent 2
-	  { {TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
+	 // Vent 2
+	 { {TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
 		TILE_SIZE,
 		{TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
-		false }
-};
+		false },
 
-Vent vents2[MAX_VENTS] = {
-	// Vent 1
-	{ {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
+	 // Vent 3
+	 {{TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
 	  TILE_SIZE,
 	  {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 5 - TILE_SIZE / 2.f - 2.f},
 	  false },
 
-	  // Vent 2
-	  { {TILE_SIZE * 5 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
+	  // Vent 4
+	 {{TILE_SIZE * 6 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
 		TILE_SIZE,
-		{TILE_SIZE * 4 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
+		{TILE_SIZE * 8 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
 		false }
 };
+
 
 //{ X-axis, Y-axis, scale,in_use}
 Ability_Item screwdriver[MAX_OBJECT] = {
@@ -35,16 +34,13 @@ Ability_Item screwdriver[MAX_OBJECT] = {
 	{ TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f ,TILE_SIZE, false},
 
 	//screwdriver 2
-	{ TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 0 - TILE_SIZE / 2.f ,TILE_SIZE, false }
-};
+	{ TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 0 - TILE_SIZE / 2.f ,TILE_SIZE, false },
+	
+	//screwdriver 3 
+	{ TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f ,TILE_SIZE, false},
 
-//{ X-axis, Y-axis, scale,in_use}
-Ability_Item screwdriver2[MAX_OBJECT] = {
-	//screwdriver 1
-	{ TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * -1 - TILE_SIZE / 2.f ,TILE_SIZE, false},
-
-	//screwdriver 2
-	{ TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * -2 - TILE_SIZE / 2.f ,TILE_SIZE, false }
+	//screwdriver 4
+	{ TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * 6 - TILE_SIZE / 2.f ,TILE_SIZE, false }
 };
 
 Ability_Item towels[MAX_OBJECT] = {
@@ -143,9 +139,9 @@ void resetAbility()
 	for (int i = 0; i < MAX_VENTS; ++i)
 	{
 		vents[i].in_use = false;
-		vents2[i].in_use = false;
-		screwdriver[i].position = { TILE_SIZE * -4 - TILE_SIZE / 2.f, TILE_SIZE * 4 - TILE_SIZE / 2.f };
-		screwdriver2[i].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 0 - TILE_SIZE / 2.f };
-
+		screwdriver[0].position = { TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f };
+		screwdriver[1].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f, TILE_SIZE * 0 - TILE_SIZE / 2.f};
+		screwdriver[2].position = { TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f};
+		screwdriver[3].position = { TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * 6 - TILE_SIZE / 2.f };
 	}
 }
