@@ -36,12 +36,25 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
 
             // Check for collisions with walls or obstacles
             if (cell == '#' || cell == 'C' ) {
-                return false; // Can't move into a wall
+                //return false; // Can't move into a wall
             }
 
-            if (cell == 'B' || cell == 'V')
-            {
-                return true;
+            //if (cell == 'B' || cell == 'V')
+            //{
+            //    return true;
+            //}
+
+            // Check for level transitions
+            if (cell == 'E') {
+                if (currentLevel == 1) {
+                    LoadNewMap("Assets/Maps/map2.txt");
+                    currentLevel = 2;
+                }
+                else if (currentLevel == 2) {
+                    //LoadNewMap("Assets/Maps/map3.txt");
+                    hasGameEnd = true; // Game ends
+
+                }
             }
 
             // Check for closed doors (level 1)
@@ -66,18 +79,6 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
                     return false; // Can't move through blue door when closed
                 }
             }
-        }
-    }
-
-    // Check for level transitions
-    if (map->map[static_cast<int>(newPosX / TILE_SIZE)][MAP_HEIGHT - 1 - static_cast<int>(newPosY / TILE_SIZE)] == 'E') {
-        if (currentLevel == 1) {
-            LoadNewMap("Assets/Maps/map2.txt");
-            currentLevel = 2;
-        }
-        else if (currentLevel == 2) {
-            LoadNewMap("Assets/Maps/map3.txt");
-            currentLevel = 3;
         }
     }
 
