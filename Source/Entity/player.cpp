@@ -34,7 +34,7 @@ void DrawPlayerPosition(AEGfxVertexList* circleMesh, AEMtx33* circleTransforms) 
 }
 
 
-void PlayerControl(const Map* map) {
+void PlayerControl(const Map* map, Entity_Manager* entitymanager, Graph* graph) {
 	f32 speedDelta = 200.f;
 	f32 dt = (f32)AEFrameRateControllerGetFrameTime();
 	// Calculate potential movement in each direction
@@ -49,7 +49,7 @@ void PlayerControl(const Map* map) {
 	}
 
 	// Check for collisions before moving
-    if (CanMove(map, deltaX, deltaY)) {
+    if (CanMove(map, deltaX, deltaY, entitymanager, graph)) {
         // No collision, update player position
         player->pos.x += deltaX;
         player->pos.y += deltaY;
