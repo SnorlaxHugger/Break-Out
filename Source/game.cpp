@@ -526,6 +526,10 @@ void GameUpdate()
 									i = 0;
 								if (e->strID == "vent2")
 									i = 1;
+								if (i < 0)
+								{
+									break;
+								}
 
 								//vent 1 mesh
 								AEMtx33 scale, translate, transform;
@@ -580,10 +584,14 @@ void GameUpdate()
 							{
 
 								if (e->strID == "vent3")
-									i = 3;
+									i = 2;
 								if (e->strID == "vent4")
-									i = 4;
+									i = 3;
 
+								if (i < 0)
+								{
+									break;
+								}
 								//vent 1 mesh
 								AEMtx33 scale, translate, transform;
 
