@@ -5,6 +5,7 @@
 Vent add_vents[MAX_VENTS];
 Ability_Item add_screw[MAX_OBJECT];
 
+
 //Entity* player
 //player -> pos.x
 void UseVent(Vent& vent, Ability_Item& item)
@@ -48,11 +49,10 @@ void hiding(Object& chest)
 		if (chest.in_use == false)
 		{
 			chest.in_use = true;				//chest is now in use
-			
 			player->pos.x = chest.position.x;	//player is inside chest
 			player->pos.y = chest.position.y;	//player is inside chest
 			
-			//// or the detection is turned off?
+			
 			return;
 		}
 	}	
@@ -61,11 +61,8 @@ void hiding(Object& chest)
 	if (chest.in_use == true)
 	{
 		chest.in_use = false;						  //chest can be used again
-		
 		player->pos.x = chest.position.x;			  //return player to infront of the chest
 		player->pos.y = chest.position.y - TILE_SIZE; //return player to infront of the chest
-
-
 
 		return;
 	}

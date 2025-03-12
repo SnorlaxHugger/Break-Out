@@ -42,7 +42,7 @@ public:
 	}
 };
 
-enum deadEntityType {VENT, BOX, KEY, DOOR, MISC};
+enum deadEntityType {VENT, CHEST, BOX, KEY, DOOR, MISC};
 
 class deadEntity {  // might remove
 public:

@@ -118,7 +118,7 @@ namespace {
 	bool areYouSure = false;
 	bool lose2touch = false;
 	bool tutorial = false;
-	bool isPlayerExpose = true;
+	extern bool isPlayerExpose = true;
 }
 
 // pls put into utils in future
@@ -289,7 +289,8 @@ void GameInit()
 	entity_manager->add_deadEntity("vent2", vents[1].position1.x, vents[1].position1.y, VENT, 0, false, vents[1].position2);
 	entity_manager->add_deadEntity("vent1", vents2[0].position1.x, vents2[0].position1.y, VENT, 0, false, vents2[0].position2);
 	entity_manager->add_deadEntity("vent2", vents2[1].position1.x, vents2[1].position1.y, VENT, 0, false, vents2[1].position2);
-	entity_manager->add_deadEntity("box", chest.position.x, chest.position.y, BOX, 0);
+	entity_manager->add_deadEntity("chest", chest.position.x, chest.position.y, CHEST, 0);
+	entity_manager->add_deadEntity("box", box.position.x, box.position.y, BOX, 0);
 	entity_manager->add_deadEntity("screwdriver", screwdriver[0].position.x, screwdriver[0].position.y, MISC, 0);
 	// need to add vents, screwdriver, towel, box/chest for each level?
 
@@ -684,7 +685,7 @@ void GameUpdate()
 							break;
 						}
 
-						case BOX:
+						case CHEST:
 						{
 							if (currentLevel == 1)
 							{
@@ -720,6 +721,14 @@ void GameUpdate()
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
 
+							break;
+						}
+
+
+						case BOX:
+						{
+							
+
 
 								AEMtx33 scale, translate, transform; //to store the resultant matrices
 								AEMtx33Identity(&transform);
@@ -741,8 +750,11 @@ void GameUpdate()
 						{
 							if (currentLevel == 1)
 							{
-								for (int i = 0; i < MAX_OBJECT; i++)
-								{
+								int i = 0;
+								if (e->strID == "screw1")
+									i = 0;
+								if (e->strID == "screw2")
+									i = 1;
 
 									//screwdriver mesh
 									AEMtx33 scale, translate, transform;
@@ -756,13 +768,15 @@ void GameUpdate()
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-								}
 							}
 
 							if (currentLevel == 2)
 							{
-								for (int i = 0; i < MAX_OBJECT; i++)
-								{
+								int i = 0;
+								if (e->strID == "screw3")
+									i = 0;
+								if (e->strID == "screw4")
+									i = 1;
 
 									//screwdriver mesh
 									AEMtx33 scale, translate, transform;
@@ -776,7 +790,7 @@ void GameUpdate()
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-								}
+								
 							}
 
 							break;
@@ -1244,6 +1258,9 @@ void GameUpdate()
 						// first vent on the right has no color
 						// when drop screwdriver gone, when it out of fist range gone also
 						//chest on the right 
+
+
+						player->exposed = chest.in_use;
 	
 						if (currentLevel == 1)
 						{
