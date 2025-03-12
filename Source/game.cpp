@@ -111,7 +111,7 @@ namespace {
 
 	f64 dt = 0.f;
 
-	f32 doorDetectionArea = 15.0f;
+	f32 doorDetectionArea = TILE_SIZE / 2.f;
 
 	////////////////////////////////////// for testing //////////////////////////////////////////
 	bool disable_spotlight = false;
@@ -468,6 +468,7 @@ void GameUpdate()
 					currentLevel = 1;
 					graph->readFromFile();
 					entity_manager->readFromFile();
+					resetItem();
 
 					RestartState(GameInit, GameUpdate, GameExit);
 				}

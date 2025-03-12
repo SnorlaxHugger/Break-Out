@@ -242,3 +242,68 @@ void UnlockDoor(Item& item, Door& door) {
 		DoorMessage = "Invalid key for " + door.name;
 	}
 }
+
+void resetItem() {
+	if (currentLevel == 1) {
+
+		//reset pickup status and pos
+		redKey.isPickedUp = false;
+		redKey.pos = { -626.f, 226.f };
+		redKey.scale = 50.f;
+
+		greenKey.isPickedUp = false;
+		greenKey.pos = { 173.f, -373.f };
+		greenKey.scale = 50.f;
+
+		//reset door status
+		redDoor.isOpen = false;
+		greenDoor.isOpen = false;
+	}
+
+	if (currentLevel == 2) {
+
+		//reset level 1
+		// keys
+		//reset pickup status and pos
+		redKey.isPickedUp = false;
+		redKey.pos = { -626.f, 226.f };
+		redKey.scale = 50.f;
+
+		greenKey.isPickedUp = false;
+		greenKey.pos = { 173.f, -373.f };
+		greenKey.scale = 50.f;
+
+		//doors
+		//reset door status
+		redDoor.isOpen = false;
+		greenDoor.isOpen = false;
+
+
+
+		//reset level 2
+		//keys
+		blueKey.isPickedUp = false;
+		blueKey.pos = { 723.f, 72.f };
+		blueKey.scale = 50.f;
+
+		orangeKey.isPickedUp = false;
+		orangeKey.pos = { 723.f, 378.f };
+		orangeKey.scale = 50.f;
+
+		yellowKey.isPickedUp = false;
+		yellowKey.pos = { -727.f, 375.f };
+		yellowKey.scale = 50.f;
+
+		//reset door status
+		//doors
+		blueDoor.isOpen = false;
+		orangeDoor.isOpen = false;
+		yellowDoor.isOpen = false;
+
+	}
+
+	inventoryItem = nullptr; //reset inventory
+	inventoryMessage = "Inventory: Empty";
+	DoorMessage = "Door Status: Locked ";
+
+}
