@@ -20,7 +20,7 @@ struct Object {
 };
 
 //vent array
-const int MAX_VENTS = 4;  // 4 vent in game
+const int MAX_VENTS = 2;  // 4 vent in game
 extern Vent add_vents[MAX_VENTS];    
 
 const int MAX_OBJECT = 4;  // 4 vent in game
@@ -29,3 +29,4 @@ extern Ability_Item add_screw[MAX_OBJECT];
 void UseVent(Vent& vent, Ability_Item& item);
 void hiding(Object& chest);
 void drop_ability_item(Ability_Item& item);
+void cover_cctv(Object& towel);

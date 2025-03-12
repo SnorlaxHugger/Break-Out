@@ -69,6 +69,7 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
         }
     }
 
+
     // Check for level transitions
     if (map->map[static_cast<int>(newPosX / TILE_SIZE)][MAP_HEIGHT - 1 - static_cast<int>(newPosY / TILE_SIZE)] == 'E') {
         if (currentLevel == 1) {

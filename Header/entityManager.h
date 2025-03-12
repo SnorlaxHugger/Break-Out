@@ -48,13 +48,14 @@ class deadEntity {  // might remove
 public:
 	std::string strID;
 	AEVec2 pos; // XY pos ( 0,0 ) being center
+	AEVec2 pos2; // specifically for vents
 	bool exposed;
 	deadEntityType type;
 	bool iskey;
 	struct Item* item;
 	bool pickedup;
 
-	deadEntity(std::string const& strID, AEVec2 pos, bool exposed, deadEntityType type, Item* item, bool iskey = false, bool pickedup = false) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type }, item{ item }, iskey{ iskey }, pickedup { pickedup } {};
+	deadEntity(std::string const& strID, AEVec2 pos, bool exposed, deadEntityType type, Item* item, bool iskey = false, bool pickedup = false, AEVec2 pos2 = { 0,0 }) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type }, item{ item }, iskey{ iskey }, pickedup{ pickedup }, pos2{ pos2 }  {};
 };
 
 class Entity_Manager {
@@ -103,13 +104,13 @@ public:
 		return en->id;
 	}
 
-	void add_deadEntity(std::string strID, f32 x, f32 y, deadEntityType type, Item* item, bool iskey = false)
+	void add_deadEntity(std::string strID, f32 x, f32 y, deadEntityType type, Item* item, bool iskey = false, AEVec2 pos2 = { 0,0 })
 	{
 		for (deadEntity* e: dead_entities)
 			if (e->strID == strID) // means alr exist
 				return;
 
-		deadEntity* newDeadEntity = new deadEntity(strID, { x,y }, false, type, item, iskey);
+		deadEntity* newDeadEntity = new deadEntity(strID, { x,y }, false, type, item, iskey, false, pos2);
 		dead_entities.push_back(newDeadEntity);
 	}
 

@@ -37,8 +37,8 @@
 
 
 
-	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER };
-	Item towel = { "Towel", false ,ITEM_TOWEL };
+	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER, TILE_SIZE * -4 - TILE_SIZE / 2.f, TILE_SIZE * 4 - TILE_SIZE / 2.f,TILE_SIZE};
+	Item towel = { "Towel", false ,ITEM_TOWEL ,TILE_SIZE};
 
 
 

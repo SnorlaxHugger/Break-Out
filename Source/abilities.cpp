@@ -17,12 +17,10 @@ void UseVent(Vent& vent, Ability_Item& item)
 		{
 			player->pos.x = vent.position1.x;
 			player->pos.y = vent.position1.y;
-			// make item mesh disappear but have aceess on this particular item
 			vent.in_use = true;
 			item.scale = 0.f;
 			item.in_use = false;
-			inventoryItem->isPickedUp = false; //reset that item status
-			inventoryMessage = "Inventory: Empty";
+			//ask kervin to drop the item.
 		}
 
 
@@ -30,12 +28,9 @@ void UseVent(Vent& vent, Ability_Item& item)
 		{
 			player->pos.x = vent.position2.x;
 			player->pos.y = vent.position2.y;
-			// make mesh disappear but have aceess on this particular item
 			vent.in_use = true;
 			item.scale = 0.f;
 			item.in_use = false; 
-			inventoryItem->isPickedUp = false; //reset that item status
-			inventoryMessage = "Inventory: Empty";
 		}
 	}
 
@@ -53,10 +48,11 @@ void hiding(Object& chest)
 		if (chest.in_use == false)
 		{
 			chest.in_use = true;				//chest is now in use
-			player->radius = 0.f;				//player goes "inside chest"
-			// just dont draw
+			
 			player->pos.x = chest.position.x;	//player is inside chest
 			player->pos.y = chest.position.y;	//player is inside chest
+			
+			//// or the detection is turned off?
 			return;
 		}
 	}	
@@ -64,10 +60,13 @@ void hiding(Object& chest)
 
 	if (chest.in_use == true)
 	{
-		chest.in_use = false;						 //chest can be used again
-		player->radius = 10.f;					 //give back original size (how to get it from player.radius)
-		player->pos.x = chest.position.x;			 //return player to infront of the chest
+		chest.in_use = false;						  //chest can be used again
+		
+		player->pos.x = chest.position.x;			  //return player to infront of the chest
 		player->pos.y = chest.position.y - TILE_SIZE; //return player to infront of the chest
+
+
+
 		return;
 	}
 }
@@ -80,6 +79,19 @@ void drop_ability_item(Ability_Item& item)
 		item.position.x = player->pos.x;
 		item.position.y = player->pos.y;
 		item.scale = TILE_SIZE;
+	
 	}
 	
+}
+
+void cover_cctv(Object& towel)
+{
+
+	if (AETestRectToRect(&player->pos, player->radius, player->radius, &towel.position, towel.scale, towel.scale))
+	{
+		towel.in_use == true;
+		// towel is dropped and place on cctv
+		// disable cam here; 
+
+	}
 }
