@@ -37,9 +37,10 @@
 
 
 
-	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER, add_screw[0].position,TILE_SIZE};
+	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER, 0,TILE_SIZE};
+	//Item screwDriver2 = { "Screw Driver", false ,ITEM_SCREWDRIVER, screwdriver->position,TILE_SIZE };
 
-	Item towel = { "Towel", false ,ITEM_TOWEL ,TILE_SIZE};
+	Item towel = { "Towel", false ,ITEM_TOWEL ,towels->position,TILE_SIZE};
 
 
 

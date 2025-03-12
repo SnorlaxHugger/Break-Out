@@ -1,14 +1,62 @@
 #include "pch.h"
 
-//vent array
-//const int MAX_VENTS = 8;  // 8 vent in game
-Vent add_vents[MAX_VENTS];
-Ability_Item add_screw[MAX_OBJECT];
+//{ X-axis, Y-axis, scale , X-axis of 2nd vent, Y-axis of 2nd vent}
+Vent vents[MAX_VENTS] = {
+	// Vent 1
+	{ {TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 8 - TILE_SIZE / 2.f - 2.f},
+	  TILE_SIZE,
+	  {TILE_SIZE * 2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 8 - TILE_SIZE / 2.f - 2.f},
+	  false },
+
+	  // Vent 2
+	  { {TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
+		TILE_SIZE,
+		{TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
+		false }
+};
+
+Vent vents2[MAX_VENTS] = {
+	// Vent 1
+	{ {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
+	  TILE_SIZE,
+	  {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 5 - TILE_SIZE / 2.f - 2.f},
+	  false },
+
+	  // Vent 2
+	  { {TILE_SIZE * 5 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
+		TILE_SIZE,
+		{TILE_SIZE * 4 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
+		false }
+};
+
+//{ X-axis, Y-axis, scale,in_use}
+Ability_Item screwdriver[MAX_OBJECT] = {
+	//screwdriver 1
+	{ TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f ,TILE_SIZE, false},
+
+	//screwdriver 2
+	{ TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 0 - TILE_SIZE / 2.f ,TILE_SIZE, false }
+};
+
+//{ X-axis, Y-axis, scale,in_use}
+Ability_Item screwdriver2[MAX_OBJECT] = {
+	//screwdriver 1
+	{ TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * -1 - TILE_SIZE / 2.f ,TILE_SIZE, false},
+
+	//screwdriver 2
+	{ TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * -2 - TILE_SIZE / 2.f ,TILE_SIZE, false }
+};
+
+Ability_Item towels[MAX_OBJECT] = {
+	TILE_SIZE * 0.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 0.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false
+};
+
+// to add: Object name_here { X-axis, Y-axis, scale,in_use}
+Object chest = { TILE_SIZE * -7.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 2.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false };
+Object box = { TILE_SIZE * 13.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false };
 
 
-//Entity* player
-//player -> pos.x
-void UseVent(Vent& vent, Ability_Item& item)
+void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
 {
 	UNREFERENCED_PARAMETER(vent); 
 
@@ -19,9 +67,9 @@ void UseVent(Vent& vent, Ability_Item& item)
 			player->pos.x = vent.position1.x;
 			player->pos.y = vent.position1.y;
 			vent.in_use = true;
-			item.scale = 0.f;
 			item.in_use = false;
-			//ask kervin to drop the item.
+			item.scale = 0.f;
+			DropItem(entity_manager);
 		}
 
 
@@ -30,8 +78,9 @@ void UseVent(Vent& vent, Ability_Item& item)
 			player->pos.x = vent.position2.x;
 			player->pos.y = vent.position2.y;
 			vent.in_use = true;
-			item.scale = 0.f;
 			item.in_use = false; 
+			item.scale = 0.f;
+			DropItem(entity_manager);
 		}
 	}
 
@@ -39,30 +88,26 @@ void UseVent(Vent& vent, Ability_Item& item)
 }
 
 
-
-void hiding(Object& chest)
+void hiding(Object& object)
 {
-	AEVec2 Player_XY = { player->pos.x, player->pos.y };
-	AEVec2 chest_XY = {  chest.position.x, chest.position.y };
-	if (AETestRectToRect(&Player_XY, player->radius, player->radius, &chest_XY, chest.scale, chest.scale))
+	if (AETestRectToRect(&player->pos, player->radius, player->radius, &object.position, object.scale, object.scale))
 	{
-		if (chest.in_use == false)
+		if (object.in_use == false)
 		{
-			chest.in_use = true;				//chest is now in use
-			player->pos.x = chest.position.x;	//player is inside chest
-			player->pos.y = chest.position.y;	//player is inside chest
+			object.in_use = true;				//chest is now in use
+			player->pos.x = object.position.x;	//player is inside chest
+			player->pos.y = object.position.y;	//player is inside chest
 			
 			
 			return;
 		}
 	}	
 
-
-	if (chest.in_use == true)
+	if (object.in_use == true)
 	{
-		chest.in_use = false;						  //chest can be used again
-		player->pos.x = chest.position.x;			  //return player to infront of the chest
-		player->pos.y = chest.position.y - TILE_SIZE; //return player to infront of the chest
+		object.in_use = false;						  //chest can be used again
+		player->pos.x = object.position.x;			  //return player to infront of the chest
+		player->pos.y = object.position.y;			  //return player to infront of the chest
 
 		return;
 	}
@@ -89,6 +134,18 @@ void cover_cctv(Object& towel)
 		towel.in_use == true;
 		// towel is dropped and place on cctv
 		// disable cam here; 
+
+	}
+}
+
+void resetAbility()
+{
+	for (int i = 0; i < MAX_VENTS; ++i)
+	{
+		vents[i].in_use = false;
+		vents2[i].in_use = false;
+		screwdriver[i].position = { TILE_SIZE * -4 - TILE_SIZE / 2.f, TILE_SIZE * 4 - TILE_SIZE / 2.f };
+		screwdriver2[i].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 0 - TILE_SIZE / 2.f };
 
 	}
 }

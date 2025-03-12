@@ -21,13 +21,19 @@ struct Object {
 
 //vent array
 const int MAX_VENTS = 2;  // 4 vent in game
-extern Vent add_vents[MAX_VENTS];    
+extern Vent vents[MAX_VENTS];
+extern Vent vents2[MAX_VENTS];
 
-const int MAX_OBJECT = 4;  // 4 vent in game
-extern Ability_Item add_screw[MAX_OBJECT];
+const int MAX_OBJECT = 2;  // 4 vent in game
+extern Ability_Item screwdriver[MAX_OBJECT];
+extern Ability_Item screwdriver2[MAX_OBJECT];
+extern Ability_Item towels[MAX_OBJECT];
 
+extern Object chest;
+extern Object box;
 
-void UseVent(Vent& vent, Ability_Item& item);
+void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager);
 void hiding(Object& chest);
 void drop_ability_item(Ability_Item& item);
 void cover_cctv(Object& towel);
+void resetAbility();

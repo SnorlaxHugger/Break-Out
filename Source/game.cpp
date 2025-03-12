@@ -13,60 +13,6 @@ namespace {
 	//Entity* player;
 	soundManager* sound_manager;
 
-	//{ X-axis, Y-axis, scale , X-axis of 2nd vent, Y-axis of 2nd vent}
-	Vent vents[MAX_VENTS] = {
-		// Vent 1
-		{ {TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 8 - TILE_SIZE / 2.f - 2.f},
-		  TILE_SIZE,
-		  {TILE_SIZE * 2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 8 - TILE_SIZE / 2.f - 2.f},
-		  false },
-
-		  // Vent 2
-		  { {TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
-			TILE_SIZE,
-			{TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
-			false }
-	};
-
-	//{ X-axis, Y-axis, scale,in_use}
-	extern Ability_Item screwdriver[MAX_OBJECT] = {
-		//screwdriver 1
-		{ TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f ,TILE_SIZE, false},
-
-		//screwdriver 2
-		{ TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 0 - TILE_SIZE / 2.f ,TILE_SIZE, false }
-	};
-
-	Vent vents2[MAX_VENTS] = {
-		// Vent 1
-		{ {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
-		  TILE_SIZE,
-		  {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 5 - TILE_SIZE / 2.f - 2.f},
-		  false },
-
-		  // Vent 2
-		  { {TILE_SIZE * 5 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
-			TILE_SIZE,
-			{TILE_SIZE * 4 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
-			false }
-	};
-
-	//{ X-axis, Y-axis, scale,in_use}
-	extern Ability_Item screwdriver2[MAX_OBJECT] = {
-		//screwdriver 1
-		{ TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * -1 - TILE_SIZE / 2.f ,TILE_SIZE, false},
-
-		//screwdriver 2
-		{ TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * -5 - TILE_SIZE / 2.f ,TILE_SIZE, false }
-	};
-
-	// to add: Object name_here { X-axis, Y-axis, scale,in_use}
-	extern Object chest = { TILE_SIZE * -7.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 2.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false };
-	Object box = { TILE_SIZE * 13.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false };
-
-	Ability_Item towel[MAX_OBJECT] = {
-		TILE_SIZE * 0.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 0.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false
-	};
 
 
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
@@ -285,13 +231,14 @@ void GameInit()
 	ItemMesh = AEGfxMeshEnd();
 
 	// ASK CLEMENT FOR THIS 
-	entity_manager->add_deadEntity("vent1", vents[0].position1.x, vents[0].position1.y, VENT,0, false, vents[0].position2);
+	entity_manager->add_deadEntity("vent1", vents[0].position1.x, vents[0].position1.y, VENT, 0, false, vents[0].position2);
 	entity_manager->add_deadEntity("vent2", vents[1].position1.x, vents[1].position1.y, VENT, 0, false, vents[1].position2);
-	entity_manager->add_deadEntity("vent1", vents2[0].position1.x, vents2[0].position1.y, VENT, 0, false, vents2[0].position2);
-	entity_manager->add_deadEntity("vent2", vents2[1].position1.x, vents2[1].position1.y, VENT, 0, false, vents2[1].position2);
+	//entity_manager->add_deadEntity("vent3", vents2[0].position1.x, vents2[0].position1.y, VENT, 0, false, vents2[0].position2);
+	//entity_manager->add_deadEntity("vent4", vents2[1].position1.x, vents2[1].position1.y, VENT, 0, false, vents2[1].position2);
 	entity_manager->add_deadEntity("chest", chest.position.x, chest.position.y, CHEST, 0);
 	entity_manager->add_deadEntity("box", box.position.x, box.position.y, BOX, 0);
-	entity_manager->add_deadEntity("screwdriver", screwdriver[0].position.x, screwdriver[0].position.y, MISC, 0);
+	entity_manager->add_deadEntity("screwdriver1", screwdriver[0].position.x, screwdriver[0].position.y, MISC, 0);
+	entity_manager->add_deadEntity("screwdriver2", screwdriver[1].position.x, screwdriver[1].position.y, MISC, 0);
 	// need to add vents, screwdriver, towel, box/chest for each level?
 
 	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY, &redKey, true);
@@ -470,6 +417,7 @@ void GameUpdate()
 					graph->readFromFile();
 					entity_manager->readFromFile();
 					resetItem();
+					resetAbility();
 
 					RestartState(GameInit, GameUpdate, GameExit);
 				}
@@ -626,8 +574,9 @@ void GameUpdate()
 								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 							}
 
-							if (currentLevel == 2)
+							else if (currentLevel == 2)
 							{
+
 								if (e->strID == "vent3")
 									i = 0;
 								if (e->strID == "vent4")
@@ -721,14 +670,15 @@ void GameUpdate()
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
 
-							break;
-						}
+								break;
+							}
 
 
 						case BOX:
 						{
-							
 
+							if (currentLevel == 1)
+							{
 
 								AEMtx33 scale, translate, transform; //to store the resultant matrices
 								AEMtx33Identity(&transform);
@@ -741,36 +691,36 @@ void GameUpdate()
 								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
 								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-
 							}
 							break;
 						}
+
 
 						case MISC:
 						{
 							if (currentLevel == 1)
 							{
 								int i = 0;
-								if (e->strID == "screw1")
+								if (e->strID == "screwdriver1")
 									i = 0;
-								if (e->strID == "screw2")
+								if (e->strID == "screwdriver2")
 									i = 1;
 
-									//screwdriver mesh
-									AEMtx33 scale, translate, transform;
-									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, screwdriver[i].scale, screwdriver[i].scale);
-									AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
-									AEMtx33Concat(&transform, &translate, &scale);
-									AEGfxSetTransform(transform.m);
-									//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
-									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+								//screwdriver mesh
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, screwdriver[i].scale, screwdriver[i].scale);
+								AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+								//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
-									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 							}
 
-							if (currentLevel == 2)
+							else if (currentLevel == 2)
 							{
 								int i = 0;
 								if (e->strID == "screw3")
@@ -778,19 +728,19 @@ void GameUpdate()
 								if (e->strID == "screw4")
 									i = 1;
 
-									//screwdriver mesh
-									AEMtx33 scale, translate, transform;
-									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, screwdriver2[i].scale, screwdriver2[i].scale);
-									AEMtx33Trans(&translate, screwdriver2[i].position.x, screwdriver2[i].position.y);
-									AEMtx33Concat(&transform, &translate, &scale);
-									AEGfxSetTransform(transform.m);
-									//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
-									AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
-									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+								//screwdriver mesh
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, screwdriver2[i].scale, screwdriver2[i].scale);
+								AEMtx33Trans(&translate, screwdriver2[i].position.x, screwdriver2[i].position.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+								//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
-									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
-								
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+
 							}
 
 							break;
@@ -1083,6 +1033,8 @@ void GameUpdate()
 							}
 							break;
 						}
+
+						}
 						}
 					}
 				}
@@ -1123,7 +1075,8 @@ void GameUpdate()
 					disable_spotlight = !disable_spotlight;
 				}
 #endif
-				if (player->exposed)  // player
+				player->exposed = !(chest.in_use || box.in_use);
+				if (player->exposed )  // player
 					sprite_manager->handlePlayer(dt);
 
 				for (Entity* guard : entity_manager->entities)
@@ -1209,8 +1162,6 @@ void GameUpdate()
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &greenDoor.pos, greenDoor.scale, greenDoor.scale) && inventoryItem != nullptr) {
 
 							UnlockDoor(*inventoryItem, greenDoor);
-
-
 						}
 
 						//Check interaction with door (BLUE)
@@ -1246,21 +1197,8 @@ void GameUpdate()
 								screwdriver2[i].in_use = true;
 							}
 						}
-						// if this screwdriver is touching, pick this up 
-						// if this screwdriver is in use, drop it on player
-						// ask kervin if he can do this part of it 
-						// ask kervin how he reset the level item.
-						// is there a way to help with the level, 
-				
-	
-	
-						//2nd vent has no color 
-						// first vent on the right has no color
+
 						// when drop screwdriver gone, when it out of fist range gone also
-						//chest on the right 
-
-
-						player->exposed = chest.in_use;
 	
 						if (currentLevel == 1)
 						{
@@ -1269,7 +1207,7 @@ void GameUpdate()
 							{
 								for (int i = 0; i < MAX_VENTS; ++i)
 								{
-									UseVent(vents[i], screwdriver[i]);
+									UseVent(vents[i], screwdriver[i], entity_manager);
 									//cover_cctv(towel[i]);
 								}
 	
@@ -1285,7 +1223,7 @@ void GameUpdate()
 							{
 								for (int i = 0; i < MAX_VENTS; ++i)
 								{
-									UseVent(vents2[i], screwdriver2[i]);
+									UseVent(vents2[i], screwdriver2[i], entity_manager);
 								}
 							}
 						}
