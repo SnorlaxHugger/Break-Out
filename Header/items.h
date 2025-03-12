@@ -105,3 +105,5 @@ void DropItem(Entity_Manager* em); //AEVec2& towelXY, AEVec2& screwdriverXY, AEV
 // Door "eats" the key if it matches
 void UnlockDoor(Item& item, Door& door);
 
+void resetItem();
+

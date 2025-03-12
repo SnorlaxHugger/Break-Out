@@ -428,6 +428,7 @@ void GameUpdate()
 					currentLevel = 1;
 					graph->readFromFile();
 					entity_manager->readFromFile();
+					resetItem();
 
 					RestartState(GameInit, GameUpdate, GameExit);
 				}
