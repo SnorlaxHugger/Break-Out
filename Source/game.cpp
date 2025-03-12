@@ -79,7 +79,7 @@ namespace {
 
 	f64 dt = 0.f;
 
-	f32 doorDetectionArea = 15.0f;
+	f32 doorDetectionArea = TILE_SIZE / 2.f;
 
 	////////////////////////////////////// for testing //////////////////////////////////////////
 	bool disable_spotlight = false;

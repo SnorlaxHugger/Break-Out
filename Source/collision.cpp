@@ -46,23 +46,23 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
 
             // Check for closed doors (level 1)
             if (currentLevel == 1 && cell == 'D') {
-                if (!greenDoor.isOpen && ((y > 14 && y < 16) && x == 2)) {
+                if (!greenDoor.isOpen && ((invertedY > 14 && invertedY < 16) && x == 2)) {
                     return false; // Can't move through green door when closed
                 }
-                if (!redDoor.isOpen && ((y > 5 && y < 7) && x == 28)) {
+                if (!redDoor.isOpen && ((invertedY > 5 && invertedY < 7) && x == 28)) {
                     return false; // Can't move through red door when closed
                 }
             }
 
             // Check for closed doors (level 2)
             if (currentLevel == 2 && cell == 'D') {
-                if (!yellowDoor.isOpen && ((x < 22 && x > 20) && y == 1)) {
+                if (!yellowDoor.isOpen && ((x < 22 && x > 20) && invertedY == 1)) {
                     return false; // Can't move through yellow door when closed
                 }
-                if (!orangeDoor.isOpen && ((x < 25 && x > 23) && y == 9)) {
+                if (!orangeDoor.isOpen && ((x < 25 && x > 23) && invertedY == 9)) {
                     return false; // Can't move through orange door when closed
                 }
-                if (!blueDoor.isOpen && ((x < 21 && x > 19) && y == 14)) {
+                if (!blueDoor.isOpen && ((x < 21 && x > 19) && invertedY == 14)) {
                     return false; // Can't move through blue door when closed
                 }
             }
