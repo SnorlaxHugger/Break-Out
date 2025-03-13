@@ -63,9 +63,12 @@ void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
 			player->pos.x = vent.position1.x;
 			player->pos.y = vent.position1.y;
 			vent.in_use = true;
+			if (item.in_use == true)
+			{
+				DropItem(entity_manager);
+			}
 			item.in_use = false;
-			//stop drawing screwdriver 
-			DropItem(entity_manager);
+
 		}
 
 
@@ -74,8 +77,11 @@ void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
 			player->pos.x = vent.position2.x;
 			player->pos.y = vent.position2.y;
 			vent.in_use = true;
+			if (item.in_use == true)
+			{
+				DropItem(entity_manager);
+			}
 			item.in_use = false; 
-			DropItem(entity_manager);
 		}
 	}
 
@@ -116,7 +122,6 @@ void drop_ability_item(Ability_Item& item)
 		item.position.x = player->pos.x;
 		item.position.y = player->pos.y;
 		item.scale = TILE_SIZE;
-
 	}
 
 }
