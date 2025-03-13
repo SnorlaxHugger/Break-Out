@@ -29,7 +29,6 @@ public:
 	void printTimer(s8 font)
 	{
 		char time[32];
-		if(time_elapsed > 0)
 		sprintf_s(time, "%.2f", time_elapsed);
 		AEGfxPrint(font, time, -0.06f, 0.94f, 0.5f, 1.f, 1.f, 1.f, 1.f);
 	}
