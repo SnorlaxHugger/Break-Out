@@ -55,7 +55,6 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
                 }
             }
 
-
             // Check for closed doors (level 1)
             if (currentLevel == 1 && cell == 'D') {
                 if (!greenDoor.isOpen && ((invertedY > 14 && invertedY < 16) && x == 2)) {
@@ -80,6 +79,7 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
             }
         }
     }
+
     return true; // No collisions detected
 }
 

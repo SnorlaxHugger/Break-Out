@@ -28,11 +28,11 @@ public:
 
 	Entity(
 		int id, bool isPlayer, bool isCCTV,
-		AEVec2 pos, f32 radius, f32 visionDirection) 
-		: 
+		AEVec2 pos, f32 radius, f32 visionDirection)
+		:
 		pos{ pos }, radius{ radius },
 		id{ id }, isPlayer{ isPlayer },
-		isCCTV { isCCTV },
+		isCCTV{ isCCTV },
 		visionDirection{ visionDirection },
 		exposed{ false } {};
 
@@ -42,7 +42,7 @@ public:
 	}
 };
 
-enum deadEntityType {VENT, CHEST, BOX, KEY, DOOR, MISC};
+enum deadEntityType { VENT, CHEST, BOX, KEY, DOOR, MISC };
 
 class deadEntity {  // might remove
 public:
@@ -55,14 +55,14 @@ public:
 	struct Item* item;
 	bool pickedup;
 
-	deadEntity(std::string const& strID, AEVec2 pos, bool exposed, deadEntityType type, Item* item, bool iskey = false, bool pickedup = false, AEVec2 pos2 = { 0,0 }) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type }, item{ item }, iskey{ iskey }, pickedup{ pickedup }, pos2{ pos2 }  {};
+	deadEntity(std::string const& strID, AEVec2 pos, bool exposed, deadEntityType type, Item* item, bool iskey = false, bool pickedup = false, AEVec2 pos2 = { 0,0 }) : strID{ strID }, pos{ pos }, exposed{ exposed }, type{ type }, item{ item }, iskey{ iskey }, pickedup{ pickedup }, pos2{ pos2 } {};
 };
 
 class Entity_Manager {
 public:
 	// all below are not stored by index & unsorted/unordered
-	std::vector<Entity*> entities; 
-	std::vector<int> valid_ids; 
+	std::vector<Entity*> entities;
+	std::vector<int> valid_ids;
 	std::vector<deadEntity*> dead_entities; // to store items and key installations (doors vents) 
 
 	// no ctor
@@ -106,7 +106,7 @@ public:
 
 	void add_deadEntity(std::string strID, f32 x, f32 y, deadEntityType type, Item* item, bool iskey = false, AEVec2 pos2 = { 0,0 })
 	{
-		for (deadEntity* e: dead_entities)
+		for (deadEntity* e : dead_entities)
 			if (e->strID == strID) // means alr exist
 				return;
 
@@ -123,7 +123,7 @@ public:
 
 		Entity* newEntity = new Entity(id2use, isPlayer, isCCTV, pos, radius, visionDirection);
 		entities.push_back(newEntity);
-		valid_ids.push_back(id2use); 
+		valid_ids.push_back(id2use);
 		return id2use;
 	}
 
@@ -168,7 +168,7 @@ public:
 		else if (currentLevel == 3)
 			filename = "Assets/entity3.txt";
 
-		std::ofstream file( filename );
+		std::ofstream file(filename);
 		if (!file)
 		{
 			//std::cerr << "Error writing file" << std::endl;
@@ -191,7 +191,7 @@ public:
 	void readFromFile()
 	{
 		clean();
-		
+
 		const char* filename = "Assets/entity1.txt";
 		if (currentLevel == 1)
 			filename = "Assets/entity1.txt";
@@ -200,7 +200,7 @@ public:
 		else if (currentLevel == 3)
 			filename = "Assets/entity3.txt";
 
-		std::ifstream file( filename );
+		std::ifstream file(filename);
 		if (!file)
 		{
 			//std::cerr << "Error reading file" << std::endl;
@@ -213,8 +213,8 @@ public:
 			std::istringstream iss(line);
 			std::string token;
 			AEVec2 pos = { 0,0 };
-			f32 radius = 0.f; 
-			int id = 0; 
+			f32 radius = 0.f;
+			int id = 0;
 			bool isPlayer = false;
 			bool isCCTV = false;
 			f32 visionDirection = 0.f;

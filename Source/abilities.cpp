@@ -8,23 +8,23 @@ Vent vents[MAX_VENTS] = {
 	  {TILE_SIZE * 2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 8 - TILE_SIZE / 2.f - 2.f},
 	  false },
 
-	 // Vent 2
-	 { {TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
-		TILE_SIZE,
-		{TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
-		false },
+	  // Vent 2
+	  { {TILE_SIZE * -2 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
+		 TILE_SIZE,
+		 {TILE_SIZE * 0 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -2 - TILE_SIZE / 2.f - 2.f},
+		 false },
 
-	 // Vent 3
-	 {{TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
-	  TILE_SIZE,
-	  {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 5 - TILE_SIZE / 2.f - 2.f},
-	  false },
+		 // Vent 3
+		 {{TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
+		  TILE_SIZE,
+		  {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 5 - TILE_SIZE / 2.f - 2.f},
+		  false },
 
-	  // Vent 4
-	 {{TILE_SIZE * 6 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
-		TILE_SIZE,
-		{TILE_SIZE * 8 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
-		false }
+		  // Vent 4
+		 {{TILE_SIZE * 6 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
+			TILE_SIZE,
+			{TILE_SIZE * 8 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
+			false }
 };
 
 
@@ -35,7 +35,7 @@ Ability_Item screwdriver[MAX_OBJECT] = {
 
 	//screwdriver 2
 	{ TILE_SIZE * 8 - TILE_SIZE / 2.f , TILE_SIZE * 0 - TILE_SIZE / 2.f ,TILE_SIZE, false },
-	
+
 	//screwdriver 3 
 	{ TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f ,TILE_SIZE, false},
 
@@ -54,7 +54,7 @@ Object box = { TILE_SIZE * 13.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TIL
 
 void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
 {
-	UNREFERENCED_PARAMETER(vent); 
+	UNREFERENCED_PARAMETER(vent);
 
 	if (item.in_use == true || vent.in_use == true)
 	{
@@ -79,7 +79,7 @@ void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
 		}
 	}
 
-	
+
 }
 
 
@@ -92,11 +92,11 @@ void hiding(Object& object)
 			object.in_use = true;				//chest is now in use
 			player->pos.x = object.position.x;	//player is inside chest
 			player->pos.y = object.position.y;	//player is inside chest
-			
-			
+
+
 			return;
 		}
-	}	
+	}
 
 	if (object.in_use == true)
 	{
@@ -116,9 +116,9 @@ void drop_ability_item(Ability_Item& item)
 		item.position.x = player->pos.x;
 		item.position.y = player->pos.y;
 		item.scale = TILE_SIZE;
-	
+
 	}
-	
+
 }
 
 void cover_cctv(Object& towel)
@@ -141,8 +141,8 @@ void resetAbility()
 		box.in_use = false;
 		vents[i].in_use = false;
 		screwdriver[0].position = { TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f };
-		screwdriver[1].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f, TILE_SIZE * 0 - TILE_SIZE / 2.f};
-		screwdriver[2].position = { TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f};
+		screwdriver[1].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f, TILE_SIZE * 0 - TILE_SIZE / 2.f };
+		screwdriver[2].position = { TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f };
 		screwdriver[3].position = { TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * 6 - TILE_SIZE / 2.f };
 		screwdriver[i].scale = TILE_SIZE;
 	}
