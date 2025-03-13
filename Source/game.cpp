@@ -538,12 +538,6 @@ void GameUpdate()
 							e->exposed = false;
 					}
 				}
-#ifdef _DEBUG
-				if (AEInputCheckTriggered(AEVK_O)) // to hide UI
-				{
-					disable_spotlight = !disable_spotlight;
-				}
-#endif
 
 				if (player->exposed)  // player
 					sprite_manager->handlePlayer(dt);
@@ -1355,7 +1349,7 @@ void GameUpdate()
 				{
 					pause_menu = !pause_menu;
 				}
-			}
+			
 
 			AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
 }
