@@ -711,9 +711,9 @@ void GameUpdate()
 							int i = -1;
 							if (currentLevel == 1)
 							{
-								if (e->strID == "screwdriver1")
+								if (e->strID == "screwdriver1" && vents[0].in_use == false)
 									i = 0;
-								if (e->strID == "screwdriver2")
+								if (e->strID == "screwdriver2" && vents[1].in_use == false)
 									i = 1;
 								if (i < 0)
 								{
@@ -735,9 +735,9 @@ void GameUpdate()
 
 							else if (currentLevel == 2)
 							{
-								if (e->strID == "screwdriver3")
+								if (e->strID == "screwdriver3" && vents[2].in_use == false)
 									i = 2;
-								if (e->strID == "screwdriver4")
+								if (e->strID == "screwdriver4" && vents[3].in_use == false)
 									i = 3;
 								if (i < 0)
 								{
@@ -1074,10 +1074,44 @@ void GameUpdate()
 							e->exposed = false;
 					}
 
+					for (int i = 0; i < MAX_OBJECT; ++i)
+					{
+						if (screwdriver[i].in_use == true)
+						{
+							for (deadEntity* e : entity_manager->dead_entities)
+							{
+								switch (i)
+								{
+									case 0:
+										if (e->strID == "screwdriver1")
+											e->pickedup = true;
+										break;
+									case 1:
+										if (e->strID == "screwdriver2")
+											e->pickedup = true;
+										break;
+									case 3:
+										if (e->strID == "screwdriver3")
+											e->pickedup = true;
+									case 4:
+										if (e->strID == "screwdriver4")
+											e->pickedup = true;
+								}
+									
+
+
+							}
+						}
+					} 
+
 					for (deadEntity* e : entity_manager->dead_entities)
 					{
 						if (e->strID.find("key") != std::string::npos && e->item->isPickedUp)
 							continue;
+						
+						if (e->strID.find("screwdriver") != std::string::npos && e->pickedup)
+							continue;
+						
 						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
 							e->exposed = true;
 						else
@@ -1246,6 +1280,7 @@ void GameUpdate()
 							for (int i = 0; i < MAX_OBJECT; ++i)
 							{
 								drop_ability_item(screwdriver[i]);
+
 							}
 	
 						}

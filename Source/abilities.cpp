@@ -64,7 +64,7 @@ void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
 			player->pos.y = vent.position1.y;
 			vent.in_use = true;
 			item.in_use = false;
-			item.scale = 0.f;
+			//stop drawing screwdriver 
 			DropItem(entity_manager);
 		}
 
@@ -75,7 +75,6 @@ void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
 			player->pos.y = vent.position2.y;
 			vent.in_use = true;
 			item.in_use = false; 
-			item.scale = 0.f;
 			DropItem(entity_manager);
 		}
 	}
@@ -138,10 +137,13 @@ void resetAbility()
 {
 	for (int i = 0; i < MAX_VENTS; ++i)
 	{
+		chest.in_use = false;
+		box.in_use = false;
 		vents[i].in_use = false;
 		screwdriver[0].position = { TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f };
 		screwdriver[1].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f, TILE_SIZE * 0 - TILE_SIZE / 2.f};
 		screwdriver[2].position = { TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f};
 		screwdriver[3].position = { TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * 6 - TILE_SIZE / 2.f };
+		screwdriver[i].scale = TILE_SIZE;
 	}
 }
