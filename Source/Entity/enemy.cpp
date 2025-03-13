@@ -41,15 +41,15 @@ void ChangeDirectionRandomly(Entity* guard) {
 	}
 
 	Direction currentDir = GetDirectionFromAngle(guard->visionDirection);
-	Direction newDir;
 
-	// Keep generating new direction until it is different from current direction
-	do{
+	for (int attempts = 0; attempts < 4; attempts++) {
 		int dir = rand() % 4; // 0: Right, 1: Left, 2: Down, 3: Up
-		newDir = static_cast<Direction>(dir);
-	} while (newDir == currentDir);
+		Direction newDir = static_cast<Direction>(dir);
 
-	guard->visionDirection = GetAngleFromDirection(newDir);
+		if (newDir != currentDir) {
+			guard->visionDirection = GetAngleFromDirection(newDir);
+		}
+	}
 }
 
 ////////////////////////// Draw Vision Cone //////////////////////////
@@ -77,7 +77,7 @@ void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTr
 	
 	// Set the position and radius of the vision cone
 	AEVec2 pos = guard->pos;
-	f32 radius = 100.0f;
+	f32 radius = 120.0f;
 
 	bool isPlayerInCone = IsPlayerInVisionCone(pos, guard->visionDirection, radius);
 	if (isPlayerInCone) {

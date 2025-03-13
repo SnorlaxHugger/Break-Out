@@ -39,17 +39,19 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
                 return false; // Can't move into a wall   
             }
 
+            if (cell == 'B' || cell == 'V')
+            {
+                return true;
+            }
             // Check for level transitions
             if (cell == 'E') {
                 if (currentLevel == 1) {
-                   // LoadNewMap("Assets/Maps/map2.txt");
-                    hasGameEnd = true; // Game ends
-                    //currentLevel = 2;
+                    LoadNewMap("Assets/Maps/map2.txt");
+                    currentLevel = 2;
                 }
                 else if (currentLevel == 2) {
-                    //LoadNewMap("Assets/Maps/map3.txt");
-                    hasGameEnd = true; // Game ends
-
+                    LoadNewMap("Assets/Maps/map3.txt");
+                    currentLevel = 3;
                 }
             }
 
