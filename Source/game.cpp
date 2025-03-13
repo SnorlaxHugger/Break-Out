@@ -546,8 +546,6 @@ void GameUpdate()
 
 					for (deadEntity* e : entity_manager->dead_entities)
 					{
-						if (e->strID.find("key") != std::string::npos && e->item->isPickedUp)
-							continue;
 						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
 							e->exposed = true;
 						else
@@ -578,7 +576,8 @@ void GameUpdate()
 						}
 						else
 						{
-							if (!guard->isCCTV) {								GuardMovement(guard);
+							if (!guard->isCCTV) {
+								GuardMovement(guard);
 								sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
 								//sprite_manager->afkEnemy(guard, dt);
 								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
