@@ -510,6 +510,70 @@ void GameUpdate()
 				graph->handle_all_client();
 
 
+				if (disable_spotlight)
+				{
+					spotlight_radius = -1.f;
+					for (Entity* e : entity_manager->entities)
+						e->exposed = true;
+
+					for (deadEntity* e : entity_manager->dead_entities)
+						e->exposed = true;
+				}
+				else
+				{
+					spotlight_radius = 150.f;
+					for (Entity* e : entity_manager->entities)
+					{
+						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+							e->exposed = true;
+						else
+							e->exposed = false;
+					}
+
+					for (deadEntity* e : entity_manager->dead_entities)
+					{
+						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))
+							e->exposed = true;
+						else
+							e->exposed = false;
+					}
+				}
+
+				if (player->exposed)  // player
+					sprite_manager->handlePlayer(dt);
+
+				for (Entity* guard : entity_manager->entities)
+				{
+					if (!guard->isPlayer && guard->exposed)
+					{
+						if (!guard->isCCTV && IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 120.f))
+						{
+							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
+							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+							DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
+							if (AETestCircleToCircle(&player->pos, player->radius, &guard->pos, guard->radius))
+								lose2touch = true;
+						}
+						else
+						{
+							if (!guard->isCCTV) {
+								GuardMovement(guard);
+								sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+								//sprite_manager->afkEnemy(guard, dt);
+								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
+							}
+							else {
+								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);
+							}
+							//sprite_manager->moveBwtNodes(guard, player, graph, 2, Font, static_cast<f32>(dt));
+							//sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
+							//sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
+						}
+					}
+				}
+
+				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+
 				for (deadEntity* e : entity_manager->dead_entities)
 				{
 					if (e->exposed)
@@ -1288,7 +1352,6 @@ void GameUpdate()
 			
 
 			AEGfxSetBackgroundColor(0.0f, 0.0f, 0.0f); // for pause menu AND spotlight
-			
 }
 
 
