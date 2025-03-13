@@ -18,5 +18,19 @@ struct Object {
 	bool status;	   // if status = true, object is in used, if status = false, object is not in use
 };
 
-void UseVent(Vent& vent, Ability_Item& item1, bool& screwdriver_state);
-void hiding(Object& box);
+//vent array
+const int MAX_VENTS = 4;  // 4 vent in game
+extern Vent vents[MAX_VENTS];
+
+const int MAX_OBJECT = 4;  // 4 item in game
+extern Ability_Item screwdriver[MAX_OBJECT];
+extern Ability_Item towels[MAX_OBJECT];
+
+extern Object chest;
+extern Object box;
+
+void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager);
+void hiding(Object& chest);
+void drop_ability_item(Ability_Item& item);
+void cover_cctv(Object& towel);
+void resetAbility();

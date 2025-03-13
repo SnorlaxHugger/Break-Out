@@ -92,16 +92,18 @@ extern f32 towel_scale;
 // Brief: 
 // Picks up item if inventory is empty (inventoryItem == nullptr)
 // Visually displays item and inventory message on the game screen
-void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale);
+void PickUpItem(Item& item, f32& itemX, f32& itemY, f32& itemScale, Entity_Manager* em);
 
 
 // Brief:
 // Drops item if inventory is not empty (etc. inventoryItem == &redKey)
 // Visually displays dropped item and inventory message on game screen
-void DropItem(); //AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY
+void DropItem(Entity_Manager* em); //AEVec2& towelXY, AEVec2& screwdriverXY, AEVec2& redKeyXY, AEVec2& greenKeyXY, AEVec2& blueKeyXY
 
 // Brief:
 // Checks if current item ID in inventory matches door ID
 // Door "eats" the key if it matches
 void UnlockDoor(Item& item, Door& door);
+
+void resetItem();
 

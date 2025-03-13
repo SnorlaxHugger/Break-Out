@@ -10,9 +10,11 @@ typedef enum {
 	DOWN
 } Direction;
 
+float GetAngleFromDirection(Direction dir);
+Direction GetDirectionFromAngle(float visionDirection);
+
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange);
 float GetRotationAngle(f32 enemyDirection);
-float SetRotation(Direction dir);
 void SetVisionConeColor(bool isInside);
 void SetCCTVDirection(Entity* cctv, int tileX, int tileY);
 

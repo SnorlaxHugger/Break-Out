@@ -4,7 +4,7 @@
 double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.00;
 double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.00;
 
-bool CanMove(const Map* map, float deltaX, float deltaY, Entity_Manager* entitymanager, Graph* graph) {
+bool CanMove(const Map* map, float deltaX, float deltaY) {
     // Calculate the new position of the player's center
     float newPosX = static_cast<float>(player->pos.x) - static_cast<float>(offsetX) + deltaX;
     float newPosY = static_cast<float>(player->pos.y) - static_cast<float>(offsetY) + deltaY;
@@ -35,63 +35,50 @@ bool CanMove(const Map* map, float deltaX, float deltaY, Entity_Manager* entitym
             char cell = map->map[invertedY][x];
 
             // Check for collisions with walls or obstacles
-            if (cell == '#' || cell == 'C' || cell == 'B') {
-               // return false; // Can't move into a wall
+            if (cell == '#' || cell == 'C' ) {
+                //return false; // Can't move into a wall
             }
 
-            // Check for level transitions
-            if (cell == 'E') {
-                if (currentLevel == 1) {
-                    AEVec2 playerPos = { 0,0 };
-                    if (entitymanager->getplayer() != nullptr)
-                        playerPos = entitymanager->getplayer()->pos;
-
-                    LoadNewMap("Assets/Maps/map2.txt");
-                    currentLevel = 2;
-
-                    graph->readFromFile();
-                    entitymanager->readFromFile();
-                    InitPlayer(entitymanager);
-                    entitymanager->getplayer()->pos = playerPos;
-                }
-                else if (currentLevel == 2) {
-                    AEVec2 playerPos = { 0,0 };
-                    if (entitymanager->getplayer() != nullptr)
-                        playerPos = entitymanager->getplayer()->pos;
-
-                    LoadNewMap("Assets/Maps/map3.txt");
-                    currentLevel = 3;
-
-                    graph->readFromFile();
-                    entitymanager->readFromFile();
-                    InitPlayer(entitymanager);
-                    entitymanager->getplayer()->pos = playerPos;
-                }
+            if (cell == 'B' || cell == 'V')
+            {
+                return true;
             }
-
 
             // Check for closed doors (level 1)
             if (currentLevel == 1 && cell == 'D') {
-                if (!greenDoor.isOpen && ((y > 14 && y < 16) && x == 2)) {
+                if (!greenDoor.isOpen && ((invertedY > 14 && invertedY < 16) && x == 2)) {
                     return false; // Can't move through green door when closed
                 }
-                if (!redDoor.isOpen && ((y > 5 && y < 7) && x == 28)) {
+                if (!redDoor.isOpen && ((invertedY > 5 && invertedY < 7) && x == 28)) {
                     return false; // Can't move through red door when closed
                 }
             }
 
             // Check for closed doors (level 2)
             if (currentLevel == 2 && cell == 'D') {
-                if (!yellowDoor.isOpen && ((x < 22 && x > 20) && y == 1)) {
+                if (!yellowDoor.isOpen && ((x < 22 && x > 20) && invertedY == 1)) {
                     return false; // Can't move through yellow door when closed
                 }
-                if (!orangeDoor.isOpen && ((x < 25 && x > 23) && y == 9)) {
+                if (!orangeDoor.isOpen && ((x < 25 && x > 23) && invertedY == 9)) {
                     return false; // Can't move through orange door when closed
                 }
-                if (!blueDoor.isOpen && ((x < 21 && x > 19) && y == 14)) {
+                if (!blueDoor.isOpen && ((x < 21 && x > 19) && invertedY == 14)) {
                     return false; // Can't move through blue door when closed
                 }
             }
+        }
+    }
+
+
+    // Check for level transitions
+    if (map->map[static_cast<int>(newPosX / TILE_SIZE)][MAP_HEIGHT - 1 - static_cast<int>(newPosY / TILE_SIZE)] == 'E') {
+        if (currentLevel == 1) {
+            LoadNewMap("Assets/Maps/map2.txt");
+            currentLevel = 2;
+        }
+        else if (currentLevel == 2) {
+            LoadNewMap("Assets/Maps/map3.txt");
+            currentLevel = 3;
         }
     }
 
