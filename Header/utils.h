@@ -2,6 +2,7 @@
 #include "timer.h"
 
 extern int currentLevel;
+extern bool hasGameEnd;
 
 typedef enum {
 	RIGHT,
