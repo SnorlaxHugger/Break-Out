@@ -253,6 +253,14 @@ void GameInit()
 	entity_manager->add_deadEntity("orangedoor", orangeDoor.pos.x, orangeDoor.pos.y, DOOR, 0);
 	entity_manager->add_deadEntity("yellowkey", yellowKey.pos.x, yellowKey.pos.y, KEY, &yellowKey, true);
 	entity_manager->add_deadEntity("yellowdoor", yellowDoor.pos.x, yellowDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("brownkey", brownKey.pos.x, brownKey.pos.y, KEY, &brownKey, true);
+	entity_manager->add_deadEntity("browndoor", brownDoor.pos.x, brownDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("whitekey", whiteKey.pos.x, whiteKey.pos.y, KEY, &whiteKey, true);
+	entity_manager->add_deadEntity("whitedoor", whiteDoor.pos.x, whiteDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("purplekey", purpleKey.pos.x, purpleKey.pos.y, KEY, &purpleKey, true);
+	entity_manager->add_deadEntity("purpledoor", purpleDoor.pos.x, purpleDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("cyandoor", cyanDoor.pos.x, cyanDoor.pos.y, DOOR, 0);
+	entity_manager->add_deadEntity("greydoor", greyDoor.pos.x, greyDoor.pos.y, DOOR, 0);
 
 }
 
@@ -917,6 +925,59 @@ void GameUpdate()
 
 								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 							}
+
+							else if (e->strID == "brownkey" && currentLevel == 3)
+							{
+								//brown key mesh
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, brownKey.scale, brownKey.scale);
+								AEMtx33Trans(&translate, brownKey.pos.x, brownKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.8f, 0.5f, 0.0f, 1.0f); //brown tint color
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							else if (e->strID == "whitekey" && currentLevel == 3)
+							{
+								//white key mesh
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, whiteKey.scale, whiteKey.scale);
+								AEMtx33Trans(&translate, whiteKey.pos.x, whiteKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f);
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+							else if (e->strID == "purplekey" && currentLevel == 3)
+							{
+								//purple key mesh
+								AEMtx33 scale, translate, transform; //to store the resultant matrices
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, purpleKey.scale, purpleKey.scale);
+								AEMtx33Trans(&translate, purpleKey.pos.x, purpleKey.pos.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+
+								AEGfxSetColorToMultiply(0.5f, 0.0f, 0.0f, 1.0f);
+
+								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
+
 							break;
 						}
 						case DOOR:
@@ -1110,6 +1171,168 @@ void GameUpdate()
 								}
 
 							}
+
+							else if (e->strID == "browndoor" && currentLevel == 3)
+							{
+								//brown door mesh
+								if (brownDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, brownDoor.scale, brownDoor.scale);
+									AEMtx33Trans(&translate, brownDoor.pos.x, brownDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.8f, 0.5f, 0.0f, 1.0f); //brown tint color
+
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+								if (brownDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, brownDoor.scale, brownDoor.scale);
+									AEMtx33Trans(&translate, brownDoor.pos.x, brownDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.8f, 0.5f, 0.0f, 1.0f); //brown tint color
+
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+							else if (e->strID == "whitedoor" && currentLevel == 3)
+							{
+								//white door mesh
+								if (whiteDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, whiteDoor.scale, whiteDoor.scale);
+									AEMtx33Trans(&translate, whiteDoor.pos.x, whiteDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f);
+
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+								if (whiteDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, whiteDoor.scale, whiteDoor.scale);
+									AEMtx33Trans(&translate, whiteDoor.pos.x, whiteDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f);
+
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+							else if (e->strID == "purpledoor" && currentLevel == 3)
+							{
+								//purple door mesh
+								if (purpleDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, purpleDoor.scale, purpleDoor.scale);
+									AEMtx33Trans(&translate, purpleDoor.pos.x, purpleDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.0f, 0.0f, 1.0);
+
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+								if (purpleDoor.isOpen == true) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, purpleDoor.scale, purpleDoor.scale);
+									AEMtx33Trans(&translate, purpleDoor.pos.x, purpleDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.5f, 0.0f, 0.0f, 1.0f);
+
+									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+							else if (e->strID == "cyandoor" && currentLevel == 3)
+							{
+								//cyan door mesh
+								if (cyanDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, cyanDoor.scale, cyanDoor.scale);
+									AEMtx33Trans(&translate, cyanDoor.pos.x, cyanDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.0f, 0.0f, 0.0f, 0.5f);
+
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+							else if (e->strID == "greydoor" && currentLevel == 3)
+							{
+								//grey door mesh
+								if (greyDoor.isOpen == false) {
+									AEMtx33 scale, translate, transform; //to store the resultant matrices
+									AEMtx33Identity(&transform);
+									AEMtx33Scale(&scale, greyDoor.scale, greyDoor.scale);
+									AEMtx33Trans(&translate, greyDoor.pos.x, greyDoor.pos.y);
+									AEMtx33Concat(&transform, &translate, &scale);
+									AEGfxSetTransform(transform.m);
+
+									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									AEGfxSetColorToMultiply(0.0f, 0.0f, 0.0f, 0.5f);
+
+
+									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
+									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+								}
+
+							}
+
 							break;
 						}
 
@@ -1259,6 +1482,27 @@ void GameUpdate()
 							PickUpItem(yellowKey, yellowKey.pos.x, yellowKey.pos.y, yellowKey.scale, entity_manager);
 
 						}
+						//if press E, check for other color keys (BROWN)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &brownKey.pos, brownKey.scale, brownKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(brownKey, brownKey.pos.x, brownKey.pos.y, brownKey.scale, entity_manager);
+
+						}
+
+						//if press E, check for other color keys (WHITE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &whiteKey.pos, whiteKey.scale, whiteKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(whiteKey, whiteKey.pos.x, whiteKey.pos.y, whiteKey.scale, entity_manager);
+
+						}
+
+						//if press E, check for other color keys (PURPLE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &purpleKey.pos, purpleKey.scale, purpleKey.scale) && inventoryItem == nullptr)
+						{
+							PickUpItem(purpleKey, purpleKey.pos.x, purpleKey.pos.y, purpleKey.scale, entity_manager);
+
+						}
+
 
 						// if you have the key and press G, you drop the key at ur feet
 						if (AEInputCheckTriggered(AEVK_G))
@@ -1296,6 +1540,25 @@ void GameUpdate()
 
 							UnlockDoor(*inventoryItem, yellowDoor);
 						}
+
+						//Check interaction with door (BROWN)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &brownDoor.pos, brownDoor.scale, brownDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, brownDoor);
+						}
+
+						//Check interaction with door (WHITE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &whiteDoor.pos, whiteDoor.scale, whiteDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, whiteDoor);
+						}
+
+						//Check interaction with door (PURPLE)
+						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius + doorDetectionArea, player->radius + doorDetectionArea, &purpleDoor.pos, purpleDoor.scale, purpleDoor.scale) && inventoryItem != nullptr) {
+
+							UnlockDoor(*inventoryItem, purpleDoor);
+						}
+
 
 						for (int i = 0; i < MAX_OBJECT; ++i)
 						{

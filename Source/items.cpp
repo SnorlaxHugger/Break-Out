@@ -35,7 +35,18 @@
 	Door yellowDoor = { "Yellow Door", false, DOOR_YELLOW, 272.f, 370.f, 50.f };
 
 
+	//level 3 stuff
+	Item brownKey = { "Brown Key", false, ITEM_BROWN_KEY, -726.f, -377.f, 50.f };
+	Door brownDoor = { "Brown Door", false, DOOR_BROWN, -426.f, 18.f, 50.f };
 
+	Item whiteKey = { "White Key", false, ITEM_WHITE_KEY, -676.f, -124.f, 50.f };
+	Door whiteDoor = { "White Door", false, DOOR_WHITE, 74.f, 319.f, 50.f };
+
+	Item purpleKey = { "Purple Key", false, ITEM_PURPLE_KEY, -75.f, 176.f, 50.f };
+	Door purpleDoor = { "Purple Door", false, DOOR_PURPLE, 624.f, 369.f, 50.f };
+
+	Door cyanDoor = { "Cyan Door", false, DOOR_CYAN, -475.f, 269.f, 50.f };
+	Door greyDoor = { "Grey Door", false, DOOR_GREY, 474.f, -380.f, 50.f };
 
 	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER, 0,TILE_SIZE};
 	//Item screwDriver2 = { "Screw Driver", false ,ITEM_SCREWDRIVER, screwdriver->position,TILE_SIZE };
@@ -195,6 +206,24 @@ void UnlockDoor(Item& item, Door& door) {
 			inventoryItem->isPickedUp = false; //reset that item status
 		}
 
+		//Brown key
+		if (inventoryItem == &brownKey) {
+			brownKey.scale = 0.f; //visually disappear
+			inventoryItem->isPickedUp = false; //reset that item status
+		}
+
+		//white Key
+		if (inventoryItem == &whiteKey) {
+			whiteKey.scale = 0.f; //visually disappear
+			inventoryItem->isPickedUp = false; //reset that item status
+		}
+
+		//purple key
+		if (inventoryItem == &purpleKey) {
+			purpleKey.scale = 0.f; //visually disappear
+			inventoryItem->isPickedUp = false; //reset that item status
+		}
+
 		//display message after key has been used to unlock door
 		inventoryMessage = "Inventory: Empty";
 
@@ -246,23 +275,6 @@ void UnlockDoor(Item& item, Door& door) {
 }
 
 void resetItem() {
-	if (currentLevel == 1) {
-
-		//reset pickup status and pos
-		redKey.isPickedUp = false;
-		redKey.pos = { -626.f, 226.f };
-		redKey.scale = 50.f;
-
-		greenKey.isPickedUp = false;
-		greenKey.pos = { 173.f, -373.f };
-		greenKey.scale = 50.f;
-
-		//reset door status
-		redDoor.isOpen = false;
-		greenDoor.isOpen = false;
-	}
-
-	if (currentLevel == 2) {
 
 		//reset level 1
 		// keys
@@ -302,7 +314,28 @@ void resetItem() {
 		orangeDoor.isOpen = false;
 		yellowDoor.isOpen = false;
 
-	}
+
+		//reset level 3
+		brownKey.isPickedUp = false;
+		brownKey.pos = { -726.f, -377.f };
+		brownKey.scale = 50.f;
+
+		whiteKey.isPickedUp = false;
+		whiteKey.pos = { -676.f, -124.f };
+		whiteKey.scale = 50.f;
+
+		purpleKey.isPickedUp = false;
+		purpleKey.pos = { -75.f, 176.f };
+		purpleKey.scale = 50.f;
+
+		//reset door status
+		//doors
+		brownDoor.isOpen = false;
+		whiteDoor.isOpen = false;
+		purpleDoor.isOpen = false;
+		cyanDoor.isOpen = false;
+		greyDoor.isOpen = false;
+
 
 	inventoryItem = nullptr; //reset inventory
 	inventoryMessage = "Inventory: Empty";
