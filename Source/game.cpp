@@ -1207,7 +1207,6 @@ void GameUpdate()
 						else
 						{
 							if (!guard->isCCTV) {
-								GuardMovement(guard);
 								sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
 								//sprite_manager->afkEnemy(guard, dt);
 								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
@@ -1217,6 +1216,8 @@ void GameUpdate()
 							}
 						}
 					}
+					if(!guard->exposed)
+						GuardMovement(guard);
 				}
 				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 	
