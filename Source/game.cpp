@@ -235,8 +235,8 @@ void GameInit()
 	entity_manager->add_deadEntity("vent2", vents[1].position2.x, vents[1].position2.y, VENT, 0, false, vents[1].position1);
 	entity_manager->add_deadEntity("vent3", vents[2].position1.x, vents[2].position1.y, VENT, 0, false, vents[2].position2);
 	entity_manager->add_deadEntity("vent4", vents[3].position1.x, vents[3].position1.y, VENT, 0, false, vents[3].position2);
-	entity_manager->add_deadEntity("chest", chest.position.x, chest.position.y, CHEST, 0);
-	entity_manager->add_deadEntity("box", box.position.x, box.position.y, BOX, 0);
+	entity_manager->add_deadEntity("chest", chest[0].position.x, chest[0].position.y, CHEST, 0);
+	entity_manager->add_deadEntity("box", box[0].position.x, box[0].position.y, BOX, 0);
 	entity_manager->add_deadEntity("screwdriver1", screwdriver[0].position.x, screwdriver[0].position.y, MISC, 0);
 	entity_manager->add_deadEntity("screwdriver2", screwdriver[1].position.x, screwdriver[1].position.y, MISC, 0);
 	entity_manager->add_deadEntity("screwdriver3", screwdriver[2].position.x, screwdriver[2].position.y, MISC, 0);
@@ -712,13 +712,13 @@ void GameUpdate()
 						{
 							if (currentLevel == 1)
 							{
-								if (chest.in_use == false)
+								if (chest[0].in_use == false)
 								{
 
 									AEMtx33 scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, chest.scale, chest.scale);
-									AEMtx33Trans(&translate, chest.position.x, chest.position.y);
+									AEMtx33Scale(&scale, chest[0].scale, chest[0].scale);
+									AEMtx33Trans(&translate, chest[0].position.x, chest[0].position.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 									//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
@@ -728,13 +728,13 @@ void GameUpdate()
 									AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
 								}
 
-								else if (chest.in_use == true)
+								else if (chest[0].in_use == true)
 								{
 
 									AEMtx33 scale, translate, transform; //to store the resultant matrices
 									AEMtx33Identity(&transform);
-									AEMtx33Scale(&scale, chest.scale, chest.scale);
-									AEMtx33Trans(&translate, chest.position.x, chest.position.y);
+									AEMtx33Scale(&scale, chest[0].scale, chest[0].scale);
+									AEMtx33Trans(&translate, chest[0].position.x, chest[0].position.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 									//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
@@ -756,8 +756,8 @@ void GameUpdate()
 
 								AEMtx33 scale, translate, transform; //to store the resultant matrices
 								AEMtx33Identity(&transform);
-								AEMtx33Scale(&scale, box.scale, box.scale);
-								AEMtx33Trans(&translate, box.position.x, box.position.y);
+								AEMtx33Scale(&scale, box[0].scale, box[0].scale);
+								AEMtx33Trans(&translate, box[0].position.x, box[0].position.y);
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
 								//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
@@ -1138,7 +1138,7 @@ void GameUpdate()
 							e->exposed = false;
 					}
 
-					for (int i = 0; i < MAX_OBJECT; ++i)
+					for (int i = 0; i < MAX_ITEM; ++i)
 					{
 						if (screwdriver[i].in_use == true)
 						{
@@ -1188,7 +1188,7 @@ void GameUpdate()
 					disable_spotlight = !disable_spotlight;
 				}
 #endif
-				player->exposed = !(chest.in_use || box.in_use);
+				player->exposed = !(chest[0].in_use || box[0].in_use);
 				if (player->exposed )  // player
 					sprite_manager->handlePlayer(dt);
 
@@ -1297,7 +1297,7 @@ void GameUpdate()
 							UnlockDoor(*inventoryItem, yellowDoor);
 						}
 
-						for (int i = 0; i < MAX_OBJECT; ++i)
+						for (int i = 0; i < MAX_ITEM; ++i)
 						{
 							if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver[i].position, screwdriver[i].scale, screwdriver[i].scale) && inventoryItem == nullptr)
 							{
@@ -1318,10 +1318,11 @@ void GameUpdate()
 								{
 									UseVent(vents[i], screwdriver[i], entity_manager);
 									//cover_cctv(towel[i]);
+
+
+									hiding(chest[i]);
+									hiding(box[i]);
 								}
-	
-								hiding(chest);
-								hiding(box);
 							}
 						}
 	
@@ -1342,7 +1343,7 @@ void GameUpdate()
 						if (AEInputCheckTriggered(AEVK_G))
 						{
 							DropItem(entity_manager); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
-							for (int i = 0; i < MAX_OBJECT; ++i)
+							for (int i = 0; i < MAX_ITEM; ++i)
 							{
 								drop_ability_item(screwdriver[i]);
 
@@ -1353,10 +1354,12 @@ void GameUpdate()
 						//player and enemy 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 						//EnemyAutoMovement();
-						if (chest.in_use == false && box.in_use == false)
+						
+						if (chest[0].in_use == false && box[0].in_use == false)
 						{
 							PlayerControl(currentMap, entity_manager, graph);
 						}
+						
 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 						std::vector<std::vector<char>> mockMap = {

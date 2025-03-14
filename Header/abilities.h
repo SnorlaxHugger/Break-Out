@@ -20,15 +20,16 @@ struct Object {
 };
 
 //vent array
-const int MAX_VENTS = 4;  // 4 vent in game
+const int MAX_VENTS = 6;  // 6 vent in game
 extern Vent vents[MAX_VENTS];
 
-const int MAX_OBJECT = 4;  // 4 item in game
-extern Ability_Item screwdriver[MAX_OBJECT];
-extern Ability_Item towels[MAX_OBJECT];
+const int MAX_ITEM = 6;  // 6 item in game
+extern Ability_Item screwdriver[MAX_ITEM];
+extern Ability_Item towels[MAX_ITEM];
 
-extern Object chest;
-extern Object box;
+const int MAX_OBJECT = 6;
+extern Object chest[MAX_OBJECT];
+extern Object box[MAX_OBJECT];
 
 void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager);
 void hiding(Object& chest);

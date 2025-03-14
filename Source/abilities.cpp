@@ -29,7 +29,7 @@ Vent vents[MAX_VENTS] = {
 
 
 //{ X-axis, Y-axis, scale,in_use}
-Ability_Item screwdriver[MAX_OBJECT] = {
+Ability_Item screwdriver[MAX_ITEM] = {
 	//screwdriver 1
 	{ TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f ,TILE_SIZE, false},
 
@@ -43,13 +43,13 @@ Ability_Item screwdriver[MAX_OBJECT] = {
 	{ TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * 6 - TILE_SIZE / 2.f ,TILE_SIZE, false }
 };
 
-Ability_Item towels[MAX_OBJECT] = {
+Ability_Item towels[MAX_ITEM] = {
 	TILE_SIZE * 0.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 0.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false
 };
 
 // to add: Object name_here { X-axis, Y-axis, scale,in_use}
-Object chest = { TILE_SIZE * -7.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 2.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false };
-Object box = { TILE_SIZE * 13.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false };
+Object chest[MAX_OBJECT] = {TILE_SIZE * -7.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 2.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false};
+Object box[MAX_OBJECT] = { TILE_SIZE * 13.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false };
 
 
 void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
@@ -142,8 +142,8 @@ void resetAbility()
 {
 	for (int i = 0; i < MAX_VENTS; ++i)
 	{
-		chest.in_use = false;
-		box.in_use = false;
+		chest[i].in_use = false;
+		box[i].in_use = false;
 		vents[i].in_use = false;
 		screwdriver[0].position = { TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f };
 		screwdriver[1].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f, TILE_SIZE * 0 - TILE_SIZE / 2.f };
