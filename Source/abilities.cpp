@@ -15,21 +15,34 @@ Vent vents[MAX_VENTS] = {
 		 false },
 
 		 // Vent 3
-		 {{TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 6 - TILE_SIZE / 2.f - 2.f},
+		 {{TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 5 - TILE_SIZE / 2.f - 2.f},
 		  TILE_SIZE,
-		  {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 5 - TILE_SIZE / 2.f - 2.f},
+		  {TILE_SIZE * -13 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 7 - TILE_SIZE / 2.f - 2.f},
 		  false },
 
-		  // Vent 4
+		 // Vent 4
 		 {{TILE_SIZE * 6 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
 			TILE_SIZE,
 			{TILE_SIZE * 8 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 2 - TILE_SIZE / 2.f - 2.f},
-			false }
+			false },
+
+		 // Vent 5
+		 {{TILE_SIZE * -5 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 8 - TILE_SIZE / 2.f - 2.f},
+			TILE_SIZE,
+			{TILE_SIZE * -7 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 8 - TILE_SIZE / 2.f - 2.f},
+			false },
+
+		 // Vent 6
+		 {{TILE_SIZE * -6 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -6 - TILE_SIZE / 2.f - 2.f},
+			TILE_SIZE,
+			{TILE_SIZE * -8 - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * -7 - TILE_SIZE / 2.f - 2.f},
+			false },
+
 };
 
 
 //{ X-axis, Y-axis, scale,in_use}
-Ability_Item screwdriver[MAX_OBJECT] = {
+Ability_Item screwdriver[MAX_ITEM] = {
 	//screwdriver 1
 	{ TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f ,TILE_SIZE, false},
 
@@ -40,16 +53,31 @@ Ability_Item screwdriver[MAX_OBJECT] = {
 	{ TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f ,TILE_SIZE, false},
 
 	//screwdriver 4
-	{ TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * 6 - TILE_SIZE / 2.f ,TILE_SIZE, false }
+	{ TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * 6 - TILE_SIZE / 2.f ,TILE_SIZE, false },
+
+	//screwdriver 5
+	{ TILE_SIZE * -1 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f ,TILE_SIZE, false },
+
+	//screwdriver 6
+	{ TILE_SIZE * -13 - TILE_SIZE / 2.f , TILE_SIZE * -2 - TILE_SIZE / 2.f ,TILE_SIZE, false }
 };
 
-Ability_Item towels[MAX_OBJECT] = {
-	TILE_SIZE * 0.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 0.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false
+Ability_Item towels[MAX_ITEM] = {
+	{TILE_SIZE * 1.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 1.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false}
 };
 
 // to add: Object name_here { X-axis, Y-axis, scale,in_use}
-Object chest = { TILE_SIZE * -7.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 2.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false };
-Object box = { TILE_SIZE * 13.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false };
+Object chest[MAX_OBJECT] = {
+	{TILE_SIZE * -7.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 2.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false},
+
+	{TILE_SIZE * -11.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -3.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false},
+};
+
+Object box[MAX_OBJECT] = { 
+	{TILE_SIZE * 13.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false},
+
+	{TILE_SIZE * 11.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false},
+};
 
 
 void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
@@ -126,14 +154,18 @@ void drop_ability_item(Ability_Item& item)
 
 }
 
-void cover_cctv(Object& Towel)
+void cover_cctv(Ability_Item& item,Entity_Manager* entity_manager)
 {
-	if (AETestRectToRect(&player->pos, player->radius, player->radius, &Towel.position, Towel.scale, Towel.scale))
+	for (Entity* entity : entity_manager->entities)
 	{
-		Towel.in_use = true;
-		// towel is dropped and place on cctv
-		// disable cam here; 
-
+		if (entity->isCCTV && entity->exposed)
+		{
+			f32 distance = AEVec2Distance(&player->pos, &entity->pos);
+			if(distance <= 125 && item.in_use == true)
+			{
+				//DisableCCTV(entity);
+			}
+		}
 	}
 }
 
@@ -141,13 +173,15 @@ void resetAbility()
 {
 	for (int i = 0; i < MAX_VENTS; ++i)
 	{
-		chest.in_use = false;
-		box.in_use = false;
+		chest[i].in_use = false;
+		box[i].in_use = false;
 		vents[i].in_use = false;
 		screwdriver[0].position = { TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f };
 		screwdriver[1].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f, TILE_SIZE * 0 - TILE_SIZE / 2.f };
 		screwdriver[2].position = { TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f };
 		screwdriver[3].position = { TILE_SIZE * 7 - TILE_SIZE / 2.f , TILE_SIZE * 6 - TILE_SIZE / 2.f };
+		screwdriver[4].position = { TILE_SIZE * -1 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f };
+		screwdriver[5].position = { TILE_SIZE * -13 - TILE_SIZE / 2.f , TILE_SIZE * -2 - TILE_SIZE / 2.f };
 		screwdriver[i].scale = TILE_SIZE;
 	}
 }
