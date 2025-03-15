@@ -63,7 +63,7 @@ Ability_Item screwdriver[MAX_ITEM] = {
 };
 
 Ability_Item towels[MAX_ITEM] = {
-	{TILE_SIZE * 0.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 0.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false}
+	{TILE_SIZE * 1.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * 1.f + TILE_SIZE / 2.f - 2.f, TILE_SIZE, false}
 };
 
 // to add: Object name_here { X-axis, Y-axis, scale,in_use}

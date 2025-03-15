@@ -247,6 +247,7 @@ void GameInit()
 	entity_manager->add_deadEntity("screwdriver4", screwdriver[3].position.x, screwdriver[3].position.y, MISC, 0);
 	entity_manager->add_deadEntity("screwdriver5", screwdriver[4].position.x, screwdriver[4].position.y, MISC, 0);
 	entity_manager->add_deadEntity("screwdriver6", screwdriver[5].position.x, screwdriver[5].position.y, MISC, 0);
+	entity_manager->add_deadEntity("towels", towels[0].position.x, towels[0].position.y, MISC2, 0);
 	// need to add vents, screwdriver, towel, box/chest for each level?
 
 	entity_manager->add_deadEntity("redkey", redKey.pos.x, redKey.pos.y, KEY, &redKey, true);
@@ -973,6 +974,26 @@ void GameUpdate()
 
 							}
 
+							break;
+						}
+
+						case MISC2:
+						{
+							if (currentLevel == 3)
+							{
+								//towel mesh
+								AEMtx33 scale, translate, transform;
+								AEMtx33Identity(&transform);
+								AEMtx33Scale(&scale, towels[0].scale, towels[0].scale);
+								AEMtx33Trans(&translate, towels[0].position.x, towels[0].position.y);
+								AEMtx33Concat(&transform, &translate, &scale);
+								AEGfxSetTransform(transform.m);
+								//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
+								AEGfxTextureSet(towelTex, 0.0f, 0.0f); // setting texture
+								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
+
+								AEGfxSetColorToMultiply(1.0f, 1.0f, 1.0f, 1.0f); //reset color so wont affect other meshes
+							}
 							break;
 						}
 
