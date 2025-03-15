@@ -4,7 +4,7 @@
 double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.00;
 double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.00;
 
-bool CanMove(const Map* map, float deltaX, float deltaY) {
+bool CanMove(const Map* map, float deltaX, float deltaY, Graph* graph, Entity_Manager* entity_manager) {
     // Calculate the new position of the player's center
     float newPosX = static_cast<float>(player->pos.x) - static_cast<float>(offsetX) + deltaX;
     float newPosY = static_cast<float>(player->pos.y) - static_cast<float>(offsetY) + deltaY;
@@ -36,7 +36,7 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
 
             // Check for collisions with walls or obstacles
             if (cell == '#' || cell == 'C' ) {
-                return false; // Can't move into a wall   
+              //  return false; // Can't move into a wall   
             }
 
             if (cell == 'B' || cell == 'V')
@@ -48,10 +48,31 @@ bool CanMove(const Map* map, float deltaX, float deltaY) {
                 if (currentLevel == 1) {
                     LoadNewMap("Assets/Maps/map2.txt");
                     currentLevel = 2;
+
+                    AEVec2 playerPos = { 0,0 };
+                    if (entity_manager->getplayer() != nullptr)
+                        playerPos = entity_manager->getplayer()->pos;
+
+                    graph->readFromFile();
+                    entity_manager->readFromFile();
+                    InitPlayer(entity_manager);
+                    entity_manager->getplayer()->pos = playerPos;
                 }
                 else if (currentLevel == 2) {
                     LoadNewMap("Assets/Maps/map3.txt");
                     currentLevel = 3;
+
+                    AEVec2 playerPos = { 0,0 };
+                    if (entity_manager->getplayer() != nullptr)
+                        playerPos = entity_manager->getplayer()->pos;
+
+                    graph->readFromFile();
+                    entity_manager->readFromFile();
+                    InitPlayer(entity_manager);
+                    entity_manager->getplayer()->pos = playerPos;
+                }
+                else if (currentLevel == 3) {
+                    hasGameEnded = true;
                 }
             }
 
@@ -135,7 +156,7 @@ bool CanEnemyMove(const Map* map, float deltaX, float deltaY, Entity* enemy) {
             // Get the cell at the current tile
             char cell = map->map[invertedY][x];
 
-            if (cell == '#' || cell == 'C' || cell == 'B' || cell == 'V') {
+            if (cell == '#' || cell == 'C' || cell == 'B' || cell == 'V' || cell == 'D') {
                 return false; // Can't move into a wall or obstacle
             }
 

@@ -203,6 +203,7 @@ public:
 		else if (currentLevel == 3)
 			filename = "Assets/entity3.txt";
 
+		std::cout << "Entity File:" << filename << std::endl;
 		std::ifstream file(filename);
 		if (!file)
 		{

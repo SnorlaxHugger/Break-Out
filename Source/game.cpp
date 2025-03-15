@@ -13,8 +13,6 @@ namespace {
 	//Entity* player;
 	soundManager* sound_manager;
 
-
-
 	///////////////////////////////// Mesh + Texture + Matrix + Fonts Init //////////////////////////////
 	AEGfxVertexList* rect_mesh = nullptr;
 	AEGfxVertexList* oMesh = nullptr;
@@ -120,19 +118,12 @@ void RenderVisionCone() {
 	visionConeMesh = AEGfxMeshEnd();
 }
 
-//AEVec2 normalizeXY(AEVec2 XY)
-//{
-//	AEVec2 normXY = { 0, 0 };
-//	normXY.x = ((XY.x + 800.f) / (game_width / 2.0f)) - 1.0f;
-//	normXY.y = ((XY.y - 450.f) / (game_height / 2.0f)) - 1.0f;
-//	return normXY;
-//}
-
-
 void GameInit()
 {
 	game_width = static_cast<float>(AEGfxGetWindowWidth());
 	game_height = static_cast<float>(AEGfxGetWindowHeight());
+
+	currentLevel = 1;
 
 	graph = new Graph();
 	graph->visible = false;
@@ -142,7 +133,6 @@ void GameInit()
 	entity_manager->readFromFile();
 
 	InitPlayer(entity_manager);
-	//InitEnemy(entity_manager, "");
 
 	sound_manager = new soundManager();
 	sound_manager->load("Assets/Audio/SND112595.wav", "gameBGM", 1, true);
@@ -179,6 +169,7 @@ void GameInit()
 	Font = AEGfxCreateFont("Assets/Fonts/liberation-mono.ttf", 72);
 
 	lose2touch = false;
+	hasGameEnded = false;
 
 	////////////////////////////////////// Textures ////////////////////////////////////////////////
 	spotlightTex = AEGfxTextureLoad("Assets/Textures/spotlight_smaller.png");
@@ -328,6 +319,9 @@ void GameUpdate()
 			areYouSure = false;
 		}
 
+	}
+	else if (hasGameEnded) {
+		drawMessageBox("YOU WON!", -0.28f, 0.01f, cobbleWallTex, rect_mesh, timerOFT, dt, Font);
 	}
 	else
 	{
@@ -546,41 +540,6 @@ void GameUpdate()
 							e->exposed = false;
 					}
 				}
-
-				if (player->exposed)  // player
-					sprite_manager->handlePlayer(dt);
-
-				for (Entity* guard : entity_manager->entities)
-				{
-					if (!guard->isPlayer && guard->exposed)
-					{
-						if (!guard->isCCTV && IsPlayerInVisionCone(guard->pos, GetRotationAngle(guard->visionDirection), 120.f))
-						{
-							graph->Chaser2Runner_client(guard, player, static_cast<f32>(dt));
-							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-							DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
-							if (AETestCircleToCircle(&player->pos, player->radius, &guard->pos, guard->radius))
-								lose2touch = true;
-						}
-						else
-						{
-							if (!guard->isCCTV) {
-								GuardMovement(guard);
-								sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-								//sprite_manager->afkEnemy(guard, dt);
-								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
-							}
-							else {
-								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);
-							}
-							//sprite_manager->moveBwtNodes(guard, player, graph, 2, Font, static_cast<f32>(dt));
-							//sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-							//sprite_manager->afkEnemy(guard, dt); // this draws the enemy also but afk 
-						}
-					}
-				}
-
-				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 
 				for (deadEntity* e : entity_manager->dead_entities)
 				{
@@ -1436,17 +1395,13 @@ void GameUpdate()
 								if (!guard->isCCTV) {
 									sprite_manager->handleEnemy(guard, dt);  // Draw the enemy
 								}
-
+								GuardMovement(guard);
 								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);  // Draw static vision cone for non-CCTV or disabled CCTV
 							}
 						}
 					}
-					if(!guard->exposed)
-						GuardMovement(guard);
 				}
 				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-	
-
 			}
 
 						// Abilities: Venting
@@ -1617,10 +1572,9 @@ void GameUpdate()
 	
 						//player and enemy 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-						//EnemyAutoMovement();
 						if (chest.in_use == false && box.in_use == false)
 						{
-							PlayerControl(currentMap);
+							PlayerControl(currentMap, graph, entity_manager);
 						}
 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
