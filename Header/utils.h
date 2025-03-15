@@ -15,7 +15,7 @@ Direction GetDirectionFromAngle(float visionDirection);
 
 bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange);
 float GetRotationAngle(f32 enemyDirection);
-void SetVisionConeColor(bool isInside);
+void SetVisionConeColor(bool isInside, Entity* enemy);
 void SetCCTVDirection(Entity* cctv, int tileX, int tileY);
 
 void renderSpotlight(AEGfxTexture* spotlightTex, AEGfxVertexList* fullScreenMesh, f32 spotlight_radius, AEVec2 spotlightXY);

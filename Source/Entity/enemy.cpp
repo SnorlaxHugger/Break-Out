@@ -54,11 +54,11 @@ void ChangeDirectionRandomly(Entity* guard) {
 
 ////////////////////////// Draw Vision Cone //////////////////////////
 
-void DrawVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, const AEVec2& pos, f32 radius, f32 visionDirection, bool isPlayerInCone) {
+void DrawVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, const AEVec2& pos, f32 radius, f32 visionDirection, bool isPlayerInCone, Entity* enemy) {
 	AEGfxSetRenderMode(AE_GFX_RM_COLOR);
 
-	// Set the vision cone color based on player detection
-	SetVisionConeColor(isPlayerInCone);
+	// Set the vision cone color based on player detection && if is disabled
+	SetVisionConeColor(isPlayerInCone, enemy);
 
 	// Transform and draw the vision cone
 	AEMtx33 scale, tran, rotate;
@@ -77,10 +77,10 @@ void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTr
 	
 	// Set the position and radius of the vision cone
 	AEVec2 pos = guard->pos;
-	f32 radius = 120.0f;
-
+	f32 radius = (!guard->isCCTV) ? 100.0f : 120.0f;
+	
 	bool isPlayerInCone = IsPlayerInVisionCone(pos, guard->visionDirection, radius);
-	if (isPlayerInCone) {
+	if (isPlayerInCone && !guard->isDisabled) {
 		// If player is in the cone, guard's vision direction will face the player
 		AEVec2 dirToPlayer = { (player->pos.x - pos.x), (player->pos.y - pos.y) };
 		guard->visionDirection = atan2(dirToPlayer.y, dirToPlayer.x);
@@ -91,18 +91,20 @@ void DrawStaticVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTr
 		guard->visionDirection = GetAngleFromDirection(snappedDir);
 	}
 
-	DrawVisionCone(visionConeMesh, visionConeTransforms, pos, radius, guard->visionDirection, isPlayerInCone);
+	DrawVisionCone(visionConeMesh, visionConeTransforms, pos, radius, guard->visionDirection, isPlayerInCone, guard);
 }
 
 void DrawRotatingVisionCone(AEGfxVertexList* visionConeMesh, AEMtx33* visionConeTransforms, Entity* cctv) {
-	// Calculate the current rotation angle 
-	f32 visionDirection = GetRotationAngle(cctv->visionDirection);
+	if (cctv->exposed && !cctv->isDisabled) {
 
-	// Set the position and radius of the vision cone
-	AEVec2 pos = cctv->pos;
-	f32 radius = 120.0f;
+		// Calculate the current rotation angle
+		f32 visionDirection = GetRotationAngle(cctv->visionDirection);
 
-	bool isPlayerInCone = IsPlayerInVisionCone(pos, visionDirection, radius);
-	
-	DrawVisionCone(visionConeMesh, visionConeTransforms, pos, radius, visionDirection, isPlayerInCone);
+		// Set the position and radius of the vision cone
+		AEVec2 pos = cctv->pos;
+		f32 radius = 120.0f;
+
+		bool isPlayerInCone = IsPlayerInVisionCone(pos, visionDirection, radius);
+		DrawVisionCone(visionConeMesh, visionConeTransforms, pos, radius, visionDirection, isPlayerInCone, cctv);
+	}
 }

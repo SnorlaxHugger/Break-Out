@@ -1429,13 +1429,15 @@ void GameUpdate()
 						}
 						else
 						{
-							if (!guard->isCCTV) {
-								sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
-								//sprite_manager->afkEnemy(guard, dt);
-								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
+							if (guard->isCCTV && !guard->isDisabled) {
+								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);  // Draw rotating vision cone for active CCTV
 							}
 							else {
-								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);
+								if (!guard->isCCTV) {
+									sprite_manager->handleEnemy(guard, dt);  // Draw the enemy
+								}
+
+								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);  // Draw static vision cone for non-CCTV or disabled CCTV
 							}
 						}
 					}
@@ -1622,18 +1624,6 @@ void GameUpdate()
 						}
 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-						std::vector<std::vector<char>> mockMap = {
-							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-							{'#', '0', '0', '0', '0', '0', '0', '0', '0', '0'},
-							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-							{'0', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-							{'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
-						};
 
 						//UI for inventory to display text of the current item inside inventory
 						AEGfxPrint(Font, inventoryMessage.c_str(), -0.98f, 0.95f, 0.35f, 1.0f, 1.0f, 1.0f, 1.0f);

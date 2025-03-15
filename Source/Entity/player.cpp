@@ -14,7 +14,7 @@ void InitPlayer(Entity_Manager* entity_manager) {
 	}
 	else {
 		// If no player entity is found, add a new player entity
-		int playerID = entity_manager->add(1, true, false, { (f32)TILE_SIZE + (f32)offsetX, (MAP_HEIGHT - 2) * (f32)TILE_SIZE + (f32)offsetY }, 10.f, 0.f);
+		int playerID = entity_manager->add(1, true, false, false, { (f32)TILE_SIZE + (f32)offsetX, (MAP_HEIGHT - 2) * (f32)TILE_SIZE + (f32)offsetY }, 10.f, 0.f);
 		player = entity_manager->getEntityById(playerID);
 	}
 }
