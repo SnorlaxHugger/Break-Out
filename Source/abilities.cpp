@@ -126,12 +126,11 @@ void drop_ability_item(Ability_Item& item)
 
 }
 
-void cover_cctv(Object& towel)
+void cover_cctv(Object& Towel)
 {
-
-	if (AETestRectToRect(&player->pos, player->radius, player->radius, &towel.position, towel.scale, towel.scale))
+	if (AETestRectToRect(&player->pos, player->radius, player->radius, &Towel.position, Towel.scale, Towel.scale))
 	{
-		towel.in_use == true;
+		Towel.in_use = true;
 		// towel is dropped and place on cctv
 		// disable cam here; 
 

@@ -19,7 +19,7 @@ void InitPlayer(Entity_Manager* entity_manager) {
 	}
 }
 
-void PlayerControl(const Map* map, Entity_Manager* entitymanager, Graph* graph) {
+void PlayerControl(const Map* map) {
 	f32 speedDelta = 200.f;
 	f32 dt = (f32)AEFrameRateControllerGetFrameTime();
 	// Calculate potential movement in each direction

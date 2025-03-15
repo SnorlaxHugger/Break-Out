@@ -1618,7 +1618,7 @@ void GameUpdate()
 						//EnemyAutoMovement();
 						if (chest.in_use == false && box.in_use == false)
 						{
-							PlayerControl(currentMap, entity_manager, graph);
+							PlayerControl(currentMap);
 						}
 
 						AEGfxSetRenderMode(AE_GFX_RM_COLOR);

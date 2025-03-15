@@ -293,7 +293,8 @@ void drawMessageBox(const char* text, float x, float y, AEGfxTexture* cobbleWall
 	AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 	AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
-	timerOFT->set(3);
+	if (!timerOFT) return;
+	timerOFT->set(2);
 	timerOFT->update(dt);
 	timerOFT->check();
 
