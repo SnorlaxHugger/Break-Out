@@ -34,5 +34,5 @@ extern Object box[MAX_OBJECT];
 void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager);
 void hiding(Object& chest);
 void drop_ability_item(Ability_Item& item);
-void cover_cctv(Object& towel);
+void cover_cctv(Ability_Item& item, Entity_Manager* entity_manager);
 void resetAbility();
