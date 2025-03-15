@@ -163,7 +163,7 @@ void cover_cctv(Ability_Item& item,Entity_Manager* entity_manager)
 			f32 distance = AEVec2Distance(&player->pos, &entity->pos);
 			if(distance <= 125 && item.in_use == true)
 			{
-				//DisableCCTV(entity);
+				entity->isDisabled = true;
 			}
 		}
 	}
