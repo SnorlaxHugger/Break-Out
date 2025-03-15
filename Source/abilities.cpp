@@ -79,6 +79,8 @@ Object box[MAX_OBJECT] = {
 	{TILE_SIZE * 11.f - TILE_SIZE / 2.f - 1.5f ,TILE_SIZE * -5.f + TILE_SIZE / 2.f - 1.5f , TILE_SIZE, false},
 };
 
+bool cctv_checker = false;
+
 
 void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager)
 {
@@ -164,6 +166,9 @@ void cover_cctv(Ability_Item& item,Entity_Manager* entity_manager)
 			if(distance <= 125 && item.in_use == true)
 			{
 				entity->isDisabled = true;
+				DropItem(entity_manager);
+				item.in_use = false;
+				cctv_checker = true;
 			}
 		}
 	}
@@ -176,7 +181,12 @@ void resetAbility()
 		chest[i].in_use = false;
 		box[i].in_use = false;
 		vents[i].in_use = false;
+
 		towels[i].in_use = false;
+		towels[0].position = {TILE_SIZE * 1.f - TILE_SIZE / 2.f - 1.5f, TILE_SIZE * 1.f + TILE_SIZE / 2.f - 2.f};
+		towels[i].scale = TILE_SIZE;
+
+		screwdriver[i].in_use = false;
 		screwdriver[0].position = { TILE_SIZE * -4 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f };
 		screwdriver[1].position = { TILE_SIZE * 8 - TILE_SIZE / 2.f, TILE_SIZE * 0 - TILE_SIZE / 2.f };
 		screwdriver[2].position = { TILE_SIZE * -5 - TILE_SIZE / 2.f , TILE_SIZE * 2 - TILE_SIZE / 2.f };
@@ -184,5 +194,6 @@ void resetAbility()
 		screwdriver[4].position = { TILE_SIZE * -1 - TILE_SIZE / 2.f , TILE_SIZE * 4 - TILE_SIZE / 2.f };
 		screwdriver[5].position = { TILE_SIZE * -13 - TILE_SIZE / 2.f , TILE_SIZE * -2 - TILE_SIZE / 2.f };
 		screwdriver[i].scale = TILE_SIZE;
+		
 	}
 }

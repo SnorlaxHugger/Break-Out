@@ -505,10 +505,14 @@ void GameUpdate()
 			if (timer->time_elapsed > 600) // 10mins
 			{
 				drawMessageBox("YOU RAN OUT OF TIME!", -0.28f, 0.01f, cobbleWallTex, rect_mesh, timerOFT, dt, Font);
+				resetItem();
+				resetAbility();
 			}  ////                  ////
 			else if (lose2touch)//// lose condition 2 //// <-- enemy touch player
 			{
 				drawMessageBox("YOU GOT CAUGHT! GAME OVER!", -0.35f, 0.01f, cobbleWallTex, rect_mesh, timerOFT, dt, Font);
+				resetItem();
+				resetAbility();
 			}  ////                  ////
 			else
 			{
@@ -938,7 +942,7 @@ void GameUpdate()
 
 						case MISC2:
 						{
-							if (currentLevel == 3)
+							if (currentLevel == 3 && e->strID == "towels" && cctv_checker == false)
 							{
 								//towel mesh
 								AEMtx33 scale, translate, transform;
@@ -1513,12 +1517,27 @@ void GameUpdate()
 										if (e->strID == "screwdriver6")
 											e->pickedup = true;
 								}
-									
-
-
+								
 							}
 						}
 					} 
+
+					for (int i = 0; i < MAX_ITEM; ++i)
+					{
+						if (towels[i].in_use == true)
+						{
+							for (deadEntity* e : entity_manager->dead_entities)
+							{
+								switch (i)
+								{
+								case 0:
+									if (e->strID == "towels")
+										e->pickedup = true;
+									break;
+								}
+							}
+						}
+					}
 
 					for (deadEntity* e : entity_manager->dead_entities)
 					{
@@ -1526,6 +1545,9 @@ void GameUpdate()
 							continue;
 						
 						if (e->strID.find("screwdriver") != std::string::npos && e->pickedup)
+							continue;
+
+						if (e->strID.find("towels") != std::string::npos && e->pickedup)
 							continue;
 						
 						if (Calc_Dist_P2P(e->pos.x, e->pos.y, spotlightXY.x, spotlightXY.y) <= (spotlight_radius * spotlight_radius))

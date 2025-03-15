@@ -31,6 +31,8 @@ const int MAX_OBJECT = 6;
 extern Object chest[MAX_OBJECT];
 extern Object box[MAX_OBJECT];
 
+extern bool cctv_checker;
+
 void UseVent(Vent& vent, Ability_Item& item, Entity_Manager* entity_manager);
 void hiding(Object& chest);
 void drop_ability_item(Ability_Item& item);
