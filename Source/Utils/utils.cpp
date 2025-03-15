@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 
 int currentLevel = 1;
+bool hasGameEnded = false;
 
 float GetAngleFromDirection(Direction dir) {
 	switch (dir) {
