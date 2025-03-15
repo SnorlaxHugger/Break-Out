@@ -1507,15 +1507,19 @@ void GameUpdate()
 									case 3:
 										if (e->strID == "screwdriver3")
 											e->pickedup = true;
+										break;
 									case 4:
 										if (e->strID == "screwdriver4")
 											e->pickedup = true;
+										break;
 									case 5:
 										if (e->strID == "screwdriver5")
 											e->pickedup = true;
+										break;
 									case 6:
 										if (e->strID == "screwdriver6")
 											e->pickedup = true;
+										break;
 								}
 								
 							}
