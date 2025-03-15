@@ -1708,21 +1708,7 @@ void GameUpdate()
 							UnlockDoor(*inventoryItem, purpleDoor);
 						}
 
-						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &towels->position, towels[0].scale, towels[0].scale) && inventoryItem == nullptr)
-						{
-							PickUpItem(towel, towels[0].position.x, towels[0].position.y, towels[0].scale, entity_manager);
-							towels[0].in_use = true;
-						}
-
-						for (int i = 0; i < MAX_ITEM; ++i)
-						{
-							if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver[i].position, screwdriver[i].scale, screwdriver[i].scale) && inventoryItem == nullptr)
-							{
-								PickUpItem(screwDriver, screwdriver[i].position.x, screwdriver[i].position.y, screwdriver[i].scale,entity_manager);
-								screwdriver[i].in_use = true;
-							}
-	
-						}
+					
 
 						// when drop screwdriver gone, when it out of fist range gone also
 	
@@ -1734,6 +1720,12 @@ void GameUpdate()
 								for (int i = 0; i < 2; ++i)
 								{
 									UseVent(vents[i], screwdriver[i], entity_manager);
+
+									if (AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver[i].position, screwdriver[i].scale, screwdriver[i].scale) && inventoryItem == nullptr)
+									{
+										PickUpItem(screwDriver, screwdriver[i].position.x, screwdriver[i].position.y, screwdriver[i].scale, entity_manager);
+										screwdriver[i].in_use = true;
+									}
 								}
 								hiding(chest[0]);
 								hiding(box[0]);
@@ -1748,6 +1740,12 @@ void GameUpdate()
 								for (int i = 2; i < 4; ++i)
 								{
 									UseVent(vents[i], screwdriver[i], entity_manager);
+
+									if (AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver[i].position, screwdriver[i].scale, screwdriver[i].scale) && inventoryItem == nullptr)
+									{
+										PickUpItem(screwDriver, screwdriver[i].position.x, screwdriver[i].position.y, screwdriver[i].scale, entity_manager);
+										screwdriver[i].in_use = true;
+									}
 								}
 							}
 						}
@@ -1761,10 +1759,21 @@ void GameUpdate()
 								{
 									UseVent(vents[i], screwdriver[i], entity_manager);
 									//cover_cctv(towel[i]);
+
+									if (AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver[i].position, screwdriver[i].scale, screwdriver[i].scale) && inventoryItem == nullptr)
+									{
+										PickUpItem(screwDriver, screwdriver[i].position.x, screwdriver[i].position.y, screwdriver[i].scale, entity_manager);
+										screwdriver[i].in_use = true;
+									}
 									
 								}
 								hiding(chest[1]);
 								hiding(box[1]);
+								if (AETestRectToRect(&PlayerXY, player->radius, player->radius, &towels->position, towels[0].scale, towels[0].scale) && inventoryItem == nullptr)
+								{
+									PickUpItem(towel, towels[0].position.x, towels[0].position.y, towels[0].scale, entity_manager);
+									towels[0].in_use = true;
+								}
 								cover_cctv(towels[0], entity_manager);
 							}
 						}
