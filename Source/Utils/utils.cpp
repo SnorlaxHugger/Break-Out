@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 
 int currentLevel = 1;
+bool hasGameEnded = false;
 
 float GetAngleFromDirection(Direction dir) {
 	switch (dir) {
@@ -61,15 +62,20 @@ bool IsPlayerInVisionCone(AEVec2& guardPos, f32 visionDirection, f32 visionRange
 	return false;
 }
 
-void SetVisionConeColor(bool isPlayerInCone) {
+void SetVisionConeColor(bool isPlayerInCone, Entity* enemy) {
 
 	AEGfxSetBlendMode(AE_GFX_BM_BLEND); // Enable blending
-
-	if (isPlayerInCone) { // Player inside vision cone
-		AEGfxSetColorToMultiply(1.f, 0.016f, 0.016f, 0.5f); // Red Color
+	
+	if (enemy->isDisabled) {
+		AEGfxSetColorToMultiply(0.5f, 0.5f, 0.5f, 0.5f); // Medium grey
 	}
 	else {
-		AEGfxSetColorToMultiply(1.0f, 0.9f, 0.3f, 0.5f); // Translucent Yellowish Light Color
+		if (isPlayerInCone) { // Player inside vision cone
+			AEGfxSetColorToMultiply(1.f, 0.016f, 0.016f, 0.5f); // Red Color
+		}
+		else {
+			AEGfxSetColorToMultiply(1.0f, 0.9f, 0.3f, 0.5f); // Translucent Yellowish Light Color
+		}
 	}
 }
 
@@ -293,7 +299,8 @@ void drawMessageBox(const char* text, float x, float y, AEGfxTexture* cobbleWall
 	AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
 	AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
-	timerOFT->set(3);
+	if (!timerOFT) return;
+	timerOFT->set(2);
 	timerOFT->update(dt);
 	timerOFT->check();
 

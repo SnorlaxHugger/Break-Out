@@ -23,17 +23,19 @@ public:
 	int id; // 1 to 100+ ( 0 is used as null )
 	bool isPlayer; // true means is player, false is enemy
 	bool isCCTV; // true means is cctv, false is guards
+	bool isDisabled; // true means cctv is not working
 	f32 visionDirection; // entity facing direction
 	bool exposed;
 
 	Entity(
-		int id, bool isPlayer, bool isCCTV,
+		int id, bool isPlayer, bool isCCTV, bool isDisabled,
 		AEVec2 pos, f32 radius, f32 visionDirection)
 		:
 		pos{ pos }, radius{ radius },
 		id{ id }, isPlayer{ isPlayer },
 		isCCTV{ isCCTV },
 		visionDirection{ visionDirection },
+		isDisabled{ isDisabled},
 		exposed{ false } {};
 
 	f32 diameter()
@@ -115,13 +117,13 @@ public:
 	}
 
 	// adds an entity returns id of entity created
-	int add(int id = 1, bool isPlayer = false, bool isCCTV = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 10.f, f32 visionDirection = 0.f)
+	int add(int id = 1, bool isPlayer = false, bool isCCTV = false, bool isDisabled = false, AEVec2 pos = { 50.f,50.f }, f32 radius = 10.f, f32 visionDirection = 0.f)
 	{
 		int id2use = id;
 		while (std::find(valid_ids.begin(), valid_ids.end(), id2use) != valid_ids.end() && id2use > 0) // gives you a valid id that isnt used
 			++id2use;
 
-		Entity* newEntity = new Entity(id2use, isPlayer, isCCTV, pos, radius, visionDirection);
+		Entity* newEntity = new Entity(id2use, isPlayer, isCCTV, isDisabled, pos, radius, visionDirection);
 		entities.push_back(newEntity);
 		valid_ids.push_back(id2use);
 		return id2use;
@@ -183,6 +185,7 @@ public:
 			file << "size=" << e->radius << " ";
 			file << "playable=" << e->isPlayer << " ";
 			file << "cctv=" << e->isCCTV << " ";
+			file << "disabled=" << e->isDisabled << " ";
 			file << "direction=" << e->visionDirection << "\n";
 		}
 		file.close();
@@ -200,6 +203,7 @@ public:
 		else if (currentLevel == 3)
 			filename = "Assets/entity3.txt";
 
+		std::cout << "Entity File:" << filename << std::endl;
 		std::ifstream file(filename);
 		if (!file)
 		{
@@ -217,6 +221,7 @@ public:
 			int id = 0;
 			bool isPlayer = false;
 			bool isCCTV = false;
+			bool isDisabled = false;
 			f32 visionDirection = 0.f;
 
 			while (iss >> token)
@@ -231,11 +236,13 @@ public:
 					isPlayer = (token.substr(9) == "1");
 				else if (token.find("cctv=") == 0)
 					isCCTV = (token.substr(5) == "1");
+				else if (token.find("disabled=") == 0)
+					isDisabled = (token.substr(9) == "1");
 				else if (token.find("direction=") == 0)
 					sscanf_s(token.c_str(), "direction=%f", &visionDirection);;
 			}
 
-			Entity* newEntity = new Entity(id, isPlayer, isCCTV, pos, radius, visionDirection);
+			Entity* newEntity = new Entity(id, isPlayer, isCCTV, isDisabled, pos, radius, visionDirection);
 			entities.push_back(newEntity);
 			valid_ids.push_back(id);
 

@@ -1,13 +1,12 @@
-id=1 pos=-725.508,372.971 size=10 playable=1 cctv=0 direction=0
-id=2 pos=-376.699,-276.54 size=10 playable=0 cctv=1 direction=0
-id=3 pos=-376.699,23.4597 size=10 playable=0 cctv=1 direction=4.71239
-id=4 pos=373.301,423.46 size=10 playable=0 cctv=1 direction=4.71239
-id=5 pos=-221.815,62.9287 size=10 playable=0 cctv=0 direction=3.14159
-id=7 pos=-121.126,388.544 size=10 playable=0 cctv=0 direction=0
-id=6 pos=594.879,163.446 size=10 playable=0 cctv=0 direction=0
-id=8 pos=602.092,-385.72 size=10 playable=0 cctv=0 direction=3.14159
-id=9 pos=205.424,-111.614 size=10 playable=0 cctv=0 direction=3.14159
-id=10 pos=-361.65,-113.292 size=10 playable=0 cctv=0 direction=0
-id=11 pos=15.1217,-387.962 size=10 playable=0 cctv=0 direction=0
-id=12 pos=-503.862,-39.3793 size=10 playable=0 cctv=0 direction=3.14159
-
+id=1 pos=-725.508,372.971 size=10 playable=1 cctv=0 disabled=0 direction=0
+id=2 pos=-376.699,-276.54 size=10 playable=0 cctv=1 disabled=0 direction=0
+id=3 pos=-376.699,23.4597 size=10 playable=0 cctv=1 disabled=0 direction=4.71239
+id=4 pos=373.301,423.46 size=10 playable=0 cctv=1 disabled=0 direction=4.71239
+id=5 pos=-735.326,79.687 size=10 playable=0 cctv=0 disabled=0 direction=4.71239
+id=7 pos=-737.193,169.824 size=10 playable=0 cctv=0 disabled=0 direction=1.5708
+id=6 pos=736.386,236.882 size=10 playable=0 cctv=0 disabled=0 direction=1.5708
+id=8 pos=12.8076,-116.865 size=10 playable=0 cctv=0 disabled=0 direction=3.14159
+id=9 pos=379.742,-112.473 size=10 playable=0 cctv=0 disabled=0 direction=0
+id=10 pos=-473.907,-114.232 size=10 playable=0 cctv=0 disabled=0 direction=3.14159
+id=11 pos=188.153,-383.632 size=10 playable=0 cctv=0 disabled=0 direction=4.71239
+id=12 pos=-282.071,-39.569 size=10 playable=0 cctv=0 disabled=0 direction=3.14159

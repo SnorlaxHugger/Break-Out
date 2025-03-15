@@ -14,12 +14,12 @@ void InitPlayer(Entity_Manager* entity_manager) {
 	}
 	else {
 		// If no player entity is found, add a new player entity
-		int playerID = entity_manager->add(1, true, false, { (f32)TILE_SIZE + (f32)offsetX, (MAP_HEIGHT - 2) * (f32)TILE_SIZE + (f32)offsetY }, 10.f, 0.f);
+		int playerID = entity_manager->add(1, true, false, false, { (f32)TILE_SIZE + (f32)offsetX, (MAP_HEIGHT - 2) * (f32)TILE_SIZE + (f32)offsetY }, 10.f, 0.f);
 		player = entity_manager->getEntityById(playerID);
 	}
 }
 
-void PlayerControl(const Map* map, Entity_Manager* entitymanager, Graph* graph) {
+void PlayerControl(const Map* map, Graph* graph, Entity_Manager* entity_manager) {
 	f32 speedDelta = 200.f;
 	f32 dt = (f32)AEFrameRateControllerGetFrameTime();
 	// Calculate potential movement in each direction
@@ -34,7 +34,7 @@ void PlayerControl(const Map* map, Entity_Manager* entitymanager, Graph* graph) 
 	}
 
 	// Check for collisions before moving
-    if (CanMove(map, deltaX, deltaY)) {
+    if (CanMove(map, deltaX, deltaY, graph, entity_manager)) {
         // No collision, update player position
         player->pos.x += deltaX;
         player->pos.y += deltaY;

@@ -344,7 +344,7 @@ void EditUpdate()
 			}
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			PlayerControl(currentMap,entity_manager,graph);
+			PlayerControl(currentMap, graph, entity_manager);
 			sprite_manager->handlePlayer(dt);
 
 			if (enable_aggro)
@@ -537,7 +537,7 @@ void EditUpdate()
 				// Add the entity at the calculated snapped position
 				//entity_manager->add(1, false, false, { snappedCenterX, snappedCenterY }, SetRotation(LEFT));
 
-				entity_manager->add(1, false, false, { mouseX - 800.f, -(mouseY - 450.f) }, GetAngleFromDirection(LEFT));
+				entity_manager->add(1, false, false, false,{ mouseX - 800.f, -(mouseY - 450.f) }, GetAngleFromDirection(LEFT));
 			}
 			if (AEInputCheckTriggered(AEVK_C) && !hasCCTV) {
 				hasCCTV = true;
@@ -554,7 +554,7 @@ void EditUpdate()
 							f32 centerX = ((f32)x * (f32)TILE_SIZE) + (f32)offsetX;
 							f32 centerY = ((f32)y * (f32)TILE_SIZE) + (f32)offsetY;
 
-							int cctvID = entity_manager->add(1, false, true, { centerX, centerY });
+							int cctvID = entity_manager->add(1, false, true, false,{ centerX, centerY });
 							SetCCTVDirection(entity_manager->getEntityById(cctvID), x, y);
 
 						}
