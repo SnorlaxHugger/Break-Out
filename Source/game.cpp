@@ -1732,6 +1732,7 @@ void GameUpdate()
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &towels->position, towels[0].scale, towels[0].scale) && inventoryItem == nullptr)
 						{
 							PickUpItem(towel, towels[0].position.x, towels[0].position.y, towels[0].scale, entity_manager);
+							towels[0].in_use = true;
 						}
 
 						for (int i = 0; i < MAX_ITEM; ++i)
@@ -1797,7 +1798,7 @@ void GameUpdate()
 							for (int i = 0; i < MAX_ITEM; ++i)
 							{
 								drop_ability_item(screwdriver[i]);
-
+								drop_ability_item(towels[i]);
 							}
 	
 						}
