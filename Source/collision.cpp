@@ -36,7 +36,7 @@ bool CanMove(const Map* map, float deltaX, float deltaY, Graph* graph, Entity_Ma
 
             // Check for collisions with walls or obstacles
             if (cell == '#' || cell == 'C' ) {
-                return false; // Can't move into a wall   
+                //return false; // Can't move into a wall   
             }
 
             if (cell == 'B' || cell == 'V')

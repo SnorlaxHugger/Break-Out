@@ -1504,19 +1504,19 @@ void GameUpdate()
 										if (e->strID == "screwdriver2")
 											e->pickedup = true;
 										break;
-									case 3:
+									case 2:
 										if (e->strID == "screwdriver3")
 											e->pickedup = true;
 										break;
-									case 4:
+									case 3:
 										if (e->strID == "screwdriver4")
 											e->pickedup = true;
 										break;
-									case 5:
+									case 4:
 										if (e->strID == "screwdriver5")
 											e->pickedup = true;
 										break;
-									case 6:
+									case 5:
 										if (e->strID == "screwdriver6")
 											e->pickedup = true;
 										break;
@@ -1762,7 +1762,7 @@ void GameUpdate()
 								for (int i = 4; i < MAX_VENTS; ++i)
 								{
 									UseVent(vents[i], screwdriver[i], entity_manager);
-									//cover_cctv(towel[i]);
+									
 
 									if (AETestRectToRect(&PlayerXY, player->radius, player->radius, &screwdriver[i].position, screwdriver[i].scale, screwdriver[i].scale) && inventoryItem == nullptr)
 									{
