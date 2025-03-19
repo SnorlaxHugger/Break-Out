@@ -523,7 +523,7 @@ void GameUpdate()
 				graph->handle_all_client();
 
 
-				if (disable_spotlight)
+				/*if (disable_spotlight)
 				{
 					spotlight_radius = -1.f;
 					for (Entity* e : entity_manager->entities)
@@ -550,7 +550,7 @@ void GameUpdate()
 						else
 							e->exposed = false;
 					}
-				}
+				}*/
 
 				for (deadEntity* e : entity_manager->dead_entities)
 				{
@@ -1812,7 +1812,7 @@ void GameUpdate()
 					
 
 						timer->printTimer(Font);
-						timer->update(dt);
+						//timer->update(dt);
 					}
 				}
 				if (AEInputCheckTriggered(AEVK_ESCAPE))
