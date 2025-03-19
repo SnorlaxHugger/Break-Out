@@ -39,10 +39,10 @@
 	Item brownKey = { "Brown Key", false, ITEM_BROWN_KEY, -726.f, -377.f, 50.f };
 	Door brownDoor = { "Brown Door", false, DOOR_BROWN, -426.f, 18.f, 50.f };
 
-	Item whiteKey = { "White Key", false, ITEM_WHITE_KEY, -676.f, -124.f, 50.f };
+	Item whiteKey = { "White Key", false, ITEM_WHITE_KEY, 722.f, -123.f, 50.f };
 	Door whiteDoor = { "White Door", false, DOOR_WHITE, 74.f, 319.f, 50.f };
 
-	Item purpleKey = { "Purple Key", false, ITEM_PURPLE_KEY, -75.f, 176.f, 50.f };
+	Item purpleKey = { "Purple Key", false, ITEM_PURPLE_KEY, -627.f, 76.f, 50.f };
 	Door purpleDoor = { "Purple Door", false, DOOR_PURPLE, 624.f, 369.f, 50.f };
 
 	Door cyanDoor = { "Cyan Door", false, DOOR_CYAN, -475.f, 269.f, 50.f };
@@ -321,11 +321,11 @@ void resetItem() {
 		brownKey.scale = 50.f;
 
 		whiteKey.isPickedUp = false;
-		whiteKey.pos = { -676.f, -124.f };
+		whiteKey.pos = { 722.f, -123.f };
 		whiteKey.scale = 50.f;
 
 		purpleKey.isPickedUp = false;
-		purpleKey.pos = { -75.f, 176.f };
+		purpleKey.pos = { -627.f, 76.f };
 		purpleKey.scale = 50.f;
 
 		//reset door status
