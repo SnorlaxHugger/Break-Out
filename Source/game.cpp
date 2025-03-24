@@ -1587,6 +1587,9 @@ void GameUpdate()
 							if (guard->isCCTV && !guard->isDisabled) {
 								DrawRotatingVisionCone(visionConeMesh, visionConeTransforms, guard);  // Draw rotating vision cone for active CCTV
 							}
+							else if (guard->isCCTV && guard->isDisabled) {
+								DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);  // Draw static vision cone for non-CCTV or disabled CCTV
+							}
 							else {
 								if (!guard->isCCTV) {
 									sprite_manager->handleEnemy(guard, dt);  // Draw the enemy
