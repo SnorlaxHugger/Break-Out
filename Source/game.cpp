@@ -999,9 +999,7 @@ void GameUpdate()
 							}
 							else if (e->strID == "bluekey" && currentLevel == 2)
 							{
-								//blue key mesh
-								//blueKey.pos.x = -175.f;
-								//blueKey.pos.y = 122.f;
+								
 								AEMtx33 scale, translate, transform;
 								AEMtx33Identity(&transform);
 								AEMtx33Scale(&scale, blueKey.scale, blueKey.scale);
@@ -1120,7 +1118,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(1.0f, 0.5f, 0.5f, 1.0f); //reddish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 1.0f, 0.5f, 1.0f); //greenish tint color
 
 									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
@@ -1233,7 +1231,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
 
 									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
@@ -1249,7 +1247,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
 
 									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
@@ -1272,7 +1270,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
 
 									AEGfxTextureSet(doorTex, 0.0f, 0.0f); // setting texture
@@ -1288,7 +1286,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 0.6f, 0.0f, 1.0f); //orange tint color
 
 									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
@@ -1310,7 +1308,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.8f, 0.5f, 0.0f, 1.0f); //brown tint color
 
 
@@ -1327,7 +1325,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.8f, 0.5f, 0.0f, 1.0f); //brown tint color
 
 
@@ -1349,7 +1347,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f);
 
 
@@ -1366,7 +1364,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f);
 
 
@@ -1388,7 +1386,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 0.0f, 0.0f, 1.0);
 
 
@@ -1405,7 +1403,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.5f, 0.0f, 0.0f, 1.0f);
 
 									AEGfxTextureSet(exitTex, 0.0f, 0.0f); // setting texture
@@ -1426,7 +1424,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.0f, 0.0f, 0.0f, 0.5f);
 
 
@@ -1448,7 +1446,7 @@ void GameUpdate()
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
 
-									//AEGfxSetColorToMultiply(0.5f, 0.5f, 1.0f, 1.0f); //blueish tint color
+									
 									AEGfxSetColorToMultiply(0.0f, 0.0f, 0.0f, 0.5f);
 
 

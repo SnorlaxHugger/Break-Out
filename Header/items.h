@@ -98,9 +98,7 @@ extern Door greyDoor;
 
 extern f32 screwdriver_scale;		 //  Declaration of screwdriver_scale
 extern f32 towel_scale;
-//extern f32 redkey_scale;
-//extern f32 greenkey_scale;
-//extern f32 bluekey_scale;
+
 
 
 

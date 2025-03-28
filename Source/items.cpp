@@ -49,7 +49,6 @@
 	Door greyDoor = { "Grey Door", false, DOOR_GREY, 474.f, -380.f, 50.f };
 
 	Item screwDriver = { "Screw Driver", false ,ITEM_SCREWDRIVER, 0,TILE_SIZE};
-	//Item screwDriver2 = { "Screw Driver", false ,ITEM_SCREWDRIVER, screwdriver->position,TILE_SIZE };
 
 	Item towel = { "Towel", false ,ITEM_TOWEL ,towels->position,TILE_SIZE};
 
@@ -57,7 +56,7 @@
 
 
 
-	//for doors
+
 	
 	
 
@@ -65,9 +64,7 @@
 	// definitions of other variable
 	f32 screwdriver_scale = 50.f;
 	f32 towel_scale = 50.f;
-	//f32 redkey_scale = 50.f;
-	//f32 greenkey_scale = 50.f;
-	//f32 bluekey_scale = 50.f;
+
 
 //==================================================//
 //Functions Definition for things relating to items//
@@ -122,38 +119,6 @@ void DropItem(Entity_Manager* em ) { //AEVec2& towelXY, AEVec2& screwdriverXY, A
 			}
 		}
 
-		// Drop item at player's feet
-		/*if (inventoryItem == &screwDriver) {
-			screwdriver_scale = 50.f;
-			screwdriverXY.x = player->pos.x; //using playe entity
-			screwdriverXY.y = player->pos.y - 25.f;
-		}
-
-		if (inventoryItem == &towel) {
-			towel_scale = 50.f;
-			towelXY.x = player->pos.x;
-			towelXY.y = player->pos.y - 25.f;
-		}
-		
-		//Other keys
-		if (inventoryItem == &redKey) {
-			redkey_scale = 50.f;
-			redKeyXY.x = player->pos.x;
-			redKeyXY.y = player->pos.y - 25.f;
-		}
-
-		if (inventoryItem == &greenKey) {
-			greenkey_scale = 50.f;
-			greenKeyXY.x = player->pos.x;
-			greenKeyXY.y = player->pos.y - 25.f;
-		}
-
-		if (inventoryItem == &blueKey) {
-			bluekey_scale = 50.f;
-			blueKeyXY.x = player->pos.x;
-			blueKeyXY.y = player->pos.y - 25.f;
-		}*/
-
 
 		inventoryItem = nullptr;  // Empty inventory slot
 	}
@@ -168,7 +133,7 @@ void DropItem(Entity_Manager* em ) { //AEVec2& towelXY, AEVec2& screwdriverXY, A
 void UnlockDoor(Item& item, Door& door) {
 
 	if (door.isOpen) {
-		//std::cout << door.name << " is already unlocked" << "\n"; //Can add on to display message on game screen
+		
 		DoorMessage = door.name + " not locked!";
 		return;
 	}
@@ -268,8 +233,7 @@ void UnlockDoor(Item& item, Door& door) {
 
 
 	else {
-		//Can add on to display on game screen
-		//std::cout << "Invalid key, find the correct key for this door" << "\n";
+
 		DoorMessage = "Invalid key for " + door.name;
 	}
 }
