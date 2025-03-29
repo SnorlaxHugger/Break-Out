@@ -16,6 +16,7 @@ namespace {
     f32 game_height = 0.f;
     bool options = false;
     bool tutorial = false;
+    bool areYouSure = false;
 
     bool musicTabClicked = false;
     AEVec2 musicTab = { 175.f, 60.f };
@@ -86,175 +87,225 @@ void MenuUpdate()
     AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
     AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
-    // start button
-    std::pair<AEVec2, AEVec2> start_button = Normalised_to_WorldCoordinate(-0.2f, 0.35f, 0.7f);
-    if (IsAreaHovered_TopLeft(start_button, mouseX, mouseY))
-        AEGfxPrint(Font, "Start Game", -0.21f, 0.35f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-    else
-        AEGfxPrint(Font, "Start Game", -0.2f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
-
-    // tutorial button 
-    std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.215f, 0.10f, 0.7f);
-    if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
-        AEGfxPrint(Font, "How To Play", -0.225f, 0.10f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-    else
-        AEGfxPrint(Font, "How To Play", -0.215f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
-
-    // Options button 
-    std::pair<AEVec2, AEVec2> option_button = Normalised_to_WorldCoordinate(-0.14f, -0.15f, 0.7f);
-    if (IsAreaHovered_TopLeft(option_button, mouseX, mouseY))
-        AEGfxPrint(Font, "Options", -0.15f, -0.15f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-    else
-        AEGfxPrint(Font, "Options", -0.14f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
-
-    // Quit button 
-    std::pair<AEVec2, AEVec2> quit_button = Normalised_to_WorldCoordinate(-0.18f, -0.40f, 0.7f);
-    if (IsAreaHovered_TopLeft(quit_button, mouseX, mouseY))
-        AEGfxPrint(Font, "Quit Game", -0.19f, -0.40f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-    else
-        AEGfxPrint(Font, "Quit Game", -0.18f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
-
-    // Credits button 
-    std::pair<AEVec2, AEVec2> credit_button = Normalised_to_WorldCoordinate(-0.90f, -0.85f, 0.7f);
-    if (IsAreaHovered_TopLeft(credit_button, mouseX, mouseY))
-        AEGfxPrint(Font, "Credits", -0.89f, -0.85f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
-    else
-        AEGfxPrint(Font, "Credits", -0.90f, -0.85f, 0.7f, 1.f, 1.f, 1.f, 1.f);
-
-
-    if (options)
+    if (areYouSure)
     {
-        // encompassing box
         AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-        AEMtx33 rect_scale = { 0 };
-        AEMtx33Scale(&rect_scale, (game_width * 0.40f), (game_height * 0.35f));
-        AEGfxSetTransform(rect_scale.m);
-        AEGfxSetColorToMultiply(0.3f, 0.3f, 0.3f, 1.0f);
+        AEMtx33 border_scale = { 0 };
+        AEMtx33Scale(&border_scale, (game_width * 0.25f), (game_height * 0.15f));
+        AEGfxSetTransform(border_scale.m);
+
+        AEGfxSetColorToMultiply(0.9f, 0.9f, 0.0f, 1.0f); // yellow
         AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
         AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
-        // Back button 
-        std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(0.60f, 0.55f, 0.6f);
-        if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
-            AEGfxPrint(Font, "Back", 0.61f, 0.56f, 0.7f, 1.f, 1.f, 0.7f, 1.f);
-        else
-            AEGfxPrint(Font, "Back", 0.60f, 0.55f, 0.6f, 1.f, 1.f, 1.f, 1.f);
+        AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+        AEMtx33 inner_scale = { 0 };
+        AEMtx33Scale(&inner_scale, (game_width * 0.22f), (game_height * 0.12f));
+        AEGfxSetTransform(inner_scale.m);
 
-        AEGfxPrint(Font, "Settings", -0.18f, 0.55f, 0.8f, 1.f, 1.f, 1.f, 1.f);
-        AEGfxPrint(Font, "Music", -0.62f, 0.1f, 0.6f, 1.f, 1.f, 1.f, 1.f);
-        AEGfxPrint(Font, "Game ", -0.62f, -0.3f, 0.6f, 1.f, 1.f, 1.f, 1.f);
-
-        sound_manager->drawMusicSlider(game_width, game_height, musicO_Len, musicTab, musicTabR, rect_mesh);
-        sound_manager->drawGameSlider(game_width, game_height, gameO_Len, gameTab, gameTabR, rect_mesh);
-
-
-        // music tab function
-        if (IsAreaHovered(musicTab.x + (game_width * 0.5f), (game_height * 0.5f) - musicTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
-            musicTabR = 0.3f;
-        else
-            musicTabR = 0.38f;
-
-        if (musicTabClicked)
-        {
-            f32 musicOuterX = (game_width * 0.5f) - 225.f;
-            f32 musicOuterW = game_width * 0.5f;
-            if (mouseX >= musicOuterX && mouseX <= musicOuterX + musicOuterW)
-            {
-                musicTab.x = mouseX - (game_width * 0.5f);
-                musicO_Len = fabs(mouseX - musicOuterX) * 0.5f;
-            }
-        }
-        else if (IsAreaClicked(musicTab.x + (game_width * 0.5f), (game_height * 0.5f) - musicTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
-            musicTabClicked = true;
-        else if (IsAreaClicked((game_width * 0.5f) - 175.f, (game_height * 0.5f) - 60.f, game_width, (game_height * 0.06f), mouseX, mouseY))
-        {
-            f32 musicOuterX = (game_width * 0.5f) - 225.f;
-            f32 musicOuterW = game_width * 0.5f;
-            if (mouseX >= musicOuterX && mouseX <= musicOuterX + musicOuterW)
-            {
-                musicTab.x = mouseX - (game_width * 0.5f);
-                musicO_Len = fabs(mouseX - musicOuterX) * 0.5f;
-            }
-        }
-        if (AEInputCheckReleased(AEVK_LBUTTON))
-            musicTabClicked = false;
-
-        // game tab function
-        if (IsAreaHovered(gameTab.x + (game_width * 0.5f), (game_height * 0.5f) - gameTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
-            gameTabR = 0.3f;
-        else
-            gameTabR = 0.38f;
-
-        if (gameTabClicked)
-        {
-            f32 gameOuterX = (game_width * 0.5f) - 225.f;
-            f32 gameOuterW = game_width * 0.5f;
-            if (mouseX >= gameOuterX && mouseX <= gameOuterX + gameOuterW)
-            {
-                gameTab.x = mouseX - (game_width * 0.5f);
-                gameO_Len = fabs(mouseX - gameOuterX) * 0.5f;
-            }
-        }
-        else if (IsAreaClicked(gameTab.x + (game_width * 0.5f), (game_height * 0.5f) - gameTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
-            gameTabClicked = true;
-        else if (IsAreaClicked((game_width * 0.5f) - 175.f, (game_height * 0.5f) + 125.f, game_width, (game_height * 0.06f), mouseX, mouseY))
-        {
-            f32 gameOuterX = (game_width * 0.5f) - 225.f;
-            f32 gameOuterW = game_width * 0.5f;
-            if (mouseX >= gameOuterX && mouseX <= gameOuterX + gameOuterW)
-            {
-                gameTab.x = mouseX - (game_width * 0.5f);
-                gameO_Len = fabs(mouseX - gameOuterX) * 0.5f;
-            }
-        }
-        if (AEInputCheckReleased(AEVK_LBUTTON))
-            gameTabClicked = false;
-
-        musicVol = musicO_Len / (game_width * 0.25f);
-        gameVol = gameO_Len / (game_width * 0.25f);
-
-        if (AEInputCheckTriggered(AEVK_ESCAPE) || IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
-            options = !options;
-
-    }
-    else if (tutorial)
-    {
-        // encompassing box
-        AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
-        AEMtx33 rect_scale = { 0 };
-        AEMtx33Scale(&rect_scale, (game_width * 0.40f), (game_height * 0.35f));
-        AEGfxSetTransform(rect_scale.m);
-        AEGfxTextureSet(tutTex, 0.0f, 0.0f);
+        AEGfxSetColorToMultiply(0.0f, 0.0f, 0.0f, 1.0f); // blackr
         AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
+        AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
 
-        // Back button 
-        std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(0.60f, 0.55f, 0.6f);
-        if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
-            AEGfxPrint(Font, "Back", 0.61f, 0.56f, 0.7f, 0.6f, 0.f, 0.f, 1.f);
+        AEGfxPrint(Font, "ARE YOU SURE?", -0.18f, 0.1f, 0.5f, 1.f, 1.f, 1.f, 1.f);
+
+        // Yes button
+        std::pair<AEVec2, AEVec2> yes_button = Normalised_to_WorldCoordinate(-0.35f, -0.15f, 0.4f);
+        if (IsAreaHovered_TopLeft(yes_button, mouseX, mouseY))
+            AEGfxPrint(Font, "YES", -0.36f, -0.16f, 0.5f, 1.f, 1.f, 0.7f, 1.f);
         else
-            AEGfxPrint(Font, "Back", 0.60f, 0.55f, 0.6f, 1.0f, 0.f, 0.f, 1.f);
+            AEGfxPrint(Font, "YES", -0.35f, -0.15f, 0.4f, 1.f, 1.f, 1.f, 1.f);
 
-
-        if (AEInputCheckTriggered(AEVK_ESCAPE) || IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
-            tutorial = !tutorial;
-    }
-    else
-    {
-        if (IsAreaClicked_TopLeft(start_button, mouseX, mouseY))
-            ChangeState(GameInit, GameUpdate, GameExit);
-
-        if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
-            tutorial = true;
-
-        if (IsAreaClicked_TopLeft(option_button, mouseX, mouseY))
-            options = true;
-
-        if (IsAreaClicked_TopLeft(quit_button, mouseX, mouseY))
+        if (IsAreaClicked_TopLeft(yes_button, mouseX, mouseY))
+        {
+            areYouSure = false;
             TerminateEngine();
-    }
+        }
 
-    if (IsAreaClicked_TopLeft(credit_button, mouseX, mouseY))
-        ChangeState(CreditsInit, CreditsUpdate, CreditsExit);
+        // No button
+        std::pair<AEVec2, AEVec2> no_button = Normalised_to_WorldCoordinate(0.35f, -0.15f, 0.4f);
+        if (IsAreaHovered_TopLeft(no_button, mouseX, mouseY))
+            AEGfxPrint(Font, "NO", 0.36f, -0.16f, 0.5f, 1.f, 1.f, 0.7f, 1.f);
+        else
+            AEGfxPrint(Font, "NO", 0.35f, -0.15f, 0.4f, 1.f, 1.f, 1.f, 1.f);
+
+        if (IsAreaClicked_TopLeft(no_button, mouseX, mouseY))
+        {
+            areYouSure = false;
+        }
+
+    }
+    else {
+        // start button
+        std::pair<AEVec2, AEVec2> start_button = Normalised_to_WorldCoordinate(-0.2f, 0.35f, 0.7f);
+        if (IsAreaHovered_TopLeft(start_button, mouseX, mouseY))
+            AEGfxPrint(Font, "Start Game", -0.21f, 0.35f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+        else
+            AEGfxPrint(Font, "Start Game", -0.2f, 0.35f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+        // tutorial button 
+        std::pair<AEVec2, AEVec2> tutorial_button = Normalised_to_WorldCoordinate(-0.215f, 0.10f, 0.7f);
+        if (IsAreaHovered_TopLeft(tutorial_button, mouseX, mouseY))
+            AEGfxPrint(Font, "How To Play", -0.225f, 0.10f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+        else
+            AEGfxPrint(Font, "How To Play", -0.215f, 0.10f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+        // Options button 
+        std::pair<AEVec2, AEVec2> option_button = Normalised_to_WorldCoordinate(-0.14f, -0.15f, 0.7f);
+        if (IsAreaHovered_TopLeft(option_button, mouseX, mouseY))
+            AEGfxPrint(Font, "Options", -0.15f, -0.15f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+        else
+            AEGfxPrint(Font, "Options", -0.14f, -0.15f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+        // Quit button 
+        std::pair<AEVec2, AEVec2> quit_button = Normalised_to_WorldCoordinate(-0.18f, -0.40f, 0.7f);
+        if (IsAreaHovered_TopLeft(quit_button, mouseX, mouseY))
+            AEGfxPrint(Font, "Quit Game", -0.19f, -0.40f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+        else
+            AEGfxPrint(Font, "Quit Game", -0.18f, -0.40f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+        // Credits button 
+        std::pair<AEVec2, AEVec2> credit_button = Normalised_to_WorldCoordinate(-0.90f, -0.85f, 0.7f);
+        if (IsAreaHovered_TopLeft(credit_button, mouseX, mouseY))
+            AEGfxPrint(Font, "Credits", -0.89f, -0.85f, 0.8f, 1.f, 1.f, 0.7f, 1.f);
+        else
+            AEGfxPrint(Font, "Credits", -0.90f, -0.85f, 0.7f, 1.f, 1.f, 1.f, 1.f);
+
+
+        if (options)
+        {
+            // encompassing box
+            AEGfxSetRenderMode(AE_GFX_RM_COLOR);
+            AEMtx33 rect_scale = { 0 };
+            AEMtx33Scale(&rect_scale, (game_width * 0.40f), (game_height * 0.35f));
+            AEGfxSetTransform(rect_scale.m);
+            AEGfxSetColorToMultiply(0.3f, 0.3f, 0.3f, 1.0f);
+            AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
+            AEGfxSetColorToMultiply(1.f, 1.f, 1.f, 1.0f); // reset
+
+            // Back button 
+            std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(0.60f, 0.55f, 0.6f);
+            if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
+                AEGfxPrint(Font, "Back", 0.61f, 0.56f, 0.7f, 1.f, 1.f, 0.7f, 1.f);
+            else
+                AEGfxPrint(Font, "Back", 0.60f, 0.55f, 0.6f, 1.f, 1.f, 1.f, 1.f);
+
+            AEGfxPrint(Font, "Settings", -0.18f, 0.55f, 0.8f, 1.f, 1.f, 1.f, 1.f);
+            AEGfxPrint(Font, "Music", -0.62f, 0.1f, 0.6f, 1.f, 1.f, 1.f, 1.f);
+            AEGfxPrint(Font, "Game ", -0.62f, -0.3f, 0.6f, 1.f, 1.f, 1.f, 1.f);
+
+            sound_manager->drawMusicSlider(game_width, game_height, musicO_Len, musicTab, musicTabR, rect_mesh);
+            sound_manager->drawGameSlider(game_width, game_height, gameO_Len, gameTab, gameTabR, rect_mesh);
+
+
+            // music tab function
+            if (IsAreaHovered(musicTab.x + (game_width * 0.5f), (game_height * 0.5f) - musicTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
+                musicTabR = 0.3f;
+            else
+                musicTabR = 0.38f;
+
+            if (musicTabClicked)
+            {
+                f32 musicOuterX = (game_width * 0.5f) - 225.f;
+                f32 musicOuterW = game_width * 0.5f;
+                if (mouseX >= musicOuterX && mouseX <= musicOuterX + musicOuterW)
+                {
+                    musicTab.x = mouseX - (game_width * 0.5f);
+                    musicO_Len = fabs(mouseX - musicOuterX) * 0.5f;
+                }
+            }
+            else if (IsAreaClicked(musicTab.x + (game_width * 0.5f), (game_height * 0.5f) - musicTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
+                musicTabClicked = true;
+            else if (IsAreaClicked((game_width * 0.5f) - 175.f, (game_height * 0.5f) - 60.f, game_width, (game_height * 0.06f), mouseX, mouseY))
+            {
+                f32 musicOuterX = (game_width * 0.5f) - 225.f;
+                f32 musicOuterW = game_width * 0.5f;
+                if (mouseX >= musicOuterX && mouseX <= musicOuterX + musicOuterW)
+                {
+                    musicTab.x = mouseX - (game_width * 0.5f);
+                    musicO_Len = fabs(mouseX - musicOuterX) * 0.5f;
+                }
+            }
+            if (AEInputCheckReleased(AEVK_LBUTTON))
+                musicTabClicked = false;
+
+            // game tab function
+            if (IsAreaHovered(gameTab.x + (game_width * 0.5f), (game_height * 0.5f) - gameTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
+                gameTabR = 0.3f;
+            else
+                gameTabR = 0.38f;
+
+            if (gameTabClicked)
+            {
+                f32 gameOuterX = (game_width * 0.5f) - 225.f;
+                f32 gameOuterW = game_width * 0.5f;
+                if (mouseX >= gameOuterX && mouseX <= gameOuterX + gameOuterW)
+                {
+                    gameTab.x = mouseX - (game_width * 0.5f);
+                    gameO_Len = fabs(mouseX - gameOuterX) * 0.5f;
+                }
+            }
+            else if (IsAreaClicked(gameTab.x + (game_width * 0.5f), (game_height * 0.5f) - gameTab.y, (game_width * 0.024f), (game_height * 0.1f), mouseX, mouseY))
+                gameTabClicked = true;
+            else if (IsAreaClicked((game_width * 0.5f) - 175.f, (game_height * 0.5f) + 125.f, game_width, (game_height * 0.06f), mouseX, mouseY))
+            {
+                f32 gameOuterX = (game_width * 0.5f) - 225.f;
+                f32 gameOuterW = game_width * 0.5f;
+                if (mouseX >= gameOuterX && mouseX <= gameOuterX + gameOuterW)
+                {
+                    gameTab.x = mouseX - (game_width * 0.5f);
+                    gameO_Len = fabs(mouseX - gameOuterX) * 0.5f;
+                }
+            }
+            if (AEInputCheckReleased(AEVK_LBUTTON))
+                gameTabClicked = false;
+
+            musicVol = musicO_Len / (game_width * 0.25f);
+            gameVol = gameO_Len / (game_width * 0.25f);
+
+            if (AEInputCheckTriggered(AEVK_ESCAPE) || IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+                options = !options;
+
+        }
+        else if (tutorial)
+        {
+            // encompassing box
+            AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
+            AEMtx33 rect_scale = { 0 };
+            AEMtx33Scale(&rect_scale, (game_width * 0.40f), (game_height * 0.35f));
+            AEGfxSetTransform(rect_scale.m);
+            AEGfxTextureSet(tutTex, 0.0f, 0.0f);
+            AEGfxMeshDraw(rect_mesh, AE_GFX_MDM_TRIANGLES);
+
+            // Back button 
+            std::pair<AEVec2, AEVec2> back_button = Normalised_to_WorldCoordinate(0.60f, 0.55f, 0.6f);
+            if (IsAreaHovered_TopLeft(back_button, mouseX, mouseY))
+                AEGfxPrint(Font, "Back", 0.61f, 0.56f, 0.7f, 0.6f, 0.f, 0.f, 1.f);
+            else
+                AEGfxPrint(Font, "Back", 0.60f, 0.55f, 0.6f, 1.0f, 0.f, 0.f, 1.f);
+
+
+            if (AEInputCheckTriggered(AEVK_ESCAPE) || IsAreaClicked_TopLeft(back_button, mouseX, mouseY))
+                tutorial = !tutorial;
+        }
+        else
+        {
+            if (IsAreaClicked_TopLeft(start_button, mouseX, mouseY))
+                ChangeState(GameInit, GameUpdate, GameExit);
+
+            if (IsAreaClicked_TopLeft(tutorial_button, mouseX, mouseY))
+                tutorial = true;
+
+            if (IsAreaClicked_TopLeft(option_button, mouseX, mouseY))
+                options = true;
+
+            if (IsAreaClicked_TopLeft(quit_button, mouseX, mouseY))
+                areYouSure = true;
+        }
+
+        if (IsAreaClicked_TopLeft(credit_button, mouseX, mouseY))
+            ChangeState(CreditsInit, CreditsUpdate, CreditsExit);
+    }
 }
 
 void MenuExit()

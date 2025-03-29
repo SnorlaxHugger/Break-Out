@@ -38,7 +38,7 @@ void Map::loadMap(const std::string& filename) {
         }
 
         // Debug: Print the line and its length
-        std::cout << "Line " << i << " (" << line.length() << " chars): " << line << std::endl;
+        //std::cout << "Line " << i << " (" << line.length() << " chars): " << line << std::endl;
 
         // Ensure the line has exactly MAP_WIDTH characters
         if (line.length() < MAP_WIDTH) {  
@@ -165,25 +165,7 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
                 continue;  // Skip rendering this tile
             }
 
-            // this for Clem's spotlight effect
             handleSpotlight(texMesh, texToDraw, spotlightXY, spotlight_radius, posX, posY);
-            //
-            // my above func replaces these comments code below brian <3
-
-            //// Set up transformations (position and scale)
-            //AEMtx33 scale, tran, transform;
-            //AEMtx33Scale(&scale, TILE_SIZE, TILE_SIZE);  // Scale the tile
-            //AEMtx33Trans(&tran, posX, posY);             // Translate the tile to the correct position
-            //AEMtx33Concat(&transform, &tran, &scale);    // Combine translation and scaling
-
-            //// Apply the transformation matrix
-            //AEGfxSetTransform(transform.m);
-
-            //// Bind the texture for drawing
-            //AEGfxTextureSet(texToDraw, 0, 0);
-
-            //// Render the tile mesh
-            //AEGfxMeshDraw(texMesh, AE_GFX_MDM_TRIANGLES);
         }
     }
 }
@@ -202,7 +184,7 @@ void LoadNewMap(const std::string& mapFilename) {
 
     // Create and load the new map
     currentMap = new Map(mapFilename);
-    currentMap->displayMap();  // Optionally display the map for debugging
+    //currentMap->displayMap();  // Optionally display the map for debugging
 
     // Load textures and initialize the mesh for the new map
     LoadTextures();
