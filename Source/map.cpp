@@ -193,7 +193,7 @@ void RenderMap(AEVec2 spotlightXY, f32 spotlight_radius) {
 
             // Check if the texture is valid
             if (!texToDraw) {
-                std::cerr << "WARNING: texToDraw is NULL for tile at (" << x << ", " << y << ")" << std::endl;
+                //std::cerr << "WARNING: texToDraw is NULL for tile at (" << x << ", " << y << ")" << std::endl;
                 continue;  // Skip rendering this tile
             }
 
