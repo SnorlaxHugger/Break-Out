@@ -573,7 +573,7 @@ void GameUpdate()
 									break;
 								}
 
-								//vent 1 mesh
+								//vent 1 & 2 mesh
 								AEMtx33 scale, translate, transform;
 
 								AEMtx33Identity(&transform);
@@ -634,7 +634,7 @@ void GameUpdate()
 								{
 									break;
 								}
-								//vent 1 mesh
+								//vent 3 & 4 mesh
 								AEMtx33 scale, translate, transform;
 
 								AEMtx33Identity(&transform);
@@ -695,7 +695,7 @@ void GameUpdate()
 								{
 									break;
 								}
-								//vent 1 mesh
+								//vent 5 & 6 mesh
 								AEMtx33 scale, translate, transform;
 
 								AEMtx33Identity(&transform);
@@ -760,7 +760,6 @@ void GameUpdate()
 									AEMtx33Trans(&translate, chest[0].position.x, chest[0].position.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
-									//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
 									AEGfxTextureSet(ochestTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -776,7 +775,6 @@ void GameUpdate()
 									AEMtx33Trans(&translate, chest[0].position.x, chest[0].position.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
-									//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
 									AEGfxTextureSet(cchestTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -795,7 +793,6 @@ void GameUpdate()
 									AEMtx33Trans(&translate, chest[1].position.x, chest[1].position.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
-									//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
 									AEGfxTextureSet(ochestTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -811,7 +808,6 @@ void GameUpdate()
 									AEMtx33Trans(&translate, chest[1].position.x, chest[1].position.y);
 									AEMtx33Concat(&transform, &translate, &scale);
 									AEGfxSetTransform(transform.m);
-									//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
 									AEGfxTextureSet(cchestTex, 0.0f, 0.0f); // setting texture
 									AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -834,7 +830,6 @@ void GameUpdate()
 								AEMtx33Trans(&translate, box[0].position.x, box[0].position.y);
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
-								//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
 								AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
 								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -849,7 +844,6 @@ void GameUpdate()
 								AEMtx33Trans(&translate, box[1].position.x, box[1].position.y);
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
-								//AEGfxSetColorToMultiply(1.f, 0.1f, 0.0f, 1.0f);
 								AEGfxTextureSet(boxTex, 0.0f, 0.0f); // setting texture
 								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -880,7 +874,6 @@ void GameUpdate()
 								AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
-								//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
 								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
 								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -904,7 +897,6 @@ void GameUpdate()
 								AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
-								//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
 								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
 								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -929,7 +921,6 @@ void GameUpdate()
 								AEMtx33Trans(&translate, screwdriver[i].position.x, screwdriver[i].position.y);
 								AEMtx33Concat(&transform, &translate, &scale);
 								AEGfxSetTransform(transform.m);
-								//AEGfxSetColorToMultiply(0.0f, 1.0f, 0.5f, 1.0f);
 								AEGfxTextureSet(keyTex, 0.0f, 0.0f); // setting texture
 								AEGfxMeshDraw(oMesh, AE_GFX_MDM_TRIANGLES);
 
@@ -1601,9 +1592,6 @@ void GameUpdate()
 				AEGfxSetRenderMode(AE_GFX_RM_TEXTURE);
 			}
 
-						// Abilities: Venting
-						// if u press E and its touching the screwdriver, u got the key
-						
 
 						//if press E, check for the other color keys (RED)
 						if (AEInputCheckTriggered(AEVK_E) && AETestRectToRect(&PlayerXY, player->radius, player->radius, &redKey.pos, redKey.scale, redKey.scale) && inventoryItem == nullptr)
@@ -1714,12 +1702,9 @@ void GameUpdate()
 						}
 
 					
-
-						// when drop screwdriver gone, when it out of fist range gone also
-	
+						//level 1 abilities
 						if (currentLevel == 1)
 						{
-							//new hiding system 
 							if (AEInputCheckTriggered(AEVK_E))
 							{
 								for (int i = 0; i < 2; ++i)
@@ -1737,9 +1722,9 @@ void GameUpdate()
 							}
 						}
 	
+						//level 2 abilities
 						if (currentLevel == 2)
 						{
-							//new hiding system 
 							if (AEInputCheckTriggered(AEVK_E))
 							{
 								for (int i = 2; i < 4; ++i)
@@ -1755,9 +1740,9 @@ void GameUpdate()
 							}
 						}
 
+						//level 3 abilities
 						if (currentLevel == 3)
 						{
-							//new hiding system 
 							if (AEInputCheckTriggered(AEVK_E))
 							{
 								for (int i = 4; i < MAX_VENTS; ++i)
@@ -1787,7 +1772,7 @@ void GameUpdate()
 						// if you have the key and press G, you drop the key at ur feet
 						if (AEInputCheckTriggered(AEVK_G))
 						{
-							DropItem(entity_manager); //towelXY, screwdriverXY, redKey.pos, greenKey.pos, blueKey.pos
+							DropItem(entity_manager); 
 							for (int i = 0; i < MAX_ITEM; ++i)
 							{
 								drop_ability_item(screwdriver[i]);
@@ -1813,7 +1798,6 @@ void GameUpdate()
 					
 
 						timer->printTimer(Font);
-						//timer->update(dt);
 					}
 				}
 				if (AEInputCheckTriggered(AEVK_ESCAPE))
