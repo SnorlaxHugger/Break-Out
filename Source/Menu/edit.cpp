@@ -1,3 +1,37 @@
+//---------------------------------------------------------
+// edit.cpp
+// Code for edit mode
+// 
+//  Author: Lai Jun Jie Clement ( junjieclement.lai@digipen.edu ) [ 70 % ]
+// 
+//	Collaborators: 
+//		Lee Hwee Min ( l.hweemin@digipen.edu ) [ 25 % ]
+//		Brian Lim ( lim.c@digipen.edu ) [ 5 % ]
+// 
+//---------------------------------------------------------
+// MIT License
+// 
+// Copyright © 2025 DigiPen Institute of Technology
+// 
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files(the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and /or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions :
+// 
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+// 
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//---------------------------------------------------------
+
 #include "pch.h"
 
 namespace {
@@ -520,23 +554,6 @@ void EditUpdate()
 			}
 
 			if (AEInputCheckTriggered(AEVK_G)) {
-				////////// SNAPPED BACK TO CENTER OF TILE (TESTING) /////////// 
-				
-				// Calculate the offset to render from the bottom left corner
-				//double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.06;
-				//double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.11;
-
-				//// Translate mouse coordinates to world space
-				//f32 centerX = (mouseX - 800.f) + offsetX;
-				//f32 centerY = -(mouseY - 450.f) + offsetY;
-
-				//// Snap the coordinates back to the tile grid
-				//f32 snappedCenterX = static_cast<int>(centerX / TILE_SIZE) * TILE_SIZE;
-				//f32 snappedCenterY = static_cast<int>(centerY / TILE_SIZE) * TILE_SIZE;
-
-				// Add the entity at the calculated snapped position
-				//entity_manager->add(1, false, false, { snappedCenterX, snappedCenterY }, SetRotation(LEFT));
-
 				entity_manager->add(1, false, false, false,{ mouseX - 800.f, -(mouseY - 450.f) }, GetAngleFromDirection(LEFT));
 			}
 			if (AEInputCheckTriggered(AEVK_C) && !hasCCTV) {
