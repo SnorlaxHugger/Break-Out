@@ -39,6 +39,6 @@ class Entity;
 class Graph;
 
 void InitPlayer(Entity_Manager* entity_manager);
-void PlayerControl(const Map* map, Graph* graph, Entity_Manager* entity_manager);
+void PlayerControl(const Map* map, Graph* graph, Entity_Manager* entity_manager, bool god);
 
 extern Entity* player; // Declare the global player pointer

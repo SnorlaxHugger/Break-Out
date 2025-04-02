@@ -51,7 +51,7 @@ void InitPlayer(Entity_Manager* entity_manager) {
 	}
 }
 
-void PlayerControl(const Map* map, Graph* graph, Entity_Manager* entity_manager) {
+void PlayerControl(const Map* map, Graph* graph, Entity_Manager* entity_manager, bool god) {
 	f32 speedDelta = 200.f;
 	f32 dt = (f32)AEFrameRateControllerGetFrameTime();
 	// Calculate potential movement in each direction
@@ -66,7 +66,7 @@ void PlayerControl(const Map* map, Graph* graph, Entity_Manager* entity_manager)
 	}
 
 	// Check for collisions before moving
-    if (CanMove(map, deltaX, deltaY, graph, entity_manager)) {
+    if (CanMove(map, deltaX, deltaY, graph, entity_manager, god)) {
         // No collision, update player position
         player->pos.x += deltaX;
         player->pos.y += deltaY;

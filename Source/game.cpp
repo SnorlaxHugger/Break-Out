@@ -100,6 +100,7 @@ namespace {
 	bool lose2touch = false;
 	bool tutorial = false;
 	extern bool isPlayerExpose = true;
+	bool god = false;
 }
 
 void RenderCircle() {
@@ -1645,6 +1646,10 @@ void GameUpdate()
 				if (player->exposed )
 					sprite_manager->handlePlayer(dt);
 
+				if (AEInputCheckTriggered(AEVK_C)) // god mode
+				{ 
+					god = !god; 
+				}
 
 				for (Entity* guard : entity_manager->entities)
 				{
@@ -1656,7 +1661,11 @@ void GameUpdate()
 							sprite_manager->handleEnemy(guard, dt);  // this draws the enemy instead
 							DrawStaticVisionCone(visionConeMesh, visionConeTransforms, guard);
 							if (AETestCircleToCircle(&player->pos, player->radius, &guard->pos, guard->radius))
-								lose2touch = true;
+							{
+								//lose2touch = true; 
+								if (god) lose2touch = false; 
+								else if (!god) lose2touch = true; 
+							}
 						}
 						else
 						{
@@ -1875,7 +1884,7 @@ void GameUpdate()
 		
 			if (chest[0].in_use == false && box[0].in_use == false && chest[1].in_use == false && box[1].in_use == false)
 			{
-				PlayerControl(currentMap, graph, entity_manager);
+				PlayerControl(currentMap, graph, entity_manager, god);
 			}
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);

@@ -36,7 +36,7 @@
 double offsetX = -static_cast<double>(MAP_WIDTH * TILE_SIZE) / 2.00;
 double offsetY = -static_cast<double>(MAP_HEIGHT * TILE_SIZE) / 2.00;
 
-bool CanMove(const Map* map, float deltaX, float deltaY, Graph* graph, Entity_Manager* entity_manager) {
+bool CanMove(const Map* map, float deltaX, float deltaY, Graph* graph, Entity_Manager* entity_manager, bool god) {
     // Calculate the new position of the player's center
     float newPosX = static_cast<float>(player->pos.x) - static_cast<float>(offsetX) + deltaX;
     float newPosY = static_cast<float>(player->pos.y) - static_cast<float>(offsetY) + deltaY;
@@ -68,7 +68,9 @@ bool CanMove(const Map* map, float deltaX, float deltaY, Graph* graph, Entity_Ma
 
             // Check for collisions with walls or obstacles
             if (cell == '#' || cell == 'C' ) {
-                return false; // Can't move into a wall   
+                if (god) return true;
+                else return false;
+                //return false; // Can't move into a wall   
             }
 
             if (cell == 'B' || cell == 'V')

@@ -378,7 +378,7 @@ void EditUpdate()
 			}
 
 			AEGfxSetRenderMode(AE_GFX_RM_COLOR);
-			PlayerControl(currentMap, graph, entity_manager);
+			PlayerControl(currentMap, graph, entity_manager, false);
 			sprite_manager->handlePlayer(dt);
 
 			if (enable_aggro)
