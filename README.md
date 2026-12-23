@@ -25,6 +25,6 @@ I mostly worked on the items and abilities system.
 C++, AlphaEngine, Visual Studio
 
 ## How to run
-1. Clone the repo and open `CSD1451-SEP.sln` in Visual Studio
-2. Set the build to **Release** and **x64**
-3. Press **Ctrl + F5**
+This needs DigiPen's AlphaEngine, which isn't included since it belongs to DigiPen.
+With AlphaEngine in `Extern/AlphaEngine`, open `CSD1451-SEP.sln` in Visual Studio,
+set it to **Release / x64** and press **Ctrl + F5**.
